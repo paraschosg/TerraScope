@@ -1,0 +1,10 @@
+<component name="ProjectRunConfigurationManager">
+  <configuration default="false" name="TerraScope (sample data)" type="Application" factoryName="Application">
+    <option name="MAIN_CLASS_NAME" value="com.terrascope.Launcher" />
+    <module name="terrascope" />
+    <option name="VM_PARAMETERS" value="--enable-native-access=ALL-UNNAMED -Dterrascope.demo=true" />
+    <method v="2">
+      <option name="Make" enabled="true" />
+    </method>
+  </configuration>
+</component>
