@@ -161,4 +161,33 @@ everything on request.
 
 ## 9. Technology decisions from the spikes
 
-_Filled in after the spikes complete._
+Each decision was proven on the target machine (Windows 11, JDK 25.0.4.1, not elevated). The
+evidence, the traps and the reusable code are in `.spikes/<name>/FINDINGS.md` (not in git).
+
+| Area | Decision | Must know |
+|---|---|---|
+| Launch | classpath app, `--enable-native-access=javafx.graphics,ALL-UNNAMED` | JNA (pcap4j, pty4j), sqlite-jdbc and the terminal's FFM call need it |
+| Capture | pcap4j 1.8.2 over Npcap, JNA pinned to 5.19.1 | add `System32\Npcap` to the JNA search path for `wpcap` and `Packet` before the first pcap4j call; a missing driver is a `LinkageError`, not an `Exception`; stop order is `breakLoop` → join → `getStats` → `close` |
+| Capture storage | raw bytes in slabs plus index arrays, never retained pcap4j `Packet` objects (2.5 kB each) | capture thread only enqueues; bounded queue ≥ 65,536 with a drop counter; dissector thread batches; UI gets one hand-over per batch |
+| Capture files | own pure-Java classic-pcap reader and writer (keeps original length, nanosecond magic) | `PcapDumper` loses original length; files open without Npcap |
+| Terminal | JediTerm 3.76 Swing widget in a `SwingNode` + pty4j 0.13.13 ConPTY | four mandatory fixes: key-event normalisation, `SetConsoleCtrlHandler(NULL, FALSE)` before spawning, fixed preferred size wrapper, `dispose()` on tab close and in `Application.stop()` |
+| Scanning | virtual-thread connect scanner with semaphore, pacing and retries | on Windows a refused connect cannot be told from a timeout below about 2.1 s: report `CLOSED_FILTERED` |
+| Nmap engine | argument list built by the app, user options through a default-deny allow-list, StAX streaming parser | `-sS`, `-O`, `-sU` need administrator rights; nmap data files are read in place for top ports and MAC vendors |
+| 3D | `SubScene` in a resizable host pane, one `AnimationTimer` per scene behind an `AnimationGate` | alpha only in textures; translucent group last; animate `radius`, never `Scale`, on lit shapes; hard cap 600 nodes and 40 labels; check `SCENE3D` and fall back to a 2D canvas |
+| Snapshots | window-less `Scene`, `resize` + `applyCss` + `layout` twice, PNG through `PixelReader` | a decorated `Stage` steals the foreground even off-screen: snapshots never show a stage |
+| Fonts | Segoe UI, Segoe UI Semibold, Segoe UI Semilight, Consolas — addressed by family name | `FontWeight` does not select Semibold or Light; Cascadia and Segoe UI Variable are not installed |
+| Icons | Ikonli 12.4.0 with the Feather pack | an invalid icon literal throws at construction: a test instantiates every literal used |
+
+## 10. Module factories
+
+`com.terrascope.Wiring` builds the `AppContext` from four factories. Each factory belongs to its
+module's owner; its signature is fixed.
+
+| Factory | Returns |
+|---|---|
+| `data.DataModule.create(AppPaths, EventBus)` | accounts, settings, history, inventory, insights, and the recorder that stores what the bus announces |
+| `scan.ScanModule.create(EventBus, AccountService, SettingsService)` | scan service and network information |
+| `capture.CaptureModule.create(AppPaths, EventBus, AccountService, SettingsService)` | capture service |
+| `terminal.TerminalModule.create(EventBus, SettingsService)` | terminal service |
+
+`Wiring.demo()` builds the same context from the in-memory services in `demo`.
