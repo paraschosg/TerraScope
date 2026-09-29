@@ -1,0 +1,22 @@
+package com.terrascope.model.insights;
+
+public enum ActivityKind {
+    SIGNED_IN("Signed in"),
+    SCAN("Scan"),
+    CAPTURE("Capture"),
+    TERMINAL("Terminal"),
+    TERMINAL_COMMAND("Command"),
+    NEW_DEVICE("New device"),
+    EXPORT("Export"),
+    SETTINGS("Settings");
+
+    private final String label;
+
+    ActivityKind(String label) {
+        this.label = label;
+    }
+
+    public String label() {
+        return label;
+    }
+}
