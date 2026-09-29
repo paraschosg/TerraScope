@@ -8,7 +8,8 @@ public enum ActivityKind {
     TERMINAL_COMMAND("Command"),
     NEW_DEVICE("New device"),
     EXPORT("Export"),
-    SETTINGS("Settings");
+    SETTINGS("Settings"),
+    NOTICE("Notice");
 
     private final String label;
 

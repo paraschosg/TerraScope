@@ -57,14 +57,19 @@ stylesheet next to its classes and must only use the `-ts-*` tokens, never raw h
 The foundation creates **every class that is referenced across module boundaries** in its final
 location, as a compiling stub:
 
-- each service implementation (e.g. `com.terrascope.scan.DefaultScanService`) — the stub delegates
-  to the matching `demo` fake;
-- each screen (e.g. `com.terrascope.ui.scan.ScannerView`) — the stub shows an empty state;
-- each 3D scene (e.g. `com.terrascope.fx3d.TopologyScene`) — the stub draws a placeholder.
+- the four module factories (§10): `data.DataModule`, `scan.ScanModule`, `capture.CaptureModule`,
+  `terminal.TerminalModule` — the stubs throw until the module is built; classes behind a factory
+  are internal to their package;
+- the seven screens `ui.dashboard.DashboardView`, `ui.scan.ScannerView`, `ui.capture.CaptureView`,
+  `ui.topology.TopologyView`, `ui.terminal.TerminalView`, `ui.history.HistoryView`,
+  `ui.account.AccountView`, plus `ui.auth.SignInView` and `ui.auth.AuthorizedUseNotice`;
+- the four 3D scenes `fx3d.HeroScene`, `TopologyScene`, `ScanProgressScene`, `TrafficScene`.
 
-`AppContext` and the shell reference those classes directly. Owners **replace the stub bodies** and
+`Wiring` and the shell reference those classes directly. Owners **replace the stub bodies** and
 keep the class name, the public constructor and the public methods the foundation declared (adding
 is fine). Nobody edits wiring; branches merge without conflicts.
+
+Until the engines are merged, screens are developed and verified on `Wiring.demo()`.
 
 If an owner needs a change outside its packages (a new model field, a new dependency, a new
 token) it does not make it. It works around it locally and reports it as an *integration request*.

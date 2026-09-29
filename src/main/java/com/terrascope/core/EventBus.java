@@ -4,11 +4,15 @@ import com.terrascope.core.Events.AppEvent;
 
 import java.lang.System.Logger;
 import java.lang.System.Logger.Level;
+import java.time.Duration;
 import java.util.Objects;
 import java.util.concurrent.CopyOnWriteArrayList;
+import java.util.concurrent.ExecutionException;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 import java.util.concurrent.RejectedExecutionException;
+import java.util.concurrent.TimeUnit;
+import java.util.concurrent.TimeoutException;
 import java.util.function.Consumer;
 
 /**
@@ -17,6 +21,7 @@ import java.util.function.Consumer;
  * <p>{@link #publish} never blocks and never runs handlers on the caller's thread: events are
  * delivered in publication order on one dispatcher thread. Handlers must be quick and must hop to
  * the JavaFX thread themselves (see {@link Fx#on}). A handler that throws is logged and skipped.
+ * Publishing from inside a handler is allowed.
  */
 public final class EventBus implements AutoCloseable {
 
@@ -53,6 +58,24 @@ public final class EventBus implements AutoCloseable {
         }
     }
 
+    /**
+     * Waits until every event published before this call has been delivered, or the timeout
+     * elapsed. Must not be called from a handler.
+     *
+     * @return false on timeout, on interruption, or when the bus is already closed
+     */
+    public boolean drain(Duration timeout) {
+        try {
+            dispatcher.submit(() -> { }).get(timeout.toMillis(), TimeUnit.MILLISECONDS);
+            return true;
+        } catch (InterruptedException e) {
+            Thread.currentThread().interrupt();
+            return false;
+        } catch (ExecutionException | TimeoutException | RejectedExecutionException e) {
+            return false;
+        }
+    }
+
     private void deliver(AppEvent event) {
         for (Entry<?> entry : entries) {
             try {
@@ -63,8 +86,10 @@ public final class EventBus implements AutoCloseable {
         }
     }
 
+    /** Delivers what is queued (waiting at most two seconds), then stops. */
     @Override
     public void close() {
+        drain(Duration.ofSeconds(2));
         dispatcher.shutdown();
         entries.clear();
     }

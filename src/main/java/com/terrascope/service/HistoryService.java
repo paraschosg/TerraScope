@@ -25,16 +25,33 @@ public interface HistoryService {
 
     Optional<ScanRecord> scanByJobId(String jobId);
 
-    /** The most recent earlier scan with the same targets. */
+    /**
+     * The most recent earlier scan of this account that finished COMPLETED and whose request has
+     * the same engine, the same {@code scanPorts} and the same targets and ports specifications.
+     * Two specifications are the same when their comma-separated parts, trimmed and lower-cased,
+     * form the same set.
+     */
     Optional<ScanRecord> previousOf(long scanId);
 
-    /** Differences from {@code olderScanId} to {@code newerScanId}; empty when either is unknown. */
+    /**
+     * Differences from {@code olderScanId} to {@code newerScanId}; empty when either is unknown.
+     * Hosts are matched by address: new hosts are up only in the newer scan, gone hosts up only in
+     * the older one. Port changes cover hosts up in both and are empty unless both requests have
+     * the same ports specification; only changes of state or of the service description are listed.
+     */
     Optional<ScanDiff> diff(long olderScanId, long newerScanId);
 
+    /**
+     * Removes the scan from the history. Devices and their sightings stay; the sightings' scan id
+     * becomes 0. Publishes {@code RecordsChanged(SCANS)}.
+     */
     void deleteScan(long scanId);
 
     /** Newest first. */
     List<CaptureRecord> captures(int limit, int offset);
 
+    Optional<CaptureRecord> capture(long captureId);
+
+    /** Publishes {@code RecordsChanged(CAPTURES)}. */
     void deleteCapture(long captureId);
 }

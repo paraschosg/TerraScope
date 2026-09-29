@@ -6,7 +6,8 @@ import com.terrascope.model.scan.ScanResult;
 
 /**
  * Live view of a scan job. Called on background threads, never concurrently for one job, in
- * order. Implementations must return quickly and hop to the JavaFX thread themselves.
+ * order. Implementations must return quickly and hop to the JavaFX thread themselves. No method
+ * is called before {@code ScanService.start} has returned the job.
  */
 public interface ScanListener {
 
@@ -23,6 +24,19 @@ public interface ScanListener {
 
     /** A line for the scan log: engine messages, skipped targets, warnings. */
     default void onLog(String line) {
+    }
+
+    /** Something that limits how far the result can be trusted, in words for the user. Also sent to {@link #onLog}. */
+    default void onWarning(String message) {
+    }
+
+    /**
+     * The job failed. Called once, immediately before {@link #onFinished}, only when the result's
+     * state is FAILED. The kind is NEEDS_ADMINISTRATOR when an option needs rights this user does
+     * not have, otherwise ENGINE_UNAVAILABLE or ENGINE_FAILED. {@code ScanResult.error()} equals
+     * the problem's message.
+     */
+    default void onFailed(ScanException problem) {
     }
 
     /**

@@ -11,7 +11,7 @@ import java.util.Optional;
 
 /**
  * Runs scans. Thread-safe. Publishes {@code ScanStarted}, {@code HostDiscovered} and
- * {@code ScanFinished}.
+ * {@code ScanFinished}. The running job is cancelled when the user signs out.
  */
 public interface ScanService {
 
@@ -21,17 +21,24 @@ public interface ScanService {
     List<ScanProfile> profiles();
 
     /**
-     * Validates a request and describes what it would do. Sends nothing. Fast enough to call while
-     * the user types (off the JavaFX thread).
+     * Validates a request and describes what it would do. Sends nothing to a target. Host names
+     * among the targets are looked up with the system resolver (answers cached, at most two
+     * seconds per call) so that {@link ScanPlan#publicTargets()} covers them; a name without an
+     * answer is an {@code InvalidSpecException(TARGETS)} at the position of the name. Without host
+     * names it does not block. Call off the JavaFX thread.
      */
     ScanPlan plan(ScanRequest request) throws InvalidSpecException;
 
     /**
-     * Starts a scan and returns at once.
+     * Starts a scan and returns as soon as the job exists. Validates like {@link #plan}, so it may
+     * block up to two seconds when a host name is not cached; the job scans the addresses that
+     * lookup returned.
      *
      * @throws InvalidSpecException when targets, ports or arguments are invalid
-     * @throws ScanException        when the engine is unavailable, the user has not acknowledged
-     *                              the authorised-use notice, or public targets are not confirmed
+     * @throws ScanException        ENGINE_UNAVAILABLE; NOT_ACKNOWLEDGED when the user has not
+     *                              acknowledged the authorised-use notice;
+     *                              PUBLIC_TARGETS_NOT_CONFIRMED; ALREADY_RUNNING when another job
+     *                              is running (that job is not affected)
      */
     ScanJob start(ScanRequest request, ScanListener listener) throws InvalidSpecException, ScanException;
 

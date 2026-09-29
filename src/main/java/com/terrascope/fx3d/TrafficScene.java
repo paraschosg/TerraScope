@@ -5,6 +5,7 @@ import javafx.scene.Node;
 
 import java.util.Collection;
 import java.util.List;
+import java.util.function.Consumer;
 
 /** Shows live traffic during a capture: who talks to whom, and how much. */
 public final class TrafficScene implements Scene3D {
@@ -24,6 +25,10 @@ public final class TrafficScene implements Scene3D {
 
     /** Traffic since the previous call; call at most about ten times per second. */
     public void tick(List<FlowSample> flows) {
+    }
+
+    /** Called with the address when the user clicks a peer. */
+    public void setOnPeerSelected(Consumer<String> handler) {
     }
 
     @Override

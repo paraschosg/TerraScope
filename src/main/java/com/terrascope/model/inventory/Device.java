@@ -16,8 +16,10 @@ import java.util.List;
  * @param osFamily   best guess, or null
  * @param openPorts  TCP ports found open in the most recent scan that included the device, ascending
  * @param timesSeen  number of scans in which the device was up
- * @param gateway    true when it is the default gateway of a scanned network
- * @param recent     true when first seen within the last seven days
+ * @param gateway    true when a scan saw it as the default gateway of this computer
+ * @param online     true when the device answered in the most recent recorded scan whose targets
+ *                   covered its address
+ * @param recent     true when first seen within the last seven days and not marked as known
  */
 public record Device(
         long id,
@@ -33,6 +35,7 @@ public record Device(
         Instant lastSeen,
         int timesSeen,
         boolean gateway,
+        boolean online,
         boolean recent) {
 
     public Device {
@@ -40,13 +43,16 @@ public record Device(
         notes = notes == null ? "" : notes;
     }
 
-    /** The best human name: label, else hostname, else vendor + address, else address. */
+    /** The best human name: label, else hostname, else vendor and address, else the address. */
     public String displayName() {
         if (label != null && !label.isBlank()) {
             return label;
         }
         if (hostname != null && !hostname.isBlank()) {
             return hostname;
+        }
+        if (vendor != null && !vendor.isBlank()) {
+            return vendor + " " + address;
         }
         return address;
     }

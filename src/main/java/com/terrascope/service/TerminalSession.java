@@ -10,6 +10,7 @@ import java.util.function.IntConsumer;
  */
 public interface TerminalSession {
 
+    /** Unique across runs of the app and across accounts: a random UUID. */
     String id();
 
     String title();
@@ -19,7 +20,7 @@ public interface TerminalSession {
 
     /**
      * Types text into the shell as if the user had typed it. End with {@code "\r"} to submit.
-     * May be called from any thread.
+     * Text sent before the shell is ready is kept and typed once it is. May be called from any thread.
      */
     void sendText(String text);
 

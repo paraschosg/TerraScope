@@ -3,7 +3,8 @@ package com.terrascope.service;
 public class ScanException extends TerraScopeException {
 
     public enum Kind {
-        ENGINE_UNAVAILABLE, NEEDS_ADMINISTRATOR, PUBLIC_TARGETS_NOT_CONFIRMED, NOT_ACKNOWLEDGED, ENGINE_FAILED
+        ENGINE_UNAVAILABLE, NEEDS_ADMINISTRATOR, PUBLIC_TARGETS_NOT_CONFIRMED, NOT_ACKNOWLEDGED, ALREADY_RUNNING,
+        ENGINE_FAILED
     }
 
     private final Kind kind;

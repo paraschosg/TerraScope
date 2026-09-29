@@ -1,5 +1,6 @@
 package com.terrascope.service;
 
+import com.terrascope.model.account.PasswordStrength;
 import com.terrascope.model.account.Session;
 import com.terrascope.model.account.UserAccount;
 
@@ -9,10 +10,12 @@ import java.util.Optional;
 
 /**
  * Accounts and the current session. Thread-safe; every method may block (hashing, storage) and
- * must be called off the JavaFX thread, except {@link #current()} which never blocks.
+ * must be called off the JavaFX thread, except {@link #current()}, {@link #passwordProblems} and
+ * {@link #passwordStrength}, which never block.
  *
- * <p>Password arrays are wiped by the service before it returns. Publishes {@code SignedIn} and
- * {@code SignedOut}.
+ * <p>Password arrays handed to blocking methods are wiped by the service before it returns; a
+ * caller that needs the password twice (register, then sign in) clones it first. Publishes
+ * {@code SignedIn}, {@code SignedOut} and {@code AccountUpdated}.
  */
 public interface AccountService {
 
@@ -21,9 +24,15 @@ public interface AccountService {
 
     /**
      * Problems with a candidate password, in words for the user; empty when it is acceptable.
-     * Does not wipe the array and does not block.
+     * Does not wipe the array.
      */
     List<String> passwordProblems(char[] candidate);
+
+    /**
+     * Strength for the meter, consistent with {@link #passwordProblems}: the list is empty exactly
+     * when the strength is accepted. Does not wipe the array.
+     */
+    PasswordStrength passwordStrength(char[] candidate);
 
     /** Creates the account. Does not sign in. */
     UserAccount register(String username, String displayName, char[] password) throws AccountException;
@@ -34,11 +43,20 @@ public interface AccountService {
     /** Ends the current session, if any. */
     void signOut();
 
+    /**
+     * The signed-in session, if any. Always carries the latest account: after
+     * {@link #acknowledgeAuthorizedUse()} or {@link #updateDisplayName} it returns a session with
+     * the updated user.
+     */
     Optional<Session> current();
 
-    /** Records that the current user acknowledged the authorised-use notice. Returns the updated account. */
+    /**
+     * Records that the current user acknowledged the authorised-use notice and returns the updated
+     * account. From then on {@link #current()} carries it. Publishes {@code AccountUpdated}.
+     */
     UserAccount acknowledgeAuthorizedUse() throws AccountException;
 
+    /** Publishes {@code AccountUpdated}. */
     UserAccount updateDisplayName(String displayName) throws AccountException;
 
     void changePassword(char[] currentPassword, char[] newPassword) throws AccountException;
@@ -50,7 +68,10 @@ public interface AccountService {
      */
     Path exportData(Path directory) throws AccountException;
 
-    /** Deletes scans, devices, capture summaries and activity of the current account; keeps the account. */
+    /**
+     * Deletes scans, devices, capture summaries and activity of the current account; keeps the
+     * account and its settings. Publishes {@code RecordsChanged(ALL)}.
+     */
     void deleteRecordedData(char[] password) throws AccountException;
 
     /** Deletes the current account and everything recorded for it, then signs out. */

@@ -9,6 +9,14 @@ import java.util.function.Consumer;
 /** The interactive network map: gateway at the centre, hosts around it. */
 public final class TopologyScene implements Scene3D {
 
+    /** Which nodes carry a label. */
+    public enum LabelMode {
+        /** Gateway, this computer, group hubs and the selection. */
+        KEY,
+        /** Every node, up to the label cap. */
+        ALL
+    }
+
     private final Node node = Placeholder.of("Topology");
 
     public TopologyScene() {
@@ -18,16 +26,28 @@ public final class TopologyScene implements Scene3D {
     public void setGraph(TopologyGraph graph) {
     }
 
-    /** True = card size: no labels except the selection, no interaction hints. */
+    /** True = card size: gateway label only, no interaction. */
     public void setCompact(boolean compact) {
+    }
+
+    /** Default {@link LabelMode#KEY}. */
+    public void setLabelMode(LabelMode mode) {
     }
 
     /** Selects a node without moving the camera; null clears the selection. Does not call the handler. */
     public void select(String nodeId) {
     }
 
-    /** Selects a node and moves the camera to it. */
+    /** Selects a node and moves the camera to it. Does not call the handler. */
     public void focusOn(String nodeId) {
+    }
+
+    /** One step closer, the same as one notch of the mouse wheel. */
+    public void zoomIn() {
+    }
+
+    /** One step farther. */
+    public void zoomOut() {
     }
 
     /** Returns the camera to the overview. */

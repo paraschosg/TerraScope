@@ -11,6 +11,7 @@ import com.terrascope.model.scan.Host;
 import com.terrascope.model.scan.ScanRequest;
 import com.terrascope.model.scan.ScanResult;
 
+import java.nio.file.Path;
 import java.time.Duration;
 import java.time.Instant;
 import java.util.List;
@@ -18,6 +19,10 @@ import java.util.List;
 /**
  * The facts announced on the {@link EventBus}. Events are immutable. High-volume data (packets)
  * never travels as events; {@link TrafficTick} is the aggregated exception, at most 10 per second.
+ *
+ * <p>Events carry no account: the recorder binds every job, session, terminal and view to the
+ * account that was signed in when its first event arrived, by following {@link SignedIn} and
+ * {@link SignedOut} on the bus.
  */
 public final class Events {
 
@@ -33,6 +38,13 @@ public final class Events {
     }
 
     public record SignedOut(UserAccount user) implements AppEvent {
+    }
+
+    /**
+     * Display name or acknowledgement of the signed-in account changed.
+     * {@code AccountService.current()} already returns a session with this user.
+     */
+    public record AccountUpdated(UserAccount user) implements AppEvent {
     }
 
     public record SettingsChanged(UserSettings settings) implements AppEvent {
@@ -57,18 +69,34 @@ public final class Events {
 
     // Capture ----------------------------------------------------------------------------------
 
+    /**
+     * Published for every session, live or opened file, before its first packet.
+     *
+     * @param options null for an opened file; that is how subscribers tell the two apart
+     */
     public record CaptureStarted(String sessionId, String sourceName, CaptureOptions options, Instant at)
             implements AppEvent {
     }
 
-    /** Traffic since the previous tick of a running live capture, grouped by address pair. */
+    /**
+     * Traffic since the previous tick of a running live capture, grouped by address pair.
+     * Never published for an opened file.
+     */
     public record TrafficTick(String sessionId, Instant at, List<FlowSample> flows) implements AppEvent {
         public TrafficTick {
             flows = List.copyOf(flows);
         }
     }
 
+    /** Published for every session when packets stop arriving (or the file has been read). */
     public record CaptureStopped(String sessionId, CaptureSummary summary) implements AppEvent {
+    }
+
+    /**
+     * The packets of a session were written to a file. May arrive before or after
+     * {@link CaptureStopped}. The recorder stores the path with the session's summary.
+     */
+    public record CaptureSaved(String sessionId, Path file, int packets, Instant at) implements AppEvent {
     }
 
     // Terminal ---------------------------------------------------------------------------------
@@ -91,12 +119,27 @@ public final class Events {
     public record ViewHidden(String viewId, Instant at, Duration shownFor) implements AppEvent {
     }
 
+    /**
+     * A toast was shown; published by the shell so that it also reaches Recent activity.
+     *
+     * @param level  "info" | "success" | "warning" | "error"
+     * @param advice may be empty
+     */
+    public record Notified(String level, String message, String advice, Instant at) implements AppEvent {
+    }
+
     // Records ----------------------------------------------------------------------------------
 
+    /** Published by the recorder while it stores a finished scan, before {@link ScanRecorded}. */
     public record DeviceFirstSeen(Device device) implements AppEvent {
     }
 
-    /** Stored data changed; screens showing that kind of record should reload. */
+    /**
+     * Stored data changed; screens showing that kind of record should reload. The recorder
+     * publishes SCANS and DEVICES after storing a scan, CAPTURES after storing or updating a
+     * capture summary, and ACTIVITY after every activity entry. Deleting publishes the kind that
+     * was deleted; deleting all recorded data publishes ALL.
+     */
     public record RecordsChanged(RecordKind kind) implements AppEvent {
     }
 

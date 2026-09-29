@@ -2,6 +2,8 @@ package com.terrascope.fx3d;
 
 import javafx.scene.Node;
 
+import java.util.function.Consumer;
+
 /** Shows a scan in progress: a sweep, and a mark for every host found. */
 public final class ScanProgressScene implements Scene3D {
 
@@ -12,6 +14,10 @@ public final class ScanProgressScene implements Scene3D {
 
     /** Back to the idle state with no hosts. */
     public void reset() {
+    }
+
+    /** The sweep turns while scanning is true. */
+    public void setScanning(boolean scanning) {
     }
 
     /** @param fraction 0..1 */
@@ -28,8 +34,12 @@ public final class ScanProgressScene implements Scene3D {
     public void hostFound(String address, String label, int openPorts, boolean fresh) {
     }
 
-    /** The scan ended; the sweep comes to rest. */
-    public void finished(boolean completed) {
+    /** Highlights the mark of this address; null clears. Does not call the handler. */
+    public void select(String address) {
+    }
+
+    /** Called with the address when the user clicks a host mark. */
+    public void setOnHostSelected(Consumer<String> handler) {
     }
 
     @Override

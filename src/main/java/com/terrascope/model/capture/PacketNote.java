@@ -6,6 +6,7 @@ public enum PacketNote {
     TCP_FIN("Connection closing", false),
     TCP_RESET("Connection reset", true),
     TCP_RETRANSMISSION("Retransmission", true),
+    TCP_DUPLICATE_ACK("Duplicate ACK", true),
     TCP_ZERO_WINDOW("Zero window", true),
     ICMP_UNREACHABLE("Destination unreachable", true),
     DNS_ERROR("DNS error response", true),

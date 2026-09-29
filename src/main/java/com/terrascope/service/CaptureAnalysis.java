@@ -25,7 +25,11 @@ public interface CaptureAnalysis {
     /** Largest first by bytes. */
     List<EndpointStat> endpoints(String displayFilter, int limit) throws CaptureException;
 
-    /** Consecutive buckets from the first to the last packet; empty buckets included. At most 2,000 buckets. */
+    /**
+     * Consecutive buckets from the first to the last packet; empty buckets included. When the span
+     * needs more than 2,000 buckets of the requested width, the width is doubled until it fits;
+     * {@link IoBucket#widthNanos()} is the width used.
+     */
     List<IoBucket> ioGraph(Duration bucket, String displayFilter) throws CaptureException;
 
     /**
@@ -39,6 +43,6 @@ public interface CaptureAnalysis {
     /** The display filter that selects the conversation of this packet, e.g. for "Follow stream". */
     String streamFilter(int packetIndex) throws CaptureException;
 
-    /** What gets recorded for the account. */
+    /** What gets recorded for the account, as of now. */
     CaptureSummary summary();
 }

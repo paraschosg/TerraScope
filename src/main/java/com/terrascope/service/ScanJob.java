@@ -10,6 +10,7 @@ import java.util.concurrent.CompletableFuture;
 /** A running or finished scan. Thread-safe. */
 public interface ScanJob {
 
+    /** Unique across runs of the app and across accounts: a random UUID. */
     String id();
 
     ScanRequest request();

@@ -21,10 +21,21 @@ public interface InventoryService {
 
     Optional<Device> device(long deviceId);
 
+    /** The device most recently seen at this address; older devices can still carry the same last known address. */
     Optional<Device> deviceByAddress(String address);
+
+    /**
+     * The device a host with this address and MAC is recorded as: the device with that MAC when
+     * {@code mac} is not null, else the device most recently seen at the address. Empty when this
+     * account has not seen it.
+     */
+    Optional<Device> deviceOf(String address, String mac);
 
     /** Sets the user's label and notes; publishes {@code RecordsChanged(DEVICES)}. */
     Device describe(long deviceId, String label, String notes);
+
+    /** Clears the "new" state of the device; publishes {@code RecordsChanged(DEVICES)}. */
+    Device markKnown(long deviceId);
 
     /** Newest first. */
     List<DeviceSighting> sightings(long deviceId, int limit);
