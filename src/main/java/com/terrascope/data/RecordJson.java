@@ -2,7 +2,10 @@ package com.terrascope.data;
 
 import com.google.gson.Gson;
 import com.google.gson.GsonBuilder;
+import com.google.gson.JsonElement;
+import com.google.gson.JsonNull;
 import com.google.gson.JsonParseException;
+import com.google.gson.JsonParser;
 import com.google.gson.TypeAdapter;
 import com.google.gson.stream.JsonReader;
 import com.google.gson.stream.JsonWriter;
@@ -34,6 +37,21 @@ public final class RecordJson {
     /** Writes {@code record} as the next value of {@code out}, in the writer's own formatting. */
     public void write(Object record, JsonWriter out) {
         gson.toJson(record, record.getClass(), out);
+    }
+
+    /**
+     * Writes stored JSON as the next value of {@code out}, in the writer's own formatting; null
+     * when the text is not JSON any more.
+     */
+    public void copy(String json, JsonWriter out) throws IOException {
+        JsonElement stored;
+        try {
+            stored = JsonParser.parseString(json);
+        } catch (JsonParseException damaged) {
+            LOG.log(System.Logger.Level.WARNING, "Stored JSON cannot be read", damaged);
+            stored = JsonNull.INSTANCE;
+        }
+        gson.toJson(stored, out);
     }
 
     /**

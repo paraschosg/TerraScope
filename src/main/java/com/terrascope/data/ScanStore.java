@@ -13,6 +13,7 @@ import com.terrascope.model.scan.ScanResult;
 import com.terrascope.model.scan.ScanState;
 import com.terrascope.model.scan.Severity;
 
+import java.io.IOException;
 import java.sql.Connection;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
@@ -35,6 +36,12 @@ import java.util.OptionalLong;
  * one account. Stateless apart from the JSON codec.
  */
 public final class ScanStore {
+
+    /** Receives stored scans one at a time. */
+    @FunctionalInterface
+    public interface StoredResultReader {
+        void read(long scanId, String resultJson) throws IOException;
+    }
 
     private static final String RECORD_COLUMNS = """
             id, job_id, started_at, finished_at, targets, profile_name, engine, state, hosts_up, open_ports,
@@ -147,6 +154,20 @@ public final class ScanStore {
             select.setLong(2, scanId);
             try (ResultSet row = select.executeQuery()) {
                 return row.next() ? json.read(row.getString(1), ScanResult.class) : Optional.empty();
+            }
+        }
+    }
+
+    /** Hands every stored scan of the account to {@code reader}, oldest first, as the JSON it is kept as. */
+    public void readAll(Connection connection, long userId, StoredResultReader reader)
+            throws SQLException, IOException {
+        try (PreparedStatement select = connection.prepareStatement(
+                "SELECT id, result_json FROM scans WHERE user_id = ? ORDER BY started_at, id")) {
+            select.setLong(1, userId);
+            try (ResultSet rows = select.executeQuery()) {
+                while (rows.next()) {
+                    reader.read(rows.getLong(1), rows.getString(2));
+                }
             }
         }
     }

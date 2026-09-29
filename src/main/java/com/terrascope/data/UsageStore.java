@@ -14,6 +14,10 @@ import java.util.List;
 /** Which screen was shown, when and for how long. Every query is limited to one account. Stateless. */
 public final class UsageStore {
 
+    /** One showing of a screen. */
+    public record Shown(String viewId, Instant shownAt, Duration shownFor) {
+    }
+
     void append(Connection connection, long userId, String viewId, Instant shownAt, Duration shownFor)
             throws SQLException {
         try (PreparedStatement insert = connection.prepareStatement(
@@ -44,6 +48,22 @@ public final class UsageStore {
             }
         }
         return usage;
+    }
+
+    /** Every showing of a screen, oldest first. */
+    public List<Shown> all(Connection connection, long userId) throws SQLException {
+        List<Shown> shown = new ArrayList<>();
+        try (PreparedStatement select = connection.prepareStatement(
+                "SELECT view_id, shown_at, shown_for FROM view_usage WHERE user_id = ? ORDER BY shown_at, id")) {
+            select.setLong(1, userId);
+            try (ResultSet rows = select.executeQuery()) {
+                while (rows.next()) {
+                    shown.add(new Shown(rows.getString(1), EpochNanos.toInstant(rows.getLong(2)),
+                            Duration.ofNanos(rows.getLong(3))));
+                }
+            }
+        }
+        return shown;
     }
 
     public void deleteAll(Connection connection, long userId) throws SQLException {

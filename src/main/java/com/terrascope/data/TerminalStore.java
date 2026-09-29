@@ -20,6 +20,10 @@ public final class TerminalStore {
     public record Session(String terminalId, Instant openedAt, Instant closedAt, int commandCount) {
     }
 
+    /** A command as it was submitted. */
+    public record Command(String terminalId, Instant at, String commandLine) {
+    }
+
     void open(Connection connection, long userId, String terminalId, Instant at) throws SQLException {
         try (PreparedStatement insert = connection.prepareStatement("""
                 INSERT INTO terminal_sessions (user_id, terminal_id, opened_at) VALUES (?, ?, ?)
@@ -106,6 +110,23 @@ public final class TerminalStore {
             }
         }
         return sessions;
+    }
+
+    /** The text of every stored command, oldest first. */
+    public List<Command> commands(Connection connection, long userId) throws SQLException {
+        List<Command> commands = new ArrayList<>();
+        try (PreparedStatement select = connection.prepareStatement("""
+                SELECT terminal_id, at, command_line FROM terminal_commands
+                WHERE user_id = ? ORDER BY at, id""")) {
+            select.setLong(1, userId);
+            try (ResultSet rows = select.executeQuery()) {
+                while (rows.next()) {
+                    commands.add(new Command(rows.getString(1), EpochNanos.toInstant(rows.getLong(2)),
+                            rows.getString(3)));
+                }
+            }
+        }
+        return commands;
     }
 
     public void deleteAll(Connection connection, long userId) throws SQLException {
