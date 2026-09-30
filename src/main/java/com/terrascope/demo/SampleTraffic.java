@@ -26,7 +26,7 @@ final class SampleTraffic {
     /** What the user of the computer is doing while the capture runs. */
     enum Profile {
         /** A bit of everything. */
-        EVERYDAY(2_400, 650),
+        EVERYDAY(1_200, 550),
         /** Mostly web pages. */
         BROWSING(1_700, 800),
         /** A large copy to the storage device, little else. */
