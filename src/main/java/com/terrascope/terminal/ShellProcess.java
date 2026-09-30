@@ -13,8 +13,11 @@ import java.nio.file.Path;
 import java.time.Duration;
 import java.util.List;
 import java.util.Optional;
+import java.util.Set;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.TimeUnit;
+import java.util.stream.Collectors;
+import java.util.stream.Stream;
 
 /**
  * A shell running behind a Windows pseudo console (ConPTY).
@@ -28,6 +31,8 @@ final class ShellProcess {
     static final int INITIAL_ROWS = 30;
 
     private static final Duration PATIENCE_WHEN_ENDING = Duration.ofSeconds(3);
+    private static final Set<String> CONSOLE_HOSTS = Set.of("OpenConsole.exe", "conhost.exe");
+    private static final Object ONE_START_AT_A_TIME = new Object();
 
     private final PtyProcess process;
     private final Optional<ProcessHandle> handle;
@@ -50,35 +55,53 @@ final class ShellProcess {
             throw new TerminalException("The folder " + launch.workingDirectory() + " does not exist",
                     "Open the terminal in a folder that exists.");
         }
-        keepNativeFilesInOnePlace();
-        WindowsConsole.letChildrenReceiveCtrlC();
-        PtyProcess process;
-        try {
-            process = new PtyProcessBuilder(launch.shell().commandLine().toArray(String[]::new))
-                    .setDirectory(launch.workingDirectory().toString())
-                    .setEnvironment(launch.environment())
-                    .setInitialColumns(INITIAL_COLUMNS)
-                    .setInitialRows(INITIAL_ROWS)
-                    .setConsole(false)
-                    .setUseWinConPty(true)
-                    .start();
-        } catch (IOException | RuntimeException | LinkageError e) {
-            throw new TerminalException(launch.shell().executable() + " could not be started",
-                    "Check the shell path in Settings, Engines.", e);
+        synchronized (ONE_START_AT_A_TIME) {
+            keepNativeFilesInOnePlace();
+            WindowsConsole.letChildrenReceiveCtrlC();
+            Set<Long> hostsBefore = consoleHosts().map(ProcessHandle::pid).collect(Collectors.toSet());
+            PtyProcess process;
+            try {
+                process = new PtyProcessBuilder(launch.shell().commandLine().toArray(String[]::new))
+                        .setDirectory(launch.workingDirectory().toString())
+                        .setEnvironment(launch.environment())
+                        .setInitialColumns(INITIAL_COLUMNS)
+                        .setInitialRows(INITIAL_ROWS)
+                        .setConsole(false)
+                        .setUseWinConPty(true)
+                        .start();
+            } catch (IOException | RuntimeException | LinkageError e) {
+                consoleHosts().filter(host -> !hostsBefore.contains(host.pid()))
+                        .forEach(ProcessHandle::destroyForcibly);
+                throw new TerminalException(launch.shell().executable() + " could not be started",
+                        "Check the shell path in Settings, Engines.", e);
+            }
+            if (!(process instanceof WinConPtyProcess)) {
+                process.destroyForcibly();
+                throw new TerminalException("Windows offered no pseudo console for the terminal",
+                        "The terminal needs Windows 10 version 1809 or newer.");
+            }
+            return new ShellProcess(process, launch);
         }
-        if (!(process instanceof WinConPtyProcess)) {
-            process.destroyForcibly();
-            throw new TerminalException("Windows offered no pseudo console for the terminal",
-                    "The terminal needs Windows 10 version 1809 or newer.");
-        }
-        return new ShellProcess(process, launch);
+    }
+
+    /**
+     * The console hosts this process has started. pty4j creates the pseudo console, and with it
+     * a console host, before it asks Windows for the shell, and leaves the host running when
+     * Windows refuses. Because shells are started one at a time, a host that appeared during a
+     * failed start belongs to that start.
+     */
+    private static Stream<ProcessHandle> consoleHosts() {
+        return ProcessHandle.current().children().filter(child -> child.info().command()
+                .map(command -> Path.of(command).getFileName().toString())
+                .filter(CONSOLE_HOSTS::contains)
+                .isPresent());
     }
 
     /**
      * pty4j unpacks its pseudo console files into a new temporary folder on every start of the
      * app unless it is given a fixed one, where it reuses files whose checksum still matches.
      */
-    private static synchronized void keepNativeFilesInOnePlace() throws TerminalException {
+    private static void keepNativeFilesInOnePlace() throws TerminalException {
         if (System.getProperty("pty4j.tmpdir") != null
                 || System.getProperty("pty4j.preferred.native.folder") != null) {
             return;
