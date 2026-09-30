@@ -71,11 +71,6 @@ public final class HostNameLookup implements AutoCloseable {
     private final ConcurrentHashMap<String, Remembered> remembered = new ConcurrentHashMap<>();
     private final ConcurrentHashMap<String, CompletableFuture<Answer>> running = new ConcurrentHashMap<>();
 
-    /** Uses the system resolver and the two-second budget of the scan service's contract. */
-    public static HostNameLookup ofSystem() {
-        return new HostNameLookup(name -> List.of(InetAddress.getAllByName(name)), BUDGET, System::nanoTime);
-    }
-
     /** @param nanoClock monotonic time in nanoseconds */
     public HostNameLookup(Resolver resolver, Duration budget, LongSupplier nanoClock) {
         this.resolver = resolver;

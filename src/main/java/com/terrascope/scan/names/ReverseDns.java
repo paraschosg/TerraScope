@@ -58,11 +58,6 @@ public final class ReverseDns implements AutoCloseable {
     private final LongSupplier nanoClock;
     private final ConcurrentHashMap<String, Remembered> remembered = new ConcurrentHashMap<>();
 
-    /** Looks names up with the system resolver and remembers answers for ten minutes. */
-    public static ReverseDns ofSystem(int workers) {
-        return new ReverseDns(workers, ReverseDns::systemName, Duration.ofMinutes(10), System::nanoTime);
-    }
-
     /**
      * @param resolver  returns the name of an address, or null when it has none; may block
      * @param memory    how long an answer is reused
@@ -76,7 +71,8 @@ public final class ReverseDns implements AutoCloseable {
         this.nanoClock = nanoClock;
     }
 
-    private static String systemName(InetAddress address) {
+    /** The name the system resolver knows for an address, or null. May block for many seconds. */
+    public static String systemName(InetAddress address) {
         try {
             InetAddress bare = InetAddress.getByAddress(address.getAddress());
             String name = bare.getCanonicalHostName();
@@ -113,13 +109,11 @@ public final class ReverseDns implements AutoCloseable {
             String name = lookup.get(limit.toMillis(), TimeUnit.MILLISECONDS);
             return remember(key, new Answer(name == null ? Status.NO_NAME : Status.RESOLVED, name), memoryNanos);
         } catch (TimeoutException e) {
-            lookup.cancel(true);
             return remember(key, new Answer(Status.TIMED_OUT, null),
                     Math.min(memoryNanos, UNANSWERED_MEMORY.toNanos()));
         } catch (ExecutionException e) {
             return new Answer(Status.FAILED, null);
         } catch (InterruptedException e) {
-            lookup.cancel(true);
             Thread.currentThread().interrupt();
             return new Answer(Status.FAILED, null);
         }
