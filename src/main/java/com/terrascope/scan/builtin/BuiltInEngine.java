@@ -10,6 +10,7 @@ import com.terrascope.scan.os.TtlReader;
 
 import java.time.Clock;
 import java.util.Locale;
+import java.util.concurrent.RejectedExecutionException;
 import java.util.function.Supplier;
 
 /**
@@ -70,9 +71,16 @@ public final class BuiltInEngine implements ScanEngine {
         return VERSION;
     }
 
+    /** A job that is cancelled before or while its helpers start ends quietly: its threads are already stopped. */
     @Override
     public void run(ScanRun run) throws InterruptedException {
-        new BuiltInScan(run, network, referenceData.get(), reverseDns, reachability, ttlReader, clock, lateRefusals)
-                .execute();
+        try {
+            new BuiltInScan(run, network, referenceData.get(), reverseDns, reachability, ttlReader, clock, lateRefusals)
+                    .execute();
+        } catch (RejectedExecutionException stopped) {
+            if (!run.cancelled()) {
+                throw stopped;
+            }
+        }
     }
 }
