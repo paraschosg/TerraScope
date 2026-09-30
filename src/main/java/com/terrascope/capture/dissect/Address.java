@@ -81,8 +81,8 @@ public record Address(AddressKind kind, long high, long low) {
         if (gap >= 0 && text.indexOf("::", gap + 1) >= 0) {
             return Optional.empty();
         }
-        int[] head = gap < 0 ? groups(text) : groups(text.substring(0, gap));
-        int[] tail = gap < 0 ? new int[0] : groups(text.substring(gap + 2));
+        int[] head = gap < 0 ? groups(text, true) : groups(text.substring(0, gap), false);
+        int[] tail = gap < 0 ? new int[0] : groups(text.substring(gap + 2), true);
         if (head == null || tail == null) {
             return Optional.empty();
         }
@@ -102,13 +102,20 @@ public record Address(AddressKind kind, long high, long low) {
         return Optional.of(ipv6(high, low));
     }
 
-    /** The 16-bit groups of a colon-separated run, an IPv4 tail counting as two; null when invalid. */
-    private static int[] groups(String run) {
+    /**
+     * The 16-bit groups of a colon-separated run, an IPv4 tail counting as two; null when invalid.
+     *
+     * @param last true when the run ends the address, the only place a dotted IPv4 tail may stand
+     */
+    private static int[] groups(String run, boolean last) {
         if (run.isEmpty()) {
             return new int[0];
         }
         String[] parts = run.split(":", -1);
         boolean dotted = parts[parts.length - 1].indexOf('.') >= 0;
+        if (dotted && !last) {
+            return null;
+        }
         int[] result = new int[dotted ? parts.length + 1 : parts.length];
         int plain = dotted ? parts.length - 1 : parts.length;
         for (int i = 0; i < plain; i++) {

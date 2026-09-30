@@ -25,6 +25,8 @@ public final class Dissector {
     public static final int LINK_ETHERNET = 1;
     /** Link type of loopback captures (DLT_NULL). */
     public static final int LINK_LOOPBACK = 0;
+    /** Characters of an info line at most; longer lines end in an ellipsis. */
+    public static final int LONGEST_INFO = 240;
 
     private static final int DNS_PORT = 53;
     private static final int MDNS_PORT = 5353;
@@ -161,6 +163,11 @@ public final class Dissector {
         if (layer < 0) {
             return "Empty frame";
         }
+        String info = describeTop(frame, layer, stream);
+        return info.length() <= LONGEST_INFO ? info : info.substring(0, LONGEST_INFO - 1) + "…";
+    }
+
+    private static String describeTop(Frame frame, int layer, StreamView stream) {
         return switch (frame.layerProtocols[layer]) {
             case ETHERNET, VLAN, LLC -> Ethernet.info(frame, layer);
             case LOOPBACK -> Loopback.info(frame);

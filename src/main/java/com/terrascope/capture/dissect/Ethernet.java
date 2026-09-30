@@ -122,8 +122,8 @@ final class Ethernet {
     }
 
     static PacketLayer describeLlc(Frame frame, int layer) {
-        Octets bytes = frame.bytes;
         int offset = frame.layerOffset(layer);
+        Octets bytes = frame.bytes.upTo(offset + frame.layerLength(layer));
         FieldList fields = new FieldList(bytes);
         fields.add("Destination service access point", Layers.hex8(bytes.u8(offset)), offset, 1);
         fields.add("Source service access point", Layers.hex8(bytes.u8(offset + 1)), offset + 1, 1);
