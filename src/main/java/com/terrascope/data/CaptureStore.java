@@ -29,12 +29,20 @@ public final class CaptureStore {
     }
 
     /**
+     * Where a summary was stored.
+     *
+     * @param captureId the id of the capture in the history
+     * @param replaced  true when an earlier summary of the same session was replaced
+     */
+    record Stored(long captureId, boolean replaced) {
+    }
+
+    /**
      * Stores the summary of a session, replacing an earlier summary of the same session. The
      * file the session was saved to is kept unless the new summary names one.
-     *
-     * @return the id of the capture in the history
      */
-    long store(Connection connection, long userId, CaptureSummary summary) throws SQLException {
+    Stored store(Connection connection, long userId, CaptureSummary summary) throws SQLException {
+        boolean replaced = idOf(connection, userId, summary.sessionId()).isPresent();
         try (PreparedStatement upsert = connection.prepareStatement("""
                 INSERT INTO captures (user_id, session_id, started_at, packets, bytes, saved_file, summary_json)
                 VALUES (?, ?, ?, ?, ?, ?, ?)
@@ -53,13 +61,16 @@ public final class CaptureStore {
             upsert.setString(7, json.write(summary));
             upsert.executeUpdate();
         }
+        return new Stored(idOf(connection, userId, summary.sessionId()).orElseThrow(), replaced);
+    }
+
+    private static Optional<Long> idOf(Connection connection, long userId, String sessionId) throws SQLException {
         try (PreparedStatement select = connection.prepareStatement(
                 "SELECT id FROM captures WHERE user_id = ? AND session_id = ?")) {
             select.setLong(1, userId);
-            select.setString(2, summary.sessionId());
+            select.setString(2, sessionId);
             try (ResultSet row = select.executeQuery()) {
-                row.next();
-                return row.getLong(1);
+                return row.next() ? Optional.of(row.getLong(1)) : Optional.empty();
             }
         }
     }

@@ -154,7 +154,7 @@ final class Recorder implements AutoCloseable {
     }
 
     private void onScanFinished(ScanFinished event) {
-        OptionalLong owner = jobs.release(event.jobId(), signedIn);
+        OptionalLong owner = jobs.of(event.jobId(), signedIn);
         ScanResult result = event.result();
         if (owner.isEmpty() || !complete(result)) {
             return;
@@ -216,10 +216,13 @@ final class Recorder implements AutoCloseable {
             CaptureSummary kept = summary.savedFile() == null && savedEarlier != null
                     ? summary.withSavedFile(savedEarlier)
                     : summary;
-            long captureId = records.captures().store(connection, userId, kept);
+            CaptureStore.Stored stored = records.captures().store(connection, userId, kept);
+            if (stored.replaced()) {
+                return List.of(new RecordsChanged(RecordKind.CAPTURES));
+            }
             Instant at = kept.stoppedAt() == null ? kept.startedAt() : kept.stoppedAt();
             records.activity().append(connection, userId, at, ActivityKind.CAPTURE,
-                    ActivityText.captureTitle(kept), ActivityText.captureDetail(kept), captureId);
+                    ActivityText.captureTitle(kept), ActivityText.captureDetail(kept), stored.captureId());
             return List.of(new RecordsChanged(RecordKind.CAPTURES), new RecordsChanged(RecordKind.ACTIVITY));
         });
     }
@@ -280,7 +283,7 @@ final class Recorder implements AutoCloseable {
     }
 
     private void onTerminalClosed(TerminalClosed event) {
-        OptionalLong owner = terminals.release(event.terminalId(), signedIn);
+        OptionalLong owner = terminals.of(event.terminalId(), signedIn);
         if (owner.isEmpty() || event.at() == null) {
             return;
         }
@@ -290,9 +293,12 @@ final class Recorder implements AutoCloseable {
             if (!allowed.recordUsage()) {
                 return List.of();
             }
-            Instant openedAt = records.terminals().close(connection, userId, event.terminalId(), event.at(),
-                    commands);
-            Duration open = Duration.between(openedAt, event.at());
+            Optional<Instant> openedAt = records.terminals().close(connection, userId, event.terminalId(),
+                    event.at(), commands);
+            if (openedAt.isEmpty()) {
+                return List.of();
+            }
+            Duration open = Duration.between(openedAt.get(), event.at());
             records.activity().append(connection, userId, event.at(), ActivityKind.TERMINAL,
                     "Used the terminal", ActivityText.terminalDetail(commands, open.isNegative() ? Duration.ZERO
                             : open), null);

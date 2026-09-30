@@ -38,7 +38,8 @@ import java.util.regex.Pattern;
  * Accounts that live in the local database.
  *
  * <p><b>User names</b> have {@value #SHORTEST_USERNAME} to {@value #LONGEST_USERNAME} characters
- * out of a to z, A to Z, digits, dot, dash and underscore, and are unique ignoring case. A
+ * out of a to z, A to Z, digits, dot, dash and underscore, and are unique ignoring case. Spaces
+ * typed around a user name are ignored; any other character outside those refuses it. A
  * display name is trimmed, cut at {@value #LONGEST_DISPLAY_NAME} characters, and falls back to
  * the user name when it is blank.
  *
@@ -118,7 +119,7 @@ public final class LocalAccountService implements AccountService {
     @Override
     public UserAccount register(String username, String displayName, char[] password) throws AccountException {
         try {
-            String name = username == null ? "" : username.strip();
+            String name = typed(username);
             if (!USERNAME.matcher(name).matches()) {
                 throw AccountErrors.invalidUsername();
             }
@@ -150,7 +151,7 @@ public final class LocalAccountService implements AccountService {
     @Override
     public Session signIn(String username, char[] password) throws AccountException {
         try {
-            String name = username == null ? "" : username.strip();
+            String name = typed(username);
             synchronized (passwordCheck) {
                 StoredUser user = checked(database.read(connection -> users.byUsername(connection, name)),
                         password, AccountErrors.wrongCredentials());
@@ -372,6 +373,25 @@ public final class LocalAccountService implements AccountService {
 
     private UserAccount signedIn() throws AccountException {
         return current.session().orElseThrow(AccountErrors::notSignedIn).user();
+    }
+
+    /**
+     * The user name as typed, without the spaces around it. Other white space and control
+     * characters stay, so that a name containing them is refused rather than quietly changed.
+     */
+    private static String typed(String username) {
+        if (username == null) {
+            return "";
+        }
+        int start = 0;
+        int end = username.length();
+        while (start < end && username.charAt(start) == ' ') {
+            start++;
+        }
+        while (end > start && username.charAt(end - 1) == ' ') {
+            end--;
+        }
+        return username.substring(start, end);
     }
 
     private static String displayName(String wanted, String username) {

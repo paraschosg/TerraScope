@@ -7,6 +7,7 @@ import java.sql.SQLException;
 import java.time.Instant;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Optional;
 
 /**
  * Terminal sessions with their command counts and, only for accounts that switched it on, the
@@ -50,10 +51,21 @@ public final class TerminalStore {
      * Stores the end of a session and its final command count. A session whose opening was not
      * stored is stored now, as opened when it was closed.
      *
-     * @return when the session was opened, as stored
+     * @return when the session was opened, as stored; empty, and nothing changed, when the
+     *         session had been closed before
      */
-    Instant close(Connection connection, long userId, String terminalId, Instant closedAt, int commandCount)
-            throws SQLException {
+    Optional<Instant> close(Connection connection, long userId, String terminalId, Instant closedAt,
+                            int commandCount) throws SQLException {
+        try (PreparedStatement select = connection.prepareStatement(
+                "SELECT closed_at FROM terminal_sessions WHERE user_id = ? AND terminal_id = ?")) {
+            select.setLong(1, userId);
+            select.setString(2, terminalId);
+            try (ResultSet row = select.executeQuery()) {
+                if (row.next() && Rows.instantOrNull(row, "closed_at") != null) {
+                    return Optional.empty();
+                }
+            }
+        }
         try (PreparedStatement upsert = connection.prepareStatement("""
                 INSERT INTO terminal_sessions (user_id, terminal_id, opened_at, closed_at, command_count)
                 VALUES (?, ?, ?, ?, ?)
@@ -73,7 +85,7 @@ public final class TerminalStore {
             select.setString(2, terminalId);
             try (ResultSet row = select.executeQuery()) {
                 row.next();
-                return EpochNanos.toInstant(row.getLong(1));
+                return Optional.of(EpochNanos.toInstant(row.getLong(1)));
             }
         }
     }

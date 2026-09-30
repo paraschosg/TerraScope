@@ -6,6 +6,9 @@ import com.terrascope.core.EventBus;
 import com.terrascope.core.Events.AppEvent;
 import com.terrascope.core.Events.RecordKind;
 import com.terrascope.core.Events.RecordsChanged;
+import com.terrascope.core.Events.ScanFinished;
+import com.terrascope.core.Events.ScanStarted;
+import com.terrascope.model.scan.ScanResult;
 import com.terrascope.model.account.Session;
 import com.terrascope.model.account.UserAccount;
 import com.terrascope.model.account.UserSettings;
@@ -126,6 +129,17 @@ public final class TestModule implements AutoCloseable {
             events.publish(event);
         }
         settle();
+    }
+
+    /** Publishes the start and the end of a scan and waits until it is stored. */
+    public void scanned(ScanResult result) {
+        publish(new ScanStarted(result.jobId(), result.request(), result.startedAt()),
+                new ScanFinished(result.jobId(), result));
+    }
+
+    /** The id of the signed-in account. */
+    public long userId() {
+        return module.accounts().current().orElseThrow().user().id();
     }
 
     /** Waits until what was published so far is delivered, stored and announced. Never sleeps. */
