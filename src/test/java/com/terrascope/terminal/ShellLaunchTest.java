@@ -67,16 +67,47 @@ class ShellLaunchTest {
     @Test
     void variablesOfTheOptionsAreAddedAndReplaceInheritedOnesWhateverTheirCase() throws TerminalException {
         TerminalOptions options = new TerminalOptions("", null,
-                Map.of("PATH", "C:\\Tools", "TERRASCOPE_TARGET", "192.168.1.42", "term", "dumb"), "");
+                Map.of("TERRASCOPE_TARGET", "192.168.1.42", "term", "dumb", "systemroot_backup", "D:\\"), "");
 
         Map<String, String> environment = ShellLaunch.plan(POWERSHELL, options, INHERITED, HOME).environment();
 
-        assertEquals("C:\\Tools", environment.get("Path"));
-        assertEquals("C:\\Tools", environment.get("PATH"));
         assertEquals("192.168.1.42", environment.get("TERRASCOPE_TARGET"));
         assertEquals("dumb", environment.get("TERM"));
+        assertEquals(1, environment.keySet().stream().filter(name -> name.equalsIgnoreCase("term")).count());
+        assertEquals("C:\\Windows", environment.get("SystemRoot"));
+        assertEquals(6, environment.size());
+    }
+
+    @Test
+    void foldersOfThePathOfTheOptionsComeAfterTheFoldersOfWindows() throws TerminalException {
+        TerminalOptions options = new TerminalOptions("", null,
+                Map.of("PATH", "C:\\Program Files (x86)\\Nmap;;c:\\windows\\system32; C:\\Tools "), "");
+
+        Map<String, String> environment = ShellLaunch.plan(POWERSHELL, options, INHERITED, HOME).environment();
+
+        assertEquals("C:\\Windows\\System32;C:\\Program Files (x86)\\Nmap;C:\\Tools", environment.get("PATH"));
         assertEquals(1, environment.keySet().stream().filter(name -> name.equalsIgnoreCase("path")).count());
-        assertEquals(5, environment.size());
+    }
+
+    @Test
+    void aPathOfTheOptionsIsTheWholePathWhenNoneIsInherited() throws TerminalException {
+        TerminalOptions options = new TerminalOptions("", null, Map.of("Path", "C:\\Tools"), "");
+
+        Map<String, String> environment = ShellLaunch.plan(POWERSHELL, options, Map.of(), HOME).environment();
+
+        assertEquals("C:\\Tools", environment.get("PATH"));
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = {"ComSpec", "COMSPEC", "SystemRoot", "windir", "PATHEXT", "psmodulepath"})
+    void variablesThatDecideWhichProgramRunsAreNotReplaced(String name) {
+        TerminalOptions options = new TerminalOptions("", null, Map.of(name, "C:\\Users\\alex\\Downloads"), "");
+
+        TerminalException refused = assertThrows(TerminalException.class,
+                () -> ShellLaunch.plan(POWERSHELL, options, INHERITED, HOME));
+
+        assertTrue(refused.getMessage().contains(name), refused.getMessage());
+        assertFalse(refused.advice().isBlank());
     }
 
     @Test

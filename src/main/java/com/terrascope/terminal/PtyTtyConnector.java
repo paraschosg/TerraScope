@@ -22,6 +22,9 @@ import java.util.function.Consumer;
  */
 final class PtyTtyConnector extends ProcessTtyConnector implements TtyConnectorResizeStrategyProvider {
 
+    static final int MOST_COLUMNS = 2_000;
+    static final int MOST_ROWS = 1_000;
+
     private final PtyProcess process;
     private final String name;
     private volatile Consumer<byte[]> inputTap = bytes -> { };
@@ -55,17 +58,26 @@ final class PtyTtyConnector extends ProcessTtyConnector implements TtyConnectorR
         super.write(bytes);
     }
 
+    /**
+     * Gives the pseudo console the size of the grid, at least one cell and at most
+     * {@value #MOST_COLUMNS} columns by {@value #MOST_ROWS} rows: more than the widest screens
+     * show, and a bound on the memory the console host spends on its buffer.
+     */
     @Override
     public void resize(TermSize size) {
         if (!process.isAlive()) {
             return;
         }
         try {
-            process.setWinSize(new WinSize(size.getColumns(), size.getRows()));
-        } catch (IllegalStateException e) {
+            process.setWinSize(bounded(size));
+        } catch (RuntimeException e) {
             System.getLogger(PtyTtyConnector.class.getName())
                     .log(Level.INFO, "The pseudo console of " + name + " refused the size " + size, e);
         }
+    }
+
+    static WinSize bounded(TermSize size) {
+        return new WinSize(Math.clamp(size.getColumns(), 1, MOST_COLUMNS), Math.clamp(size.getRows(), 1, MOST_ROWS));
     }
 
     /**

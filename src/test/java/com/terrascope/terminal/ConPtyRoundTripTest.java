@@ -1,5 +1,6 @@
 package com.terrascope.terminal;
 
+import com.jediterm.core.util.TermSize;
 import com.terrascope.service.TerminalException;
 import com.terrascope.service.TerminalOptions;
 import com.terrascope.terminal.ShellSearch.Found;
@@ -100,6 +101,23 @@ class ConPtyRoundTripTest {
 
         assertTrue(shows("REDIRECTED_False_False"), output::toString);
         assertTrue(shows("SIZE_" + ShellProcess.INITIAL_COLUMNS + "x" + ShellProcess.INITIAL_ROWS), output::toString);
+    }
+
+    @Test
+    void theShellFollowsTheGridFromNothingToHuge() throws Exception {
+        start(TerminalOptions.defaults());
+        String size = "'SIZE_' + $Host.UI.RawUI.WindowSize.Width + 'x' + $Host.UI.RawUI.WindowSize.Height + '_'\r";
+
+        shell.connector().resize(new TermSize(0, 0));
+        shell.connector().resize(new TermSize(100_000, 100_000));
+        type(size);
+        assertTrue(shows("SIZE_" + PtyTtyConnector.MOST_COLUMNS + "x" + PtyTtyConnector.MOST_ROWS + "_"),
+                output::toString);
+
+        shell.connector().resize(new TermSize(80, 24));
+        type(size);
+        assertTrue(shows("SIZE_80x24_"), output::toString);
+        assertTrue(shell.alive());
     }
 
     @Test
