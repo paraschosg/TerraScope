@@ -394,12 +394,24 @@ public final class Radar3DView implements RadarView, PointerTracker.Listener {
         if (!(width > 0) || !(height > 0)) {
             return;
         }
-        double focal = height / 2 / Math.tan(Math.toRadians(OrbitCamera.FIELD_OF_VIEW / 2));
-        double across = 2 * RadarModel.DISC_RADIUS;
-        double deep = across * Math.sin(Math.toRadians(-PITCH)) + RadarModel.STEM * 2;
-        double distance = Math.max(focal * across / (WIDTH_SHARE * width), focal * deep / (HEIGHT_SHARE * height));
         camera.setDistanceLimits(1, 100_000);
+        double distance = OrbitCamera.distanceToFit(RadarModel.DISC_RADIUS, width, height);
+        double right = 0;
+        double down = 0;
+        for (int pass = 0; pass < 4; pass++) {
+            camera.moveTo(new OrbitCamera.Pose(YAW, PITCH, distance, 0, 0, 0), 0);
+            camera.setShift(right, down);
+            projection.update(camera.camera(), width, height);
+            double[] bounds = discBounds();
+            double factor = Math.max((bounds[2] - bounds[0]) / (WIDTH_SHARE * width),
+                    (bounds[3] - bounds[1]) / (HEIGHT_SHARE * height));
+            double pixelsPerUnit = camera.pixelsPerUnit(height);
+            right += ((bounds[0] + bounds[2]) / 2 - width / 2) / pixelsPerUnit;
+            down += ((bounds[1] + bounds[3]) / 2 - height / 2) / pixelsPerUnit;
+            distance *= factor;
+        }
         camera.moveTo(new OrbitCamera.Pose(YAW, PITCH, distance, 0, 0, 0), 0);
+        camera.setShift(right, down);
         camera.setClip(Math.max(1, distance * 0.05), distance * 4);
         projection.update(camera.camera(), width, height);
         double pixelsPerUnit = camera.pixelsPerUnit(height);
@@ -409,6 +421,25 @@ public final class Radar3DView implements RadarView, PointerTracker.Listener {
             shapes.values().forEach(shape -> shape.shownGrowth = -1);
         }
         placeLabels();
+    }
+
+    /** Left, top, right and bottom pixel of the rim and of blips standing on it, as the camera sees them now. */
+    private double[] discBounds() {
+        double[] bounds = {Double.MAX_VALUE, Double.MAX_VALUE, -Double.MAX_VALUE, -Double.MAX_VALUE};
+        for (int i = 0; i < 72; i++) {
+            double bearing = 2 * Math.PI * i / 72;
+            double x = Math.sin(bearing) * RadarModel.DISC_RADIUS;
+            double z = Math.cos(bearing) * RadarModel.DISC_RADIUS;
+            for (double y : new double[] {0, -(RadarModel.STEM + 2 * 12)}) {
+                if (projection.project(x, y, z)) {
+                    bounds[0] = Math.min(bounds[0], projection.screenX());
+                    bounds[1] = Math.min(bounds[1], projection.screenY());
+                    bounds[2] = Math.max(bounds[2], projection.screenX());
+                    bounds[3] = Math.max(bounds[3], projection.screenY());
+                }
+            }
+        }
+        return bounds;
     }
 
     private void placeLabels() {

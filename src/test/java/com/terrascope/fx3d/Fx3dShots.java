@@ -9,10 +9,19 @@ import com.terrascope.fx3d.testing.SampleGraphs;
 import com.terrascope.fx3d.testing.Snapshots;
 import com.terrascope.model.capture.ProtocolFamily;
 import com.terrascope.model.topology.TopologyGraph;
+import com.terrascope.model.capture.FlowSample;
 import javafx.beans.property.SimpleBooleanProperty;
+import javafx.geometry.Insets;
+import javafx.geometry.Pos;
 import javafx.scene.Parent;
+import javafx.scene.control.Button;
+import javafx.scene.control.Label;
+import javafx.scene.control.PasswordField;
+import javafx.scene.control.TextField;
 import javafx.scene.image.WritableImage;
 import javafx.scene.layout.StackPane;
+import javafx.scene.layout.Region;
+import javafx.scene.layout.VBox;
 
 import java.nio.file.Path;
 import java.time.Clock;
@@ -22,6 +31,7 @@ import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Random;
 import java.util.function.Function;
 
 /**
@@ -117,7 +127,102 @@ public final class Fx3dShots {
         topologies.put("topology_600", 600);
         topologies.forEach((name, count) -> shots.add(new Shot(name, 1100, 760, setup -> topology(setup, count))));
         shots.add(new Shot("topology_card", 336, 220, Fx3dShots::topologyCard));
+        shots.add(new Shot("hero", 1440, 900, Fx3dShots::hero));
+        shots.add(new Shot("radar_idle", 336, 220, setup -> radar(setup, RadarState.IDLE)));
+        shots.add(new Shot("radar_scanning", 336, 220, setup -> radar(setup, RadarState.SCANNING)));
+        shots.add(new Shot("radar_finished", 336, 220, setup -> radar(setup, RadarState.FINISHED)));
+        shots.add(new Shot("radar_large", 1100, 700, setup -> radar(setup, RadarState.SCANNING)));
+        shots.add(new Shot("traffic_idle", 328, 240, setup -> traffic(setup, false)));
+        shots.add(new Shot("traffic_busy", 328, 240, setup -> traffic(setup, true)));
+        shots.add(new Shot("traffic_large", 900, 640, setup -> traffic(setup, true)));
         return shots;
+    }
+
+    private static Built hero(SceneSetup setup) {
+        HeroScene scene = new HeroScene(setup);
+        VBox card = new VBox(8);
+        card.setStyle("-fx-background-color: white; -fx-background-radius: 8; -fx-border-color: #E2DED6;"
+                + " -fx-border-radius: 8; -fx-padding: 32;");
+        card.setMaxSize(360, Region.USE_PREF_SIZE);
+        card.setPrefWidth(360);
+        Label brand = new Label("TerraScope");
+        brand.setStyle("-fx-font-family: 'Segoe UI Semilight'; -fx-font-size: 30px; -fx-text-fill: #211F1B;");
+        Label user = new Label("USERNAME");
+        Label password = new Label("PASSWORD");
+        for (Label label : List.of(user, password)) {
+            label.setStyle("-fx-font-family: 'Segoe UI Semibold'; -fx-font-size: 11px; -fx-text-fill: #6A655D;");
+        }
+        TextField name = new TextField("alex");
+        PasswordField secret = new PasswordField();
+        Button signIn = new Button("Sign in");
+        signIn.setMaxWidth(Double.MAX_VALUE);
+        signIn.setStyle("-fx-background-color: #A04A2C; -fx-text-fill: white; -fx-font-family: 'Segoe UI Semibold';"
+                + " -fx-pref-height: 40;");
+        Label note = new Label("Your account stays on this computer.");
+        note.setStyle("-fx-font-size: 12px; -fx-text-fill: #6A655D;");
+        card.getChildren().addAll(brand, user, name, password, secret, signIn, note);
+        StackPane.setAlignment(card, Pos.CENTER_RIGHT);
+        StackPane.setMargin(card, new Insets(0, 96, 0, 0));
+        StackPane root = new StackPane(scene.node(), card);
+        return new Built(root, () -> {
+            scene.play();
+            scene.advanceTo(3);
+        }, scene);
+    }
+
+    private enum RadarState { IDLE, SCANNING, FINISHED }
+
+    private static Built radar(SceneSetup setup, RadarState state) {
+        ScanProgressScene scene = new ScanProgressScene(setup);
+        StackPane root = new StackPane(scene.node());
+        return new Built(root, () -> {
+            if (state == RadarState.IDLE) {
+                return;
+            }
+            scene.play();
+            scene.setScanning(true);
+            Random random = new Random(5);
+            int hosts = state == RadarState.SCANNING ? 25 : 31;
+            for (int i = 0; i < hosts; i++) {
+                scene.advanceTo(i * 0.2);
+                int last = 1 + random.nextInt(254);
+                scene.hostFound("192.168.1." + last, i % 4 == 0 ? "desk-pc-" + i : null,
+                        random.nextInt(14), i % 6 == 2);
+            }
+            scene.setProgress(state == RadarState.SCANNING ? 0.4 : 1);
+            scene.select(state == RadarState.SCANNING ? null : "192.168.1." + (1 + new Random(5).nextInt(254)));
+            if (state == RadarState.FINISHED) {
+                scene.setScanning(false);
+            }
+            scene.advanceTo(hosts * 0.2 + 0.25);
+        }, scene);
+    }
+
+    private static Built traffic(SceneSetup setup, boolean busy) {
+        TrafficScene scene = new TrafficScene(setup);
+        scene.setLocalAddresses(List.of("192.168.1.42", "fe80::1c2a:3bff:fe4d:5e6f"));
+        StackPane root = new StackPane(scene.node());
+        return new Built(root, () -> {
+            scene.play();
+            if (!busy) {
+                return;
+            }
+            Random random = new Random(9);
+            List<FlowSample> flows = new ArrayList<>();
+            ProtocolFamily[] families = ProtocolFamily.values();
+            for (int peer = 0; peer < 46; peer++) {
+                String address = peer % 3 == 0
+                        ? "192.168.1." + (2 + peer)
+                        : (peer % 2 == 0 ? "142.250." : "13.107.") + (peer * 7 % 250) + "." + (10 + peer);
+                long bytes = (long) (2000 * Math.pow(1.25, 46 - peer) * (0.5 + random.nextDouble()));
+                boolean outgoing = random.nextBoolean();
+                flows.add(new FlowSample(outgoing ? "192.168.1.42" : address, outgoing ? address : "192.168.1.42",
+                        families[random.nextInt(families.length)], 1 + random.nextInt(40), bytes));
+            }
+            flows.add(new FlowSample("192.168.1.9", "224.0.0.251", ProtocolFamily.NAMES, 2, 400));
+            scene.tick(flows);
+            scene.advanceTo(0.3);
+        }, scene);
     }
 
     private static Built topology(SceneSetup setup, int nodes) {

@@ -1,6 +1,7 @@
 package com.terrascope.fx3d.map;
 
 import com.terrascope.fx3d.kit.FrameBudget;
+import com.terrascope.fx3d.kit.FrameLoop;
 import com.terrascope.fx3d.kit.Motion;
 import com.terrascope.fx3d.kit.OrbitCamera;
 import com.terrascope.model.capture.ProtocolFamily;
@@ -71,6 +72,7 @@ public final class MapScene implements MapPointer {
     private final FrameBudget budget = new FrameBudget();
 
     private MapPicture picture = MapPicture.empty();
+    private MapNode gateway;
     private MapRoutes routes = new MapRoutes(picture);
     private MapLabels.Reach reach = MapLabels.Reach.KEY;
     private String selectedId;
@@ -152,6 +154,7 @@ public final class MapScene implements MapPointer {
     /** Replaces the picture. Selection and hover stay when their node is still there. */
     public void show(MapPicture next) {
         picture = Objects.requireNonNull(next, "picture");
+        gateway = picture.firstOf(NodeRole.GATEWAY).orElse(null);
         routes = new MapRoutes(picture);
         if (!picture.has(selectedId)) {
             selectedId = null;
@@ -277,7 +280,10 @@ public final class MapScene implements MapPointer {
     public void frame(double now, double elapsed) {
         time = Math.max(time, now);
         if (traits.shedsLoad()) {
-            budget.frame(elapsed);
+            if (elapsed <= FrameLoop.LONGEST_FRAME_SECONDS) {
+                // A longer step is time moved by a test or a snapshot; no display frame lasts that long.
+                budget.frame(elapsed);
+            }
             if (budget.exceeded()) {
                 pulses.clear();
             }
@@ -285,7 +291,11 @@ public final class MapScene implements MapPointer {
         if (camera.advance(elapsed)) {
             applyCamera();
         }
-        pulses.removeIf(pulse -> pulse.over(time));
+        for (int i = pulses.size() - 1; i >= 0; i--) {
+            if (pulses.get(i).over(time)) {
+                pulses.remove(i);
+            }
+        }
         showPulses();
         showBeacon();
         if (motion == Motion.REDUCED && traits.marksActive() && time >= nextLinkRefresh) {
@@ -385,11 +395,11 @@ public final class MapScene implements MapPointer {
     }
 
     private void showBeacon() {
-        MapNode gateway = traits.beacon() && motion == Motion.FULL
-                ? picture.firstOf(NodeRole.GATEWAY).orElse(null)
+        MapNode beaconGateway = traits.beacon() && motion == Motion.FULL
+                ? gateway
                 : null;
         double phase = time % BEACON_EVERY_SECONDS;
-        if (gateway == null || phase >= BEACON_SECONDS) {
+        if (beaconGateway == null || phase >= BEACON_SECONDS) {
             if (beaconShown) {
                 renderer.beacon(0, 0, 0, 0);
                 beaconShown = false;
@@ -397,8 +407,8 @@ public final class MapScene implements MapPointer {
             return;
         }
         double grown = phase / BEACON_SECONDS;
-        double radius = gateway.radius() + (BEACON_REACH - gateway.radius()) * grown;
-        renderer.beacon(gateway.x(), gateway.z(), radius, 1 - grown);
+        double radius = beaconGateway.radius() + (BEACON_REACH - beaconGateway.radius()) * grown;
+        renderer.beacon(beaconGateway.x(), beaconGateway.z(), radius, 1 - grown);
         beaconShown = true;
     }
 
