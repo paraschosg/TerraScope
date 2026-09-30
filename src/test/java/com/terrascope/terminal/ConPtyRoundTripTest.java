@@ -105,13 +105,19 @@ class ConPtyRoundTripTest {
         assertTrue(shows("READY_2"), output::toString);
 
         type("Start-Sleep -Seconds 45; 'NOT_' + 'INTERRUPTED'\r");
-        Thread.sleep(1_500);
+        assertTrue(shows("INTERRUPTED'"), output::toString);
+        Thread.sleep(1_000);
+        int beforeCtrlC = output.length();
+        long pressed = System.nanoTime();
         type("\u0003");
-        type("'AFTER_' + (2 + 2)\r");
 
-        assertTrue(TestComputer.within(SOON, () -> output.indexOf("AFTER_4") >= 0),
+        assertTrue(TestComputer.within(SOON, () -> output.indexOf("PS ", beforeCtrlC) >= 0),
                 () -> "Ctrl+C did not interrupt: " + output);
+        Duration toPrompt = Duration.ofNanos(System.nanoTime() - pressed);
+        type("'AFTER_' + (2 + 2)\r");
+        assertTrue(shows("AFTER_4"), output::toString);
         assertFalse(output.toString().contains("NOT_INTERRUPTED"));
+        assertTrue(toPrompt.compareTo(SOON) < 0, () -> "prompt back after " + toPrompt.toMillis() + " ms");
     }
 
     @Test
