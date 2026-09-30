@@ -125,6 +125,11 @@ final class EmbeddedTerminals implements TerminalService {
         }
     }
 
+    /** The font size, in points, open terminals show. */
+    float fontSize() {
+        return look.getTerminalFontSize();
+    }
+
     /** The terminals that have not been disposed. */
     List<EmbeddedTerminal> open() {
         return List.copyOf(open.values());
