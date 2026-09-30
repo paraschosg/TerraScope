@@ -145,20 +145,23 @@ final class ShellProcess {
      * Windows refused the job, the descendants of the running shell are ended one by one.
      */
     void end() {
-        job.ifPresent(ProcessJob::terminate);
-        if (process.isAlive()) {
-            List<ProcessHandle> started = handle.map(shell -> shell.descendants().toList()).orElse(List.of());
-            started.forEach(ProcessHandle::destroyForcibly);
-            process.destroy();
-        }
+        job.ifPresentOrElse(ProcessJob::terminate, this::endOneByOne);
         try {
             if (!process.waitFor(PATIENCE_WHEN_ENDING.toMillis(), TimeUnit.MILLISECONDS)) {
-                process.destroyForcibly();
+                endOneByOne();
             }
         } catch (InterruptedException e) {
             Thread.currentThread().interrupt();
         } finally {
             job.ifPresent(ProcessJob::close);
+        }
+    }
+
+    private void endOneByOne() {
+        if (process.isAlive()) {
+            handle.map(shell -> shell.descendants().toList()).orElse(List.of())
+                    .forEach(ProcessHandle::destroyForcibly);
+            process.destroyForcibly();
         }
     }
 

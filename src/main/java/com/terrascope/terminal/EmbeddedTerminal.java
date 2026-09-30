@@ -31,6 +31,7 @@ import java.util.ArrayDeque;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
+import java.util.Optional;
 import java.util.OptionalInt;
 import java.util.Queue;
 import java.util.UUID;
@@ -235,6 +236,13 @@ final class EmbeddedTerminal implements TerminalSession {
                 shown.lookChanged();
             }
         });
+    }
+
+    /** The widget that shows the shell; empty until the shell runs and after dispose. Use it on the Swing thread. */
+    Optional<TerminalWidget> widget() {
+        synchronized (lock) {
+            return phase == Phase.DISPOSED ? Optional.empty() : Optional.ofNullable(widget);
+        }
     }
 
     /** Scroll-back and screen as text; empty until the shell runs. */
