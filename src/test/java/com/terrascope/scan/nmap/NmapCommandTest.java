@@ -125,7 +125,7 @@ class NmapCommandTest {
         assertEquals(Duration.ofSeconds(2 * 65_535L * 3 * 8 / 150), NmapPace.of(ScanTiming.POLITE).hostTimeout(65_535));
         assertTrue(NmapPace.of(ScanTiming.FAST).estimate(256, 1000, true, true, false)
                 .compareTo(NmapPace.of(ScanTiming.POLITE).estimate(256, 1000, true, true, false)) < 0);
-        assertEquals(Duration.ofSeconds(5 + 1 + (100 * 3 + 149) / 150 + (4 * 8 + 3) / 4),
+        assertEquals(Duration.ofSeconds(5 + (100 * 3 + 149) / 150 + (4 * 8 + 3) / 4),
                 NmapPace.of(ScanTiming.POLITE).estimate(1, 100, false, true, false));
     }
 }

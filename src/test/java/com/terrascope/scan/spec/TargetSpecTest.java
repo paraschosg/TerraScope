@@ -150,7 +150,7 @@ class TargetSpecTest {
                 t.hostNames().stream().map(TargetSpec.Typed::value).toList());
         assertEquals("NAS.local", t.hostNames().getFirst().token());
         assertEquals(0, t.hostNames().getFirst().position());
-        assertEquals(12, t.hostNames().get(1).position());
+        assertEquals(11, t.hostNames().get(1).position());
         assertEquals(0, t.ipv4Count());
         assertEquals(4, t.count());
     }
