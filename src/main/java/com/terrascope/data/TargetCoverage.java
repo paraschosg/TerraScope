@@ -109,10 +109,10 @@ final class TargetCoverage {
             return;
         }
         int dash = part.indexOf('-');
-        if (dash > 0 && part.indexOf('.', dash) > 0) {
-            long first = Addresses.ipv4(part.substring(0, dash));
-            long last = Addresses.ipv4(part.substring(dash + 1));
-            if (first != Addresses.NOT_IPV4 && last != Addresses.NOT_IPV4 && first <= last) {
+        long first = dash < 0 ? Addresses.NOT_IPV4 : Addresses.ipv4(part.substring(0, dash));
+        long last = dash < 0 ? Addresses.NOT_IPV4 : Addresses.ipv4(part.substring(dash + 1));
+        if (first != Addresses.NOT_IPV4 && last != Addresses.NOT_IPV4) {
+            if (first <= last) {
                 parts.ranges.add(new Ipv4Range(first, last));
             }
             return;
