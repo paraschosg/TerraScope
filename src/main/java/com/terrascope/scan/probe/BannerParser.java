@@ -11,7 +11,9 @@ import java.util.regex.Pattern;
 
 /**
  * Recognises services that speak first, from the first bytes they sent. Pure functions. What is
- * not recognised is null, never a guess: the caller then tries the next probe.
+ * not recognised is null, never a guess: the caller then tries the next probe. Text greetings are
+ * read from their sanitised first line, so nothing a server sends can put control characters or
+ * escape sequences into a product, version or comment.
  */
 public final class BannerParser {
 
@@ -51,8 +53,8 @@ public final class BannerParser {
         if (binary != null) {
             return binary;
         }
-        String line = firstLine(new String(data, 0, length, StandardCharsets.ISO_8859_1));
         String banner = sanitise(data, length);
+        String line = banner;
         Matcher ssh = SSH.matcher(line);
         if (ssh.matches()) {
             return ssh(ssh, banner);
@@ -195,14 +197,6 @@ public final class BannerParser {
     private static ServiceInfo service(String name, String product, String version, String extraInfo, String banner,
                                        int confidence, Map<String, String> attributes) {
         return new ServiceInfo(name, product, version, extraInfo, banner, confidence, "banner", null, attributes);
-    }
-
-    private static String firstLine(String text) {
-        int end = 0;
-        while (end < text.length() && text.charAt(end) != '\r' && text.charAt(end) != '\n') {
-            end++;
-        }
-        return text.substring(0, end);
     }
 
     /** The first line in printable ASCII, truncated: safe to show in a table and to store. */

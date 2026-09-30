@@ -1,21 +1,25 @@
 package com.terrascope.scan.probe;
 
+import com.terrascope.core.Threads;
 import com.terrascope.model.scan.ServiceInfo;
 import com.terrascope.model.scan.TlsInfo;
 import com.terrascope.scan.probe.ProbeTable.Probe;
 
 import javax.net.ssl.SSLHandshakeException;
+import java.io.EOFException;
 import java.io.IOException;
 import java.io.InputStream;
 import java.net.InetAddress;
 import java.net.InetSocketAddress;
 import java.net.Socket;
+import java.net.SocketException;
 import java.net.SocketTimeoutException;
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
+import java.util.concurrent.TimeUnit;
 import java.util.function.IntFunction;
 
 /**
@@ -24,7 +28,8 @@ import java.util.function.IntFunction;
  *
  * <p>At most one connection per kind of probe (banner, HTTP, TLS), usually one in total, and up
  * to three more when the port speaks TLS and is asked about outdated protocol versions. Reads are
- * bounded in size and time. The only things ever sent are a plain {@code GET /} and TLS
+ * bounded in size and time, and every connection is closed after {@link #attemptBudgetMillis}
+ * whatever the server does. The only things ever sent are a plain {@code GET /} and TLS
  * handshake messages: no credentials, no login attempt, nothing that changes the device.
  */
 public final class ServiceProber {
@@ -160,11 +165,16 @@ public final class ServiceProber {
                 service.banner(), service.confidence(), service.method(), service.tls(), attributes);
     }
 
+    /**
+     * A connected socket that is closed at the latest after {@link #attemptBudgetMillis}, so that a
+     * server that trickles its answer a byte at a time cannot hold a probe for longer.
+     */
     private Socket connect(InetAddress host, int port) throws IOException {
         Socket socket = new Socket();
         try {
             socket.connect(new InetSocketAddress(host, port), timeouts.connectMillis());
             socket.setTcpNoDelay(true);
+            Threads.timer().schedule(() -> closeQuietly(socket), attemptBudgetMillis(), TimeUnit.MILLISECONDS);
             return socket;
         } catch (IOException e) {
             socket.close();
@@ -232,7 +242,10 @@ public final class ServiceProber {
         try {
             handshake = inspector.handshake(connected, host.getHostAddress(), port, hostName, timeouts.answerMillis());
         } catch (SSLHandshakeException e) {
-            return new Attempt(null, "handshake failed: " + e.getMessage(), false, null, clean(e.getMessage()));
+            if (!answeredInTls(e)) {
+                return Attempt.nothing("no TLS: " + describe(e));
+            }
+            return new Attempt(null, "handshake failed: " + clean(e.getMessage()), false, null, clean(e.getMessage()));
         } catch (IOException e) {
             return Attempt.nothing("no TLS: " + describe(e));
         }
@@ -262,6 +275,22 @@ public final class ServiceProber {
         } catch (IOException e) {
             return new Attempt(null, tls.protocol() + " handshake done, then " + describe(e), false, tls, null);
         }
+    }
+
+    /**
+     * Whether a failed handshake shows that the port speaks TLS: the server answered with TLS
+     * messages the client could not accept. A server that closed, reset or stayed silent says
+     * nothing about TLS.
+     */
+    static boolean answeredInTls(SSLHandshakeException failure) {
+        for (Throwable cause = failure.getCause(); cause != null; cause = cause.getCause()) {
+            if (cause instanceof EOFException || cause instanceof SocketException
+                    || cause instanceof SocketTimeoutException) {
+                return false;
+            }
+        }
+        String message = failure.getMessage() == null ? "" : failure.getMessage().toLowerCase(Locale.ROOT);
+        return !message.contains("terminated the handshake") && !message.contains("connection reset");
     }
 
     private static ServiceInfo overTls(ServiceInfo plain, TlsInfo tls) {
@@ -335,6 +364,19 @@ public final class ServiceProber {
             total += read;
         }
         return total;
+    }
+
+    /** The longest one probe may keep a connection: connecting, listening and two answers. */
+    long attemptBudgetMillis() {
+        return (long) timeouts.connectMillis() + timeouts.bannerWaitMillis() + 2L * timeouts.answerMillis();
+    }
+
+    private static void closeQuietly(Socket socket) {
+        try {
+            socket.close();
+        } catch (IOException e) {
+            // The probe is over either way.
+        }
     }
 
     private static boolean containsLineEnd(byte[] data, int length) {
