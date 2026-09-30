@@ -13,12 +13,15 @@ import org.junit.jupiter.api.condition.OS;
 import org.junit.jupiter.api.io.TempDir;
 
 import java.io.IOException;
+import java.nio.file.Files;
 import java.nio.file.Path;
 import java.time.Duration;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.concurrent.TimeUnit;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
@@ -36,6 +39,7 @@ class ConPtyRoundTripTest {
 
     private static final Duration PATIENCE = Duration.ofSeconds(30);
     private static final Duration SOON = Duration.ofSeconds(5);
+    private static final Pattern DETACHED_PID = Pattern.compile("DETACHED_(\\d+)_PID");
 
     @TempDir
     Path folder;
@@ -139,6 +143,57 @@ class ConPtyRoundTripTest {
     }
 
     @Test
+    void endingTheShellEndsWhatItStartedOutsideItsConsole() throws Exception {
+        start(TerminalOptions.defaults());
+        assertTrue(shell.contained());
+
+        ProcessHandle detached = startDetachedPing();
+        shell.end();
+
+        assertTrue(TestComputer.within(SOON, () -> !detached.isAlive()), () -> "still running: " + detached.pid());
+        assertNothingIsLeft();
+    }
+
+    @Test
+    void whatAShellThatExitedLeftRunningEndsWithIt() throws Exception {
+        start(TerminalOptions.defaults());
+        ProcessHandle detached = startDetachedPing();
+
+        type("exit\r");
+        assertEquals(0, shell.exit().get(PATIENCE.toSeconds(), TimeUnit.SECONDS));
+        assertTrue(detached.isAlive(), "a program started with Start-Process outlives the shell until the end");
+        shell.end();
+
+        assertTrue(TestComputer.within(SOON, () -> !detached.isAlive()), () -> "still running: " + detached.pid());
+        assertNothingIsLeft();
+    }
+
+    @Test
+    void theNativeFilesOfThePseudoConsoleStayInOneFolder() throws Exception {
+        start(TerminalOptions.defaults());
+
+        Path natives = Path.of(System.getProperty("pty4j.tmpdir"));
+
+        assertEquals(Path.of(System.getProperty("terrascope.home"), "native").toAbsolutePath(), natives);
+        assertTrue(Files.isDirectory(natives));
+    }
+
+    @Test
+    void aShellInAFolderWithBlanksAndGreekLettersStarts() throws Exception {
+        Path cmd = Path.of(System.getenv("SystemRoot"), "System32", "cmd.exe");
+        Path folderWithBlanks = Files.createDirectories(folder.resolve("Program Files Ωμέγα"));
+        Path copy = Files.copy(cmd, folderWithBlanks.resolve("cmd.exe"));
+        shell = ShellProcess.start(ShellLaunch.plan(Shell.at(copy), TerminalOptions.defaults(), System.getenv(), folder));
+        startReading();
+
+        type("set /a 6*7*1000+42\r");
+
+        assertTrue(shows("42042"), output::toString);
+        shell.end();
+        assertNothingIsLeft();
+    }
+
+    @Test
     void endingTwiceAndAfterTheEndIsHarmless() throws Exception {
         start(TerminalOptions.defaults());
         type("exit\r");
@@ -166,7 +221,7 @@ class ConPtyRoundTripTest {
 
     @Test
     void aFileThatIsNoProgramIsReported() throws Exception {
-        Path text = java.nio.file.Files.writeString(folder.resolve("notes.exe"), "not a program");
+        Path text = Files.writeString(folder.resolve("notes.exe"), "not a program");
         ShellLaunch launch = ShellLaunch.plan(Shell.at(text), TerminalOptions.defaults(), System.getenv(), folder);
 
         TerminalException failure = assertThrows(TerminalException.class, () -> ShellProcess.start(launch));
@@ -175,8 +230,22 @@ class ConPtyRoundTripTest {
         assertNothingIsLeft();
     }
 
+    /** A ping of 127.0.0.1 in a hidden console of its own, a child of the shell but not in its console. */
+    private ProcessHandle startDetachedPing() throws IOException {
+        type("'DETACHED_' + (Start-Process -PassThru -WindowStyle Hidden -FilePath \"$env:SystemRoot\\System32\\PING.EXE\""
+                + " -ArgumentList '-n','60','127.0.0.1').Id + '_PID'\r");
+        assertTrue(TestComputer.within(PATIENCE, () -> DETACHED_PID.matcher(output).find()), output::toString);
+        Matcher pid = DETACHED_PID.matcher(output);
+        assertTrue(pid.find());
+        return ProcessHandle.of(Long.parseLong(pid.group(1))).orElseThrow();
+    }
+
     private void start(TerminalOptions options) throws TerminalException {
         shell = ShellProcess.start(ShellLaunch.plan(powerShell(), options, System.getenv(), folder));
+        startReading();
+    }
+
+    private void startReading() {
         Thread reader = new Thread(this::read, "test-shell-output");
         reader.setDaemon(true);
         reader.start();

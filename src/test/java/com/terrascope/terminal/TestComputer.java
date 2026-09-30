@@ -1,7 +1,9 @@
 package com.terrascope.terminal;
 
+import java.io.IOException;
 import java.nio.file.Path;
 import java.time.Duration;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Set;
 import java.util.function.BooleanSupplier;
@@ -39,6 +41,21 @@ final class TestComputer {
                 .filter(process -> !before.contains(process.pid()))
                 .map(process -> process.pid() + " " + process.info().command().orElse("?"))
                 .toList();
+    }
+
+    /**
+     * Starts {@code main} in a JVM of its own with the class path of this one, native access
+     * enabled and TerraScope's home under {@code target}. Output and errors are merged.
+     */
+    static Process startJava(Class<?> main, String... arguments) throws IOException {
+        List<String> command = new ArrayList<>(List.of(
+                Path.of(System.getProperty("java.home"), "bin", "java.exe").toString(),
+                "--enable-native-access=ALL-UNNAMED",
+                "-Dterrascope.home=" + Path.of("target", "terminal-test-home").toAbsolutePath(),
+                "-cp", System.getProperty("java.class.path"),
+                main.getName()));
+        command.addAll(List.of(arguments));
+        return new ProcessBuilder(command).redirectErrorStream(true).start();
     }
 
     /** Polls until the condition holds. */

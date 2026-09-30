@@ -36,11 +36,13 @@ final class ShellProcess {
 
     private final PtyProcess process;
     private final Optional<ProcessHandle> handle;
+    private final Optional<ProcessJob> job;
     private final PtyTtyConnector connector;
 
     private ShellProcess(PtyProcess process, ShellLaunch launch) {
         this.process = process;
         this.handle = ProcessHandle.of(process.pid());
+        this.job = ProcessJob.containing(process.pid());
         this.connector = new PtyTtyConnector(process, launch.shell().commandLine(), launch.shell().program());
     }
 
@@ -134,11 +136,16 @@ final class ShellProcess {
     }
 
     /**
-     * Ends what the shell started, then the shell, and waits until the shell is gone. Closing the
-     * pseudo console afterwards ends the console host and whatever is still attached to it.
-     * Harmless when the shell has already ended.
+     * Ends the shell and what it started, and waits until the shell is gone. Closing the pseudo
+     * console afterwards ends the console host and whatever is still attached to it. Also ends
+     * what a shell that has ended by itself left running, e.g. a program started with
+     * {@code Start-Process}. Harmless when called again.
+     *
+     * <p>Processes that outlive the JVM are prevented by the job ({@link ProcessJob}); where
+     * Windows refused the job, the descendants of the running shell are ended one by one.
      */
     void end() {
+        job.ifPresent(ProcessJob::terminate);
         if (process.isAlive()) {
             List<ProcessHandle> started = handle.map(shell -> shell.descendants().toList()).orElse(List.of());
             started.forEach(ProcessHandle::destroyForcibly);
@@ -150,6 +157,13 @@ final class ShellProcess {
             }
         } catch (InterruptedException e) {
             Thread.currentThread().interrupt();
+        } finally {
+            job.ifPresent(ProcessJob::close);
         }
+    }
+
+    /** True when the shell and what it starts are in a job that ends them with this JVM. */
+    boolean contained() {
+        return job.isPresent();
     }
 }
