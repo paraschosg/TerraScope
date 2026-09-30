@@ -18,6 +18,9 @@ import javafx.scene.transform.Translate;
  *
  * <p>The camera has no timer. Its owner calls {@link #advance} once per frame; a move that was
  * asked for with a duration then glides, and everything else applies at once.
+ *
+ * <p>The JavaFX camera node is made on the first call to {@link #camera()}, so a 2D view can use
+ * the same poses without constructing a 3D node.
  */
 public final class OrbitCamera {
 
@@ -32,7 +35,9 @@ public final class OrbitCamera {
 
     private static final Interpolator EASE = Interpolator.SPLINE(0.2, 0.0, 0.0, 1.0);
 
-    private final PerspectiveCamera camera = new PerspectiveCamera(true);
+    private PerspectiveCamera camera;
+    private double nearClip = 1;
+    private double farClip = 20_000;
     private final Translate pivot = new Translate();
     private final Rotate yaw = new Rotate(0, Rotate.Y_AXIS);
     private final Rotate pitch = new Rotate(0, Rotate.X_AXIS);
@@ -49,15 +54,29 @@ public final class OrbitCamera {
     private double glideElapsed;
 
     public OrbitCamera(double yawDegrees, double pitchDegrees, double distance) {
-        camera.setFieldOfView(FIELD_OF_VIEW);
-        camera.setNearClip(1);
-        camera.setFarClip(20_000);
-        camera.getTransforms().setAll(pivot, yaw, pitch, dolly);
         apply(new Pose(yawDegrees, pitchDegrees, distance, 0, 0, 0));
     }
 
+    /** The camera node, made on the first call. */
     public PerspectiveCamera camera() {
+        if (camera == null) {
+            camera = new PerspectiveCamera(true);
+            camera.setFieldOfView(FIELD_OF_VIEW);
+            camera.setNearClip(nearClip);
+            camera.setFarClip(farClip);
+            camera.getTransforms().setAll(pivot, yaw, pitch, dolly);
+        }
         return camera;
+    }
+
+    /** Distances from the eye between which things are drawn. */
+    public void setClip(double near, double far) {
+        nearClip = near;
+        farClip = far;
+        if (camera != null) {
+            camera.setNearClip(near);
+            camera.setFarClip(far);
+        }
     }
 
     public Pose pose() {

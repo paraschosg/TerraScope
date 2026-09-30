@@ -435,8 +435,7 @@ public final class MapScene implements MapPointer {
         double distance = camera.distance();
         double extent = Math.max(picture.extent(), SMALLEST_EXTENT);
         camera.setShift(0, distance * SHIFT_PER_DISTANCE);
-        camera.camera().setNearClip(Math.max(1, distance * 0.02));
-        camera.camera().setFarClip(distance * 4 + extent * 4);
+        camera.setClip(Math.max(1, distance * 0.02), distance * 4 + extent * 4);
         renderer.cameraMoved();
     }
 }
