@@ -30,6 +30,11 @@ import java.util.concurrent.atomic.AtomicBoolean;
  * a short-lived read-only connection on the caller's thread and sees one consistent snapshot.
  * The journal is a write-ahead log, so readers and the writer never wait for each other.
  *
+ * <p>The write lock on the file is taken when a piece of work starts ({@code BEGIN IMMEDIATE})
+ * and given up when it ends, so that another copy of TerraScope, or another program, can use
+ * the same file between two pieces of work. Whoever finds the file locked waits up to
+ * {@value #BUSY_TIMEOUT_MILLIS} ms, then fails with a {@link StorageException} that says so.
+ *
  * <p>Commits are synchronised to disk at checkpoints ({@code synchronous = NORMAL}): the
  * database survives a crash of the app intact; a power failure can cost the last few
  * transactions, never the consistency. Deleted rows are overwritten ({@code secure_delete}).
@@ -75,6 +80,7 @@ public final class Database implements AutoCloseable {
             connection = writerConfig().createConnection(url);
             connection.setAutoCommit(false);
             Migrations.apply(connection, clock);
+            connection.setAutoCommit(true);
             return new Database(url, connection);
         } catch (SQLException e) {
             closeQuietly(connection);
@@ -163,13 +169,8 @@ public final class Database implements AutoCloseable {
         CompletableFuture<Void> done = new CompletableFuture<>();
         try {
             writer.execute(() -> {
-                try {
-                    writerConnection.setAutoCommit(true);
-                    try (Statement statement = writerConnection.createStatement()) {
-                        statement.execute("PRAGMA wal_checkpoint(TRUNCATE)");
-                    } finally {
-                        writerConnection.setAutoCommit(false);
-                    }
+                try (Statement statement = writerConnection.createStatement()) {
+                    statement.execute("PRAGMA wal_checkpoint(TRUNCATE)");
                 } catch (SQLException e) {
                     LOG.log(Level.WARNING, "Could not empty the write-ahead log", e);
                 } finally {
@@ -199,18 +200,30 @@ public final class Database implements AutoCloseable {
         }
     }
 
+    /**
+     * Runs the work between {@code BEGIN IMMEDIATE} and {@code COMMIT}, or {@code ROLLBACK} when
+     * it throws. The connection stays in auto-commit mode, so that the driver never begins a
+     * transaction of its own that would keep the file locked between two pieces of work.
+     */
     private <T> T inTransaction(Work<T> work) throws SQLException {
+        execute("BEGIN IMMEDIATE");
         try {
             T result = work.run(writerConnection);
-            writerConnection.commit();
+            execute("COMMIT");
             return result;
         } catch (SQLException | RuntimeException | Error e) {
             try {
-                writerConnection.rollback();
+                execute("ROLLBACK");
             } catch (SQLException rollback) {
                 e.addSuppressed(rollback);
             }
             throw e;
+        }
+    }
+
+    private void execute(String sql) throws SQLException {
+        try (Statement statement = writerConnection.createStatement()) {
+            statement.execute(sql);
         }
     }
 
