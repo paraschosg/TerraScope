@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE nmaprun>
+<?xml-stylesheet href="file:///C:/Program Files (x86)/Nmap/nmap.xsl" type="text/xsl"?>
+<!-- Nmap 7.991 scan initiated Tue Sep 29 14:04:21 2026 as: &quot;C:\\Program Files (x86)\\Nmap\\nmap.exe&quot; -sn -oX - 127.0.0.1 -->
+<nmaprun scanner="nmap" args="&quot;C:\\Program Files (x86)\\Nmap\\nmap.exe&quot; -sn -oX - 127.0.0.1" start="1790679861" startstr="Tue Sep 29 14:04:21 2026" version="7.991" xmloutputversion="1.05">
+<verbose level="0"/>
+<debugging level="0"/>
+<host><status state="up" reason="localhost-response" reason_ttl="0"/>
+<address addr="127.0.0.1" addrtype="ipv4"/>
+<hostnames>
+<hostname name="localhost" type="PTR"/>
+</hostnames>
+</host>
+<runstats><finished time="1790679862" timestr="Tue Sep 29 14:04:22 2026" summary="Nmap done at Tue Sep 29 14:04:22 2026; 1 IP address (1 host up) scanned in 0.59 seconds" elapsed="0.59" exit="success"/><hosts up="1" down="0" total="1"/>
+</runstats>
+</nmaprun>

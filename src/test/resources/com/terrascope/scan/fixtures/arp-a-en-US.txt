@@ -1,0 +1,20 @@
+
+Interface: 192.168.1.146 --- 0x7
+  Internet Address      Physical Address      Type
+  192.168.1.1           d8-21-da-00-00-01     dynamic   
+  192.168.1.207         64-07-f6-00-00-01     dynamic   
+  192.168.1.255         ff-ff-ff-00-00-01     static    
+  224.0.0.22            01-00-5e-00-00-01     static    
+  224.0.0.251           01-00-5e-00-00-01     static    
+  224.0.0.252           01-00-5e-00-00-01     static    
+  239.255.255.250       01-00-5e-00-00-01     static    
+  255.255.255.255       ff-ff-ff-00-00-01     static    
+
+Interface: 172.30.224.1 --- 0x34
+  Internet Address      Physical Address      Type
+  172.30.226.6          00-15-5d-00-00-01     dynamic   
+  172.30.239.255        ff-ff-ff-00-00-01     static    
+  224.0.0.22            01-00-5e-00-00-01     static    
+  224.0.0.251           01-00-5e-00-00-01     static    
+  224.0.0.252           01-00-5e-00-00-01     static    
+  239.255.255.250       01-00-5e-00-00-01     static    

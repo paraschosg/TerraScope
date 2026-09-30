@@ -1,0 +1,72 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE nmaprun>
+<?xml-stylesheet href="file:///C:/Program Files (x86)/Nmap/nmap.xsl" type="text/xsl"?>
+<!-- SYNTHETIC FIXTURE. Written by hand for the parser tests, following the element and attribute names seen in the
+     real localhost samples plus the address/vendor, hosthint and host-down forms that a loopback scan cannot produce.
+     Addresses are from the documentation range 192.0.2.0/24, MAC addresses are made up. -->
+<nmaprun scanner="nmap" args="nmap -oX - -v -sS -sV -O -&#45;stats-every 1s 192.0.2.0/29" start="1790680000" startstr="Tue Sep 29 14:06:40 2026" version="7.991" xmloutputversion="1.05">
+<scaninfo type="syn" protocol="tcp" numservices="1000" services="1,3-4,6-7"/>
+<verbose level="1"/>
+<debugging level="0"/>
+<taskbegin task="ARP Ping Scan" time="1790680000"/>
+<taskend task="ARP Ping Scan" time="1790680001" extrainfo="6 total hosts"/>
+<hosthint><status state="up" reason="arp-response" reason_ttl="0"/>
+<address addr="192.0.2.1" addrtype="ipv4"/>
+<address addr="02:00:5E:10:00:01" addrtype="mac" vendor="Example Networks"/>
+<hostnames>
+</hostnames>
+</hosthint>
+<hosthint><status state="up" reason="arp-response" reason_ttl="0"/>
+<address addr="192.0.2.5" addrtype="ipv4"/>
+<address addr="02:00:5e:10:00:05" addrtype="mac"/>
+<hostnames>
+</hostnames>
+</hosthint>
+<taskbegin task="SYN Stealth Scan" time="1790680001"/>
+<taskprogress task="SYN Stealth Scan" time="1790680002" percent="41.25" remaining="2" etc="1790680004"/>
+<taskend task="SYN Stealth Scan" time="1790680004" extrainfo="2000 total ports"/>
+<host><status state="down" reason="no-response" reason_ttl="0"/>
+<address addr="192.0.2.2" addrtype="ipv4"/>
+</host>
+<host starttime="1790680001" endtime="1790680009"><status state="up" reason="arp-response" reason_ttl="0"/>
+<address addr="192.0.2.1" addrtype="ipv4"/>
+<address addr="02:00:5E:10:00:01" addrtype="mac" vendor="Example Networks"/>
+<hostnames>
+<hostname name="router.example" type="user"/>
+<hostname name="gw.example" type="PTR"/>
+</hostnames>
+<ports><extraports state="filtered" count="997">
+<extrareasons reason="no-response" count="990" proto="tcp" ports="1-52,54-79"/>
+<extrareasons reason="admin-prohibited" count="7" proto="tcp" ports="81-87"/>
+</extraports>
+<port protocol="tcp" portid="53"><state state="open" reason="syn-ack" reason_ttl="64"/><service name="domain" product="dnsmasq" version="2.90" method="probed" conf="10"><cpe>cpe:/a:thekelleys:dnsmasq:2.90</cpe></service></port>
+<port protocol="tcp" portid="80"><state state="open" reason="syn-ack" reason_ttl="64"/><service name="http" product="lighttpd" devicetype="broadband router" method="probed" conf="10"/><script id="http-title" output="Router &amp; Gateway"/></port>
+<port protocol="udp" portid="161"><state state="open|filtered" reason="no-response" reason_ttl="0"/><service name="snmp" method="table" conf="3"/></port>
+</ports>
+<os><portused state="open" proto="tcp" portid="53"/>
+<osmatch name="Linux 5.0 - 5.14" accuracy="96" line="60000">
+<osclass type="general purpose" vendor="Linux" osfamily="Linux" osgen="5.X" accuracy="96"><cpe>cpe:/o:linux:linux_kernel:5</cpe></osclass>
+</osmatch>
+<osmatch name="OpenWrt 21.02 (Linux 5.4)" accuracy="91" line="61000">
+<osclass type="WAP" vendor="Linux" osfamily="Linux" osgen="5.X" accuracy="91"/>
+</osmatch>
+</os>
+<uptime seconds="86400" lastboot="Mon Sep 28 14:06:49 2026"/>
+<distance value="1"/>
+<hostscript><script id="nbstat" output="NetBIOS name: ROUTER"/></hostscript>
+<times srtt="1250" rttvar="400" to="100000"/>
+</host>
+<host starttime="1790680001" endtime="1790680009"><status state="up" reason="arp-response" reason_ttl="0"/>
+<address addr="192.0.2.5" addrtype="ipv4"/>
+<address addr="02:00:5e:10:00:05" addrtype="mac"/>
+<hostnames>
+</hostnames>
+<ports><extraports state="closed" count="1000">
+<extrareasons reason="reset" count="1000" proto="tcp" ports="1,3-4"/>
+</extraports>
+</ports>
+<times srtt="900" rttvar="300" to="100000"/>
+</host>
+<runstats><finished time="1790680009" timestr="Tue Sep 29 14:06:49 2026" summary="Nmap done at Tue Sep 29 14:06:49 2026; 6 IP addresses (2 hosts up) scanned in 9.01 seconds" elapsed="9.01" exit="success"/><hosts up="2" down="4" total="6"/>
+</runstats>
+</nmaprun>
