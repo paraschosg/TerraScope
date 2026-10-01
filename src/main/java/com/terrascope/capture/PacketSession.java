@@ -44,6 +44,7 @@ import java.util.concurrent.CountDownLatch;
 import java.util.concurrent.TimeUnit;
 import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.concurrent.atomic.AtomicReference;
+import java.util.function.Consumer;
 
 /**
  * A live capture or an opened file. One worker thread moves packets from the source into the
@@ -54,9 +55,9 @@ import java.util.concurrent.atomic.AtomicReference;
  * statistics' rates every second, {@code TrafficTick} at most every {@value #TICK_MILLIS} ms and only
  * for live captures with traffic.
  */
-final class Session implements CaptureSession {
+final class PacketSession implements CaptureSession {
 
-    private static final Logger LOG = System.getLogger(Session.class.getName());
+    private static final Logger LOG = System.getLogger(PacketSession.class.getName());
     static final int BATCH = 1024;
     static final long PACKETS_PAUSE_MILLIS = 50;
     static final long TICK_MILLIS = 200;
@@ -74,7 +75,7 @@ final class Session implements CaptureSession {
     private final CaptureListener listener;
     private final EventBus events;
     private final Clock clock;
-    private final Runnable onReleased;
+    private final Consumer<PacketSession> onReleased;
     private final SessionAnalysis analysis;
     private final CountDownLatch handedOver = new CountDownLatch(1);
     private final CountDownLatch finished = new CountDownLatch(1);
@@ -96,8 +97,9 @@ final class Session implements CaptureSession {
      * @param openedFile null for a live capture
      * @param onReleased runs once the session is closed and its files are gone
      */
-    Session(String id, String sourceName, CaptureOptions options, Path openedFile, Packets packets,
-            PacketSource source, CaptureListener listener, EventBus events, Clock clock, Runnable onReleased) {
+    PacketSession(String id, String sourceName, CaptureOptions options, Path openedFile, Packets packets,
+            PacketSource source, CaptureListener listener, EventBus events, Clock clock,
+                  Consumer<PacketSession> onReleased) {
         this.id = id;
         this.sourceName = sourceName;
         this.options = options;
@@ -455,7 +457,7 @@ final class Session implements CaptureSession {
         } finally {
             packets.close();
             released.countDown();
-            onReleased.run();
+            onReleased.accept(this);
         }
     }
 
