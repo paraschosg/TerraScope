@@ -1,0 +1,1 @@
+Warning:  Npcap not detected -- using TCP pingscan rather than ICMP

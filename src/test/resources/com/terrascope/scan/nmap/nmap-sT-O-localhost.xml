@@ -1,0 +1,65 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE nmaprun>
+<?xml-stylesheet href="file:///C:/Program Files (x86)/Nmap/nmap.xsl" type="text/xsl"?>
+<!-- Nmap 7.991 scan initiated Tue Sep 29 14:06:55 2026 as: &quot;C:\\Program Files (x86)\\Nmap\\nmap.exe&quot; -sT -O -p 135,445,9 -oX - 127.0.0.1 -->
+<nmaprun scanner="nmap" args="&quot;C:\\Program Files (x86)\\Nmap\\nmap.exe&quot; -sT -O -p 135,445,9 -oX - 127.0.0.1" start="1790680015" startstr="Tue Sep 29 14:06:55 2026" version="7.991" xmloutputversion="1.05">
+<scaninfo type="connect" protocol="tcp" numservices="3" services="9,135,445"/>
+<verbose level="0"/>
+<debugging level="0"/>
+<host starttime="1790680015" endtime="1790680027"><status state="up" reason="localhost-response" reason_ttl="0"/>
+<address addr="127.0.0.1" addrtype="ipv4"/>
+<hostnames>
+<hostname name="localhost" type="PTR"/>
+</hostnames>
+<ports><port protocol="tcp" portid="9"><state state="closed" reason="conn-refused" reason_ttl="0"/><service name="discard" method="table" conf="3"/></port>
+<port protocol="tcp" portid="135"><state state="open" reason="syn-ack" reason_ttl="0"/><service name="msrpc" method="table" conf="3"/></port>
+<port protocol="tcp" portid="445"><state state="open" reason="syn-ack" reason_ttl="0"/><service name="microsoft-ds" method="table" conf="3"/></port>
+</ports>
+<os><portused state="open" proto="tcp" portid="135"/>
+<portused state="closed" proto="tcp" portid="9"/>
+<portused state="closed" proto="udp" portid="35863"/>
+<osmatch name="Microsoft Windows 11 23H2" accuracy="99" line="76577">
+<osclass type="general purpose" vendor="Microsoft" osfamily="Windows" osgen="11" accuracy="99"><cpe>cpe:/o:microsoft:windows_11</cpe></osclass>
+</osmatch>
+<osmatch name="Microsoft Windows 11 24H2 - 25H2" accuracy="99" line="76668">
+<osclass type="general purpose" vendor="Microsoft" osfamily="Windows" osgen="11" accuracy="99"><cpe>cpe:/o:microsoft:windows_11</cpe></osclass>
+</osmatch>
+<osmatch name="Microsoft Windows 10 1607 - 11 23H2" accuracy="97" line="75728">
+<osclass type="general purpose" vendor="Microsoft" osfamily="Windows" osgen="10" accuracy="97"><cpe>cpe:/o:microsoft:windows_10</cpe></osclass>
+<osclass type="general purpose" vendor="Microsoft" osfamily="Windows" osgen="11" accuracy="97"><cpe>cpe:/o:microsoft:windows_11</cpe></osclass>
+</osmatch>
+<osmatch name="Microsoft Windows 10 1703 or Windows 11 21H2 - 23H2" accuracy="96" line="75881">
+<osclass type="general purpose" vendor="Microsoft" osfamily="Windows" osgen="10" accuracy="96"><cpe>cpe:/o:microsoft:windows_10</cpe></osclass>
+<osclass type="general purpose" vendor="Microsoft" osfamily="Windows" osgen="11" accuracy="96"><cpe>cpe:/o:microsoft:windows_11</cpe></osclass>
+</osmatch>
+<osmatch name="Microsoft Windows 10 1511" accuracy="95" line="75485">
+<osclass type="general purpose" vendor="Microsoft" osfamily="Windows" osgen="10" accuracy="95"><cpe>cpe:/o:microsoft:windows_10</cpe></osclass>
+</osmatch>
+<osmatch name="Microsoft Windows 11 24H2" accuracy="95" line="76595">
+<osclass type="general purpose" vendor="Microsoft" osfamily="Windows" osgen="11" accuracy="95"><cpe>cpe:/o:microsoft:windows_11</cpe></osclass>
+</osmatch>
+<osmatch name="Microsoft Windows 11 21H2" accuracy="95" line="76523">
+<osclass type="general purpose" vendor="Microsoft" osfamily="Windows" osgen="11" accuracy="95"><cpe>cpe:/o:microsoft:windows_11</cpe></osclass>
+</osmatch>
+<osmatch name="Microsoft Windows Server 2008 R2 SP1 or Windows 7 SP1" accuracy="94" line="81660">
+<osclass type="general purpose" vendor="Microsoft" osfamily="Windows" osgen="2008" accuracy="94"><cpe>cpe:/o:microsoft:windows_server_2008:r2</cpe></osclass>
+<osclass type="general purpose" vendor="Microsoft" osfamily="Windows" osgen="7" accuracy="94"><cpe>cpe:/o:microsoft:windows_7</cpe></osclass>
+</osmatch>
+<osmatch name="Microsoft Windows 7 Enterprise SP1" accuracy="93" line="83852">
+<osclass type="general purpose" vendor="Microsoft" osfamily="Windows" osgen="7" accuracy="93"><cpe>cpe:/o:microsoft:windows_7::sp1</cpe></osclass>
+</osmatch>
+<osmatch name="Microsoft Windows 7 SP1" accuracy="93" line="84415">
+<osclass type="general purpose" vendor="Microsoft" osfamily="Windows" osgen="7" accuracy="93"><cpe>cpe:/o:microsoft:windows_7::sp1</cpe></osclass>
+</osmatch>
+<osfingerprint fingerprint="OS:SCAN(V=7.991%E=4%D=9/29%OT=135%CT=9%CU=35863%PV=Y%DS=0%DC=L%G=Y%TM=6ABB9&#xa;OS:BDB%P=i686-pc-windows-windows)SEQ(SP=102%GCD=1%ISR=10B%TI=I%CI=I%TS=A)SE&#xa;OS:Q(SP=107%GCD=1%ISR=10A%TI=I%CI=I%TS=A)SEQ(SP=F9%GCD=1%ISR=10E%TI=I%CI=I%&#xa;OS:II=I%SS=S%TS=A)SEQ(SP=FC%GCD=3%ISR=10B%TI=I%CI=I%TS=A)SEQ(SP=FE%GCD=1%IS&#xa;OS:R=107%TI=I%CI=I%TS=A)OPS(O1=MFFD7NW8ST11%O2=MFFD7NW8ST11%O3=MFFD7NW8NNT1&#xa;OS:1%O4=MFFD7NW8ST11%O5=MFFD7NW8ST11%O6=MFFD7ST11)WIN(W1=FFFF%W2=FFFF%W3=FF&#xa;OS:FF%W4=FFFF%W5=FFFF%W6=FFFF)ECN(R=Y%DF=Y%T=80%W=FFFF%O=MFFD7NW8NNS%CC=N%Q&#xa;OS:=)T1(R=Y%DF=Y%T=80%S=O%A=S+%F=AS%RD=0%Q=)T2(R=Y%DF=Y%T=80%W=0%S=Z%A=S%F=&#xa;OS:AR%O=%RD=0%Q=)T3(R=Y%DF=Y%T=80%W=0%S=Z%A=O%F=AR%O=%RD=0%Q=)T4(R=Y%DF=Y%T&#xa;OS:=80%W=0%S=A%A=O%F=R%O=%RD=0%Q=)T5(R=Y%DF=Y%T=80%W=0%S=Z%A=S+%F=AR%O=%RD=&#xa;OS:0%Q=)T6(R=Y%DF=Y%T=80%W=0%S=A%A=O%F=R%O=%RD=0%Q=)T7(R=Y%DF=Y%T=80%W=0%S=&#xa;OS:Z%A=S+%F=AR%O=%RD=0%Q=)U1(R=Y%DF=N%T=80%IPL=164%UN=0%RIPL=G%RID=G%RIPCK=&#xa;OS:G%RUCK=G%RUD=G)IE(R=N)IE(R=Y%DFI=N%T=80%CD=Z)&#xa;"/>
+</os>
+<uptime seconds="105965" lastboot="Mon Sep 28 08:41:02 2026"/>
+<distance value="0"/>
+<tcpsequence index="254" difficulty="Good luck!" values="BD6E3309,F2C589C2,CC73A84E,8CABA860,789EA6DF,2A5ACCB8"/>
+<ipidsequence class="Incremental" values="A8A7,A8AB,A8AD,A8AF,A8B1,A8B3"/>
+<tcptssequence class="1000HZ" values="650DE5E,650DECA,650DF37,650DFA3,650E012,650E080"/>
+<times srtt="38998" rttvar="30631" to="161522"/>
+</host>
+<runstats><finished time="1790680027" timestr="Tue Sep 29 14:07:07 2026" summary="Nmap done at Tue Sep 29 14:07:07 2026; 1 IP address (1 host up) scanned in 12.20 seconds" elapsed="12.20" exit="success"/><hosts up="1" down="0" total="1"/>
+</runstats>
+</nmaprun>

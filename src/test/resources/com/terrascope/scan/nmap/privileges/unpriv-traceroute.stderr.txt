@@ -1,0 +1,2 @@
+Traceroute requires Npcap, which was not detected.
+QUITTING!

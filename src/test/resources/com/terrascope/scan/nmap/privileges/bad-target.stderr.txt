@@ -1,0 +1,3 @@
+Error resolving not a host!: N
+Failed to resolve "not a host!".
+WARNING: No targets were specified, so 0 hosts scanned.
