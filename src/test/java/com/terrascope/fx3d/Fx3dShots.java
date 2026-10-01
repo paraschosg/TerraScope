@@ -41,6 +41,9 @@ import java.util.function.Function;
  * <pre>
  *   Fx3dShots [output directory] [name filter]
  * </pre>
+ *
+ * With {@code -Dfx3d.shots.detect=true -Dprism.order=sw} the 3D shots show the fallback this
+ * computer would choose without 3D.
  */
 public final class Fx3dShots {
 
@@ -61,6 +64,9 @@ public final class Fx3dShots {
             this.suffix = suffix;
         }
     }
+
+    /** Set to true, the shots that ask for 3D get what this computer offers, as the app would. */
+    static final String DETECT_PROPERTY = "fx3d.shots.detect";
 
     private Fx3dShots() {
     }
@@ -91,7 +97,8 @@ public final class Fx3dShots {
     }
 
     static WritableImage render(Shot shot, Variant variant) {
-        SceneSetup setup = setup(variant == Variant.FLAT ? RenderMode.FLAT : RenderMode.SPATIAL);
+        RenderMode spatial = Boolean.getBoolean(DETECT_PROPERTY) ? RenderMode.detect() : RenderMode.SPATIAL;
+        SceneSetup setup = setup(variant == Variant.FLAT ? RenderMode.FLAT : spatial);
         Built built = shot.build().apply(setup);
         if (variant == Variant.REDUCED) {
             built.scene().setReducedMotion(true);
@@ -127,6 +134,8 @@ public final class Fx3dShots {
         topologies.put("topology_600", 600);
         topologies.forEach((name, count) -> shots.add(new Shot(name, 1100, 760, setup -> topology(setup, count))));
         shots.add(new Shot("topology_card", 336, 220, Fx3dShots::topologyCard));
+        shots.add(new Shot("topology_orbit_low", 1100, 760, setup -> orbited(setup, 600, -80)));
+        shots.add(new Shot("topology_orbit_top", 1100, 760, setup -> orbited(setup, -300, 200)));
         shots.add(new Shot("hero", 1440, 900, Fx3dShots::hero));
         shots.add(new Shot("radar_idle", 336, 220, setup -> radar(setup, RadarState.IDLE)));
         shots.add(new Shot("radar_scanning", 336, 220, setup -> radar(setup, RadarState.SCANNING)));
@@ -187,7 +196,7 @@ public final class Fx3dShots {
                 scene.advanceTo(i * 0.2);
                 int last = 1 + random.nextInt(254);
                 scene.hostFound("192.168.1." + last, i % 4 == 0 ? "desk-pc-" + i : null,
-                        random.nextInt(14), i % 6 == 2);
+                        random.nextInt(14), i % 6 == 2 || i == hosts - 1);
             }
             scene.setProgress(state == RadarState.SCANNING ? 0.4 : 1);
             scene.select(state == RadarState.SCANNING ? null : "192.168.1." + (1 + new Random(5).nextInt(254)));
@@ -237,6 +246,17 @@ public final class Fx3dShots {
                 scene.pulse("host-" + i, SampleGraphs.GATEWAY_ID, ProtocolFamily.values()[i % 8]);
             }
             scene.advanceTo(0.6);
+        }, scene);
+    }
+
+    /** The map of 150 nodes after a drag of this many pixels, to judge translucency from other angles. */
+    private static Built orbited(SceneSetup setup, double right, double down) {
+        Built built = topology(setup, 150);
+        TopologyScene scene = (TopologyScene) built.scene();
+        return new Built(built.root(), () -> {
+            built.atMoment().run();
+            scene.map().dragged(right, down);
+            scene.map().hovered("host-9");
         }, scene);
     }
 
