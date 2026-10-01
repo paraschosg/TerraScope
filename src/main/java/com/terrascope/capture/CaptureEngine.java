@@ -298,9 +298,4 @@ final class CaptureEngine implements CaptureService, AutoCloseable {
         }
         sessions.clear();
     }
-
-    /** Sessions not yet closed, for tests. */
-    Set<PacketSession> sessions() {
-        return Set.copyOf(sessions);
-    }
 }

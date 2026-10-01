@@ -123,10 +123,6 @@ public final class Packets implements PacketStore, AutoCloseable {
         return linkType;
     }
 
-    public int capacity() {
-        return capacity;
-    }
-
     public Path workingFile() {
         return log.file();
     }

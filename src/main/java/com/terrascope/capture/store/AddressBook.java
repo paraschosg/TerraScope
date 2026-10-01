@@ -48,8 +48,4 @@ final class AddressBook {
     String text(int id) {
         return id < 0 ? "" : texts[id];
     }
-
-    int size() {
-        return count;
-    }
 }

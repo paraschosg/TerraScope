@@ -31,17 +31,15 @@ public final class PcapReader implements Closeable {
     private final InputStream in;
     private final ByteOrder order;
     private final boolean nanoseconds;
-    private final int snapLength;
     private final int linkType;
     private final byte[] recordHeader = new byte[RECORD_HEADER];
     private long records;
     private boolean cutShort;
 
-    private PcapReader(InputStream in, ByteOrder order, boolean nanoseconds, int snapLength, int linkType) {
+    private PcapReader(InputStream in, ByteOrder order, boolean nanoseconds, int linkType) {
         this.in = in;
         this.order = order;
         this.nanoseconds = nanoseconds;
-        this.snapLength = snapLength;
         this.linkType = linkType;
     }
 
@@ -99,9 +97,8 @@ public final class PcapReader implements Closeable {
                 throw new PcapFormatException("The file is not a pcap capture file");
             }
             ByteBuffer fields = ByteBuffer.wrap(header).order(order);
-            int snapLength = fields.getInt(16);
             int linkType = fields.getInt(20) & 0x0fff_ffff;
-            return new PcapReader(in, order, nanoseconds, snapLength, linkType);
+            return new PcapReader(in, order, nanoseconds, linkType);
         } catch (IOException | RuntimeException e) {
             in.close();
             throw e;
@@ -118,11 +115,6 @@ public final class PcapReader implements Closeable {
 
     public ByteOrder byteOrder() {
         return order;
-    }
-
-    /** The snapshot length the header states; informative only, never used to allocate. */
-    public int snapLength() {
-        return snapLength;
     }
 
     /** True when the file ended inside a record, e.g. because it was still being written. */

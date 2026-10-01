@@ -178,6 +178,19 @@ class LiveLoopbackTest {
     }
 
     @Test
+    void adaptersComeWithFriendlyNamesAndTheDefaultRouteFirst() throws CaptureException {
+        List<CaptureInterface> adapters = service.interfaces();
+        adapters.forEach(adapter -> System.out.printf("adapter: %-30s up=%-5s route=%-5s loopback=%-5s %d addresses%n",
+                adapter.name(), adapter.up(), adapter.carriesDefaultRoute(), adapter.loopback(),
+                adapter.addresses().size()));
+        if (adapters.stream().anyMatch(CaptureInterface::carriesDefaultRoute)) {
+            assertTrue(adapters.getFirst().carriesDefaultRoute());
+        }
+        assertEquals("Loopback", loopback.name());
+        assertTrue(adapters.stream().allMatch(adapter -> !adapter.name().isBlank() && !adapter.id().isBlank()));
+    }
+
+    @Test
     void refusalsComeFromTheRealDriver() {
         assertTrue(service.checkCaptureFilter("tcp port 443").isEmpty());
         assertTrue(service.checkCaptureFilter("tcp port").isPresent());

@@ -3,7 +3,6 @@ package com.terrascope.capture.filter;
 import com.terrascope.capture.dissect.Address;
 import com.terrascope.capture.dissect.AddressKind;
 import com.terrascope.capture.dissect.FieldKey;
-import com.terrascope.capture.dissect.FieldType;
 import com.terrascope.capture.filter.Condition.Operator;
 import com.terrascope.capture.filter.Token.Type;
 

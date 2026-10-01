@@ -29,6 +29,9 @@ import static com.terrascope.capture.TestPackets.ascii;
 import static com.terrascope.capture.TestPackets.concat;
 import static com.terrascope.capture.TestPackets.dnsHeader;
 import static com.terrascope.capture.TestPackets.dnsQuestion;
+import static com.terrascope.capture.TestPackets.ethernet4;
+import static com.terrascope.capture.TestPackets.ipv4;
+import static com.terrascope.capture.TestPackets.tcp;
 import static com.terrascope.capture.TestPackets.hex;
 import static com.terrascope.capture.TestPackets.tcpFromA;
 import static com.terrascope.capture.TestPackets.tcpFromB;
@@ -133,6 +136,25 @@ class PacketsTest {
             assertEquals(7, count(packets, "tcp.stream == 0"));
             assertEquals(1, count(packets, "tcp.stream == 1"));
             assertEquals(2, count(packets, "udp.stream == 0"));
+        }
+    }
+
+    @Test
+    void duplicateAcknowledgementsAndZeroWindowsAreNoted() {
+        byte[] data = ascii("payload");
+        try (Packets packets = TestStores.ethernet(folder, List.of(
+                tcpFromA(80, 1000, 0, SYN, new byte[0]),
+                tcpFromB(80, 5000, 1001, SYN | ACK, new byte[0]),
+                tcpFromB(80, 5001, 1001, PSH | ACK, data),
+                tcpFromA(80, 1001, 5001, ACK, new byte[0]),
+                tcpFromA(80, 1001, 5001, ACK, new byte[0]),
+                ethernet4(ipv4(HOST_A, HOST_B, 6, tcp(51000, 80, 1001, 5001 + data.length, ACK, 0, new byte[0])))))) {
+            assertFalse(packets.summary(3).notes().contains(PacketNote.TCP_DUPLICATE_ACK));
+            assertTrue(packets.summary(4).notes().contains(PacketNote.TCP_DUPLICATE_ACK));
+            assertTrue(packets.summary(5).notes().contains(PacketNote.TCP_ZERO_WINDOW));
+            assertEquals(1, count(packets, "problem && tcp.flags.ack == 1 && tcp.len == 0 && frame.number == 6"));
+        } catch (Exception e) {
+            throw new AssertionError(e);
         }
     }
 
