@@ -149,7 +149,7 @@ class ScanJobTest {
     void cancellingKeepsWhatWasFound() throws Exception {
         Calls calls = new Calls();
         ScanJob job = fixture.services.scans().start(standard(SampleNetwork.SUBNET), calls);
-        fixture.run(Duration.ofSeconds(2));
+        fixture.run(Duration.ofSeconds(1));
         job.cancel();
         fixture.run(Duration.ofMillis(300));
         assertEquals(ScanState.CANCELLED, job.state());

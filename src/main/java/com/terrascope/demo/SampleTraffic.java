@@ -26,7 +26,7 @@ final class SampleTraffic {
     /** What the user of the computer is doing while the capture runs. */
     enum Profile {
         /** A bit of everything. */
-        EVERYDAY(1_200, 550),
+        EVERYDAY(1_000, 500),
         /** Mostly web pages. */
         BROWSING(1_700, 800),
         /** A large copy to the storage device, little else. */
@@ -287,6 +287,9 @@ final class SampleTraffic {
     private long activityGap() {
         if (profile == Profile.VIRTUAL) {
             return 3_600_000 * MILLI;
+        }
+        if (prelude < 12 && profile != Profile.QUIET) {
+            return (250 + random.nextInt(500)) * MILLI;
         }
         if (nextActivity > busyUntil && random.nextInt(4) == 0) {
             busyUntil = nextActivity + (2_000 + random.nextInt(5_000)) * MILLI;

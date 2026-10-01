@@ -48,7 +48,7 @@ final class SampleCaptureService implements CaptureService, AutoCloseable {
     private final AccountService accounts;
     private final SampleTime time;
     private final List<SampleCaptureSession> sessions = new CopyOnWriteArrayList<>();
-    private final AtomicLong seeds = new AtomicLong(1);
+    private final AtomicLong seeds = new AtomicLong(4);
     private final Subscription signOuts;
 
     SampleCaptureService(EventBus events, AccountService accounts, SampleTime time) {
