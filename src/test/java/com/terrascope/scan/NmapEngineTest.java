@@ -54,7 +54,6 @@ class NmapEngineTest {
     private final TestWorld world = new TestWorld();
     private final TestSettings settings = new TestSettings();
     private final List<List<String>> commands = Collections.synchronizedList(new ArrayList<>());
-    private final List<Process> started = Collections.synchronizedList(new ArrayList<>());
     private volatile List<String> fakeArguments = List.of("-", "-", "0", "0");
     private Path nmapExe;
     private ScanModule module;
@@ -80,8 +79,7 @@ class NmapEngineTest {
             commands.add(command);
             List<String> fake = new ArrayList<>(List.of(java, "-cp", classes, FakeNmap.class.getName()));
             fake.addAll(fakeArguments);
-            NmapProcess process = NmapProcess.start(fake, parser, sink);
-            return process;
+            return NmapProcess.start(fake, parser, sink);
         };
     }
 
@@ -91,7 +89,6 @@ class NmapEngineTest {
             module.close();
         }
         events.close();
-        started.forEach(Process::destroyForcibly);
     }
 
     private ScanModule module() {
@@ -109,10 +106,14 @@ class NmapEngineTest {
                 base.scanPorts(), base.detectServices(), base.detectOs(), base.timing(), extra, false);
     }
 
-    /** The fake nmap processes this JVM started that are still alive. */
+    /**
+     * The Java processes this JVM started that are still alive: the fake nmaps (Windows does not
+     * show the command line of another process, so the program has to do).
+     */
     private static List<ProcessHandle> fakesAlive() {
         return ProcessHandle.current().descendants()
-                .filter(handle -> handle.info().commandLine().orElse("").contains(FakeNmap.class.getName()))
+                .filter(handle -> handle.info().command().orElse("").toLowerCase(java.util.Locale.ROOT)
+                        .endsWith("java.exe"))
                 .filter(ProcessHandle::isAlive).toList();
     }
 
@@ -124,8 +125,7 @@ class NmapEngineTest {
 
     @Test
     void aCompletedRunReportsHostsProgressAndWarnings() throws Exception {
-        nmapWill("nmap/nmap-sT-sV-v-listeners-localhost.xml", "privileges/unpriv-PE.stderr.txt".replace("privileges",
-                "nmap/privileges"), 0, 0);
+        nmapWill("nmap/nmap-sT-sV-v-listeners-localhost.xml", "nmap/privileges/unpriv-PE.stderr.txt", 0, 0);
         RecordingListener listener = new RecordingListener();
         ScanRequest request = request("localhost", ScanProfile.STANDARD, List.of("--open"));
         ScanPlan plan = module().scans().plan(request);
@@ -145,8 +145,9 @@ class NmapEngineTest {
         assertEquals(1, result.hostsScanned());
         assertTrue(listener.warnings.contains("Nmap: Warning: Npcap not detected -- using TCP pingscan rather than ICMP"),
                 listener.warnings.toString());
-        assertTrue(listener.progress.stream().map(ScanProgress::phase).anyMatch(ScanPhase.SCANNING_PORTS::equals));
-        assertTrue(listener.progress.stream().map(ScanProgress::phase).anyMatch(ScanPhase.DETECTING_SERVICES::equals));
+        assertTrue(listener.logs.contains("Nmap: Connect Scan started."), listener.logs.toString());
+        assertTrue(listener.logs.contains("Nmap: Service scan started."), listener.logs.toString());
+        assertEquals(1.0, listener.progress.getLast().fraction());
         List<ScanProgress> progress = List.copyOf(listener.progress);
         for (int i = 1; i < progress.size(); i++) {
             assertTrue(progress.get(i).fraction() >= progress.get(i - 1).fraction());
@@ -227,6 +228,9 @@ class NmapEngineTest {
             Thread.sleep(20);
         }
         assertFalse(fakesAlive().isEmpty(), "nmap is running and has reported progress");
+        Thread.sleep(300);
+        assertEquals(ScanPhase.DETECTING_SERVICES, job.progress().phase(), "the phase follows nmap's tasks");
+        assertTrue(job.progress().fraction() >= 0.85, String.valueOf(job.progress()));
         long cancelled = System.nanoTime();
         job.cancel();
         ScanResult result = listener.awaitFinished(PATIENCE);
