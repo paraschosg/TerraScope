@@ -9,8 +9,6 @@ import com.terrascope.model.scan.ScanPlan;
 import com.terrascope.scan.builtin.BuiltInEngine;
 import com.terrascope.scan.builtin.Reachability;
 import com.terrascope.scan.builtin.SystemReachability;
-import com.terrascope.scan.data.MacVendorDb;
-import com.terrascope.scan.data.NmapServicesDb;
 import com.terrascope.scan.data.ReferenceData;
 import com.terrascope.scan.job.ScanJobs;
 import com.terrascope.scan.names.HostNameLookup;
@@ -21,10 +19,8 @@ import com.terrascope.scan.net.NeighborTable;
 import com.terrascope.scan.net.SystemNetworkInfoService;
 import com.terrascope.scan.nmap.NmapDetector;
 import com.terrascope.scan.nmap.NmapEngine;
-import com.terrascope.scan.nmap.NmapInstallation;
 import com.terrascope.scan.nmap.NmapLocator;
 import com.terrascope.scan.nmap.NmapProcess;
-import com.terrascope.scan.nmap.NmapSetup;
 import com.terrascope.scan.os.EchoTtl;
 import com.terrascope.scan.os.TtlReader;
 import com.terrascope.service.AccountService;
@@ -32,9 +28,6 @@ import com.terrascope.service.NetworkInfoService;
 import com.terrascope.service.ScanService;
 import com.terrascope.service.SettingsService;
 
-import java.io.IOException;
-import java.lang.System.Logger;
-import java.lang.System.Logger.Level;
 import java.net.InetAddress;
 import java.time.Clock;
 import java.time.Duration;
@@ -47,8 +40,6 @@ import java.util.function.Supplier;
 
 /** The scan engines and what this computer knows about its network. */
 public final class ScanModule implements AutoCloseable {
-
-    private static final Logger LOG = System.getLogger(ScanModule.class.getName());
 
     private static final int REVERSE_DNS_WORKERS = 4;
     private static final Duration REVERSE_DNS_MEMORY = Duration.ofMinutes(10);
@@ -91,12 +82,12 @@ public final class ScanModule implements AutoCloseable {
     private final AtomicBoolean closed = new AtomicBoolean();
 
     private ScanModule(EventBus events, AccountService accounts, SettingsService settings, Environment environment) {
-        AtomicReference<ReferenceData> referenceData = new AtomicReference<>(ReferenceData.builtIn());
-        Supplier<ReferenceData> currentData = referenceData::get;
+        AtomicReference<ReferenceData> latestData = new AtomicReference<>(ReferenceData.builtIn());
         NmapDetector nmap = new NmapDetector(environment.nmapLocator(), () -> settings.current().nmapPath(),
-                Threads.io(), setup -> referenceData.set(referenceDataOf(setup)));
+                Threads.io(), setup -> latestData.set(setup.referenceData()));
+        Supplier<ReferenceData> currentData = () -> nmap.current().referenceData();
         network = new SystemNetworkInfoService(environment.configuration(), environment.neighbors(),
-                environment.adapterNames(), currentData, Threads.io());
+                environment.adapterNames(), latestData::get, Threads.io());
         names = new HostNameLookup(environment.resolver(), HostNameLookup.BUDGET, System::nanoTime);
         reverseDns = new ReverseDns(REVERSE_DNS_WORKERS, environment.reverseResolver(), REVERSE_DNS_MEMORY,
                 System::nanoTime);
@@ -142,26 +133,5 @@ public final class ScanModule implements AutoCloseable {
         jobs.close(CLOSE_PATIENCE);
         names.close();
         reverseDns.close();
-    }
-
-    /** nmap's data files, read in place; the built-in table for what cannot be read. */
-    private static ReferenceData referenceDataOf(NmapSetup setup) {
-        if (setup.installation().isEmpty()) {
-            return ReferenceData.builtIn();
-        }
-        NmapInstallation installation = setup.installation().get();
-        NmapServicesDb services = null;
-        MacVendorDb vendors = null;
-        try {
-            services = NmapServicesDb.load(installation.servicesFile());
-        } catch (IOException | RuntimeException e) {
-            LOG.log(Level.INFO, "nmap-services cannot be read; the built-in port table is used", e);
-        }
-        try {
-            vendors = MacVendorDb.load(installation.macPrefixesFile());
-        } catch (IOException | RuntimeException e) {
-            LOG.log(Level.INFO, "nmap-mac-prefixes cannot be read; hardware vendors stay unknown", e);
-        }
-        return services == null && vendors == null ? ReferenceData.builtIn() : ReferenceData.of(services, vendors);
     }
 }

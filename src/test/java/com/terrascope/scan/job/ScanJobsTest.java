@@ -168,10 +168,13 @@ class ScanJobsTest {
         long started = System.nanoTime();
         jobs.start(scan(), engine(run -> {
             run.enter(ScanPhase.SCANNING_PORTS, 0.2, 0.8, 1_000, "");
-            for (int i = 0; i < 1_500; i++) {
+            long end = System.nanoTime() + 1_500_000_000L;
+            boolean wentBack = false;
+            for (int i = 0; System.nanoTime() < end; i++) {
                 run.advanceTo((i % 100) / 100.0);
                 run.probesDone(1);
-                if (i == 700) {
+                if (!wentBack && System.nanoTime() > end - 700_000_000L) {
+                    wentBack = true;
                     run.enter(ScanPhase.DISCOVERING, 0.0, 0.1, 0, "back to an earlier phase");
                 }
                 Thread.sleep(1);
