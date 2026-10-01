@@ -98,7 +98,7 @@ final class SampleHistory implements HistoryService {
         if (samePorts) {
             for (Host host : after.values()) {
                 Host earlier = before.get(host.address());
-                if (earlier != null) {
+                if (earlier != null && earlier.probedPortCount() > 0 && host.probedPortCount() > 0) {
                     portChanges(earlier, host, changes);
                 }
             }
