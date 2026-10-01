@@ -36,6 +36,7 @@ import javax.swing.SwingUtilities;
 import java.io.BufferedReader;
 import java.io.InputStreamReader;
 import java.nio.charset.StandardCharsets;
+import java.nio.file.Path;
 import java.time.Clock;
 import java.time.Duration;
 import java.util.ArrayList;
@@ -270,6 +271,13 @@ class TerminalOnScreenTest {
 
         int threadsAfter = Thread.activeCount();
         long heapAfter = heapAfterCollection();
+        Process histogram = new ProcessBuilder(Path.of(System.getProperty("java.home"), "bin", "jcmd.exe").toString(),
+                String.valueOf(ProcessHandle.current().pid()), "GC.class_histogram").redirectErrorStream(true).start();
+        new String(histogram.getInputStream().readAllBytes()).lines().limit(40).forEach(System.out::println);
+        new String(new ProcessBuilder(Path.of(System.getProperty("java.home"), "bin", "jcmd.exe").toString(),
+                String.valueOf(ProcessHandle.current().pid()), "GC.class_histogram").start().getInputStream().readAllBytes())
+                .lines().filter(l -> l.contains("terrascope") || l.contains("jediterm") || l.contains("SwingNode")
+                        || l.contains("LightweightFrame")).forEach(System.out::println);
         assertTrue(threadsAfter <= threadsBefore + 4, () -> "threads " + threadsBefore + " -> " + threadsAfter);
         assertTrue(heapAfter - heapBefore < 64L * 1024 * 1024,
                 () -> "heap " + heapBefore / 1024 / 1024 + " MB -> " + heapAfter / 1024 / 1024 + " MB");
