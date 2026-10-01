@@ -129,13 +129,19 @@ public final class NmapEngine implements ScanEngine {
             }
             throw e;
         }
-        conclude(run, outcome);
+        conclude(run, outcome, reporter.wroteResults);
     }
 
-    private void conclude(ScanRun run, NmapProcess.Outcome outcome) throws ScanException {
+    private void conclude(ScanRun run, NmapProcess.Outcome outcome, boolean wroteResults) throws ScanException {
         List<String> errorLines = lines(outcome.errorOutput());
         switch (outcome.ending()) {
-            case COMPLETED -> errorLines.forEach(line -> run.warning("Nmap: " + line));
+            case COMPLETED -> {
+                errorLines.forEach(line -> run.warning("Nmap: " + line));
+                if (!wroteResults) {
+                    throw new ScanException(ScanException.Kind.ENGINE_FAILED, "Nmap ended without writing a result.",
+                            "Check the extra options, or use the built-in engine.");
+                }
+            }
             case CANCELLED -> {
             }
             case NEEDS_PRIVILEGES -> {
@@ -219,6 +225,7 @@ public final class NmapEngine implements ScanEngine {
         private final ReferenceData data;
         private ScanPhase phase = ScanPhase.PREPARING;
         private long hostsReported;
+        private volatile boolean wroteResults;
 
         Reporter(ScanRun run, PreparedScan scan, String defaultGateway, ReferenceData data) {
             this.run = run;
@@ -230,8 +237,10 @@ public final class NmapEngine implements ScanEngine {
 
         void accept(NmapEvent event) {
             switch (event) {
-                case NmapEvent.RunStarted started -> run.log("Nmap " + clean(String.valueOf(started.version()))
-                        + " started.");
+                case NmapEvent.RunStarted started -> {
+                    wroteResults = true;
+                    run.log("Nmap " + clean(String.valueOf(started.version())) + " started.");
+                }
                 case NmapEvent.ScanInfo info -> run.log("Nmap scan type " + clean(String.valueOf(info.type())) + ", "
                         + info.portCount() + " " + clean(String.valueOf(info.protocol())) + " ports.");
                 case NmapEvent.TaskBegin begin -> begin(clean(String.valueOf(begin.task())));
@@ -257,8 +266,9 @@ public final class NmapEngine implements ScanEngine {
                     }
                 }
                 case NmapEvent.Truncated truncated -> {
-                    if (!run.cancelled()) {
-                        run.log("Nmap's output ended early: " + clean(String.valueOf(truncated.reason())));
+                    if (!run.cancelled() && truncated.sawRunStart()) {
+                        run.warning("Nmap's output ended before it was complete, so the result may miss hosts ("
+                                + clean(String.valueOf(truncated.reason())) + ").");
                     }
                 }
             }
