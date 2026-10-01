@@ -81,10 +81,15 @@ final class ScanPlanner {
         ResolvedTargets targets = resolve(spec, namedAddresses, warnings);
         PortSpec ports = null;
         if (request.scanPorts()) {
+            ReferenceData data = referenceData.get();
             try {
-                ports = PortSpec.parse(request.ports(), referenceData.get().topPorts());
+                ports = PortSpec.parse(request.ports(), data.topPorts());
             } catch (SpecException e) {
                 throw invalid(Field.PORTS, e);
+            }
+            if (!data.fromNmap() && request.ports().toLowerCase(Locale.ROOT).contains("top")) {
+                warnings.add("The most common ports come from " + data.topPorts().source()
+                        + ", because Nmap's measured ranking is not available.");
             }
         }
         int portCount = ports == null ? 0 : ports.size();

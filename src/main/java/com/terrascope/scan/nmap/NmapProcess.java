@@ -117,10 +117,6 @@ public final class NmapProcess {
         }
     }
 
-    public boolean isAlive() {
-        return process.isAlive();
-    }
-
     private void readErrorOutput() {
         try (InputStream in = process.getErrorStream()) {
             byte[] buffer = new byte[4096];

@@ -96,6 +96,7 @@ class ScanServiceTest {
         assertTrue(quick.publicTargets().isEmpty());
         assertTrue(quick.commandLine().isEmpty());
         assertTrue(quick.estimatedDuration().compareTo(Duration.ZERO) > 0);
+        assertTrue(quick.warnings().stream().anyMatch(w -> w.contains("ranked by judgement")), quick.warnings().toString());
 
         ScanPlan polite = scans().plan(builtIn("192.168.1.0/24", ScanProfile.STANDARD, ScanTiming.POLITE));
         ScanPlan normal = scans().plan(builtIn("192.168.1.0/24", ScanProfile.STANDARD, ScanTiming.NORMAL));

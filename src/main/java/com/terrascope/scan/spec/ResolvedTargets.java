@@ -76,10 +76,6 @@ public final class ResolvedTargets {
         return namesByAddress.getOrDefault(canonicalAddress, List.of());
     }
 
-    /** Canonical addresses that were given by name. */
-    public Set<String> namedAddresses() {
-        return namesByAddress.keySet();
-    }
 
     /** Every address, IPv4 in ascending order first, without materialising the list. */
     public Iterable<InetAddress> addresses() {
