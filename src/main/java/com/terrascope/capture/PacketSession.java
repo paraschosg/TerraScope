@@ -53,7 +53,7 @@ import java.util.function.Consumer;
  *
  * <p>Rates: {@code onPackets} at most every {@value #PACKETS_PAUSE_MILLIS} ms, {@code onStats} and the
  * statistics' rates every second, {@code TrafficTick} at most every {@value #TICK_MILLIS} ms and only
- * for live captures with traffic.
+ * for live captures with traffic, plus one with the remainder when the capture stops.
  */
 final class PacketSession implements CaptureSession {
 
@@ -209,7 +209,7 @@ final class PacketSession implements CaptureSession {
                     ? new CaptureException(Kind.FAILED, "Capturing stopped: " + e.getMessage(), "Start a new capture.", e)
                     : null;
         } finally {
-            finish(reason == null ? CaptureStopReason.STOPPED_BY_USER : reason, error, batch);
+            finish(reason == null ? CaptureStopReason.STOPPED_BY_USER : reason, error, batch, ticker);
         }
     }
 
@@ -219,15 +219,23 @@ final class PacketSession implements CaptureSession {
     }
 
     /** Stops the source, stores what it still holds, and tells everybody. Worker thread. */
-    private void finish(CaptureStopReason reason, CaptureException error, List<RawPacket> batch) {
+    private void finish(CaptureStopReason reason, CaptureException error, List<RawPacket> batch,
+                        TrafficTicker ticker) {
         try {
             source.stop();
             if (reason != CaptureStopReason.LIMIT_REACHED && !packets.closed()) {
                 batch.clear();
                 while (source.poll(batch, BATCH, 0) > 0 && !packets.full()) {
+                    int before = packets.size();
                     packets.append(batch);
+                    if (ticker != null) {
+                        ticker.add(packets, before, packets.size());
+                    }
                     batch.clear();
                 }
+            }
+            if (ticker != null && !ticker.isEmpty()) {
+                events.publish(new Events.TrafficTick(id, clock.instant(), ticker.drain(packets)));
             }
         } catch (IOException | InterruptedException | RuntimeException e) {
             LOG.log(Level.DEBUG, "Packets left in the source of " + id + " were not stored", e);

@@ -20,6 +20,7 @@ final class FileSource implements PacketSource {
     private final Records records;
     private final int linkType;
     private boolean exhausted;
+    private IOException pending;
 
     FileSource(Records records, int linkType) {
         this.records = records;
@@ -35,16 +36,29 @@ final class FileSource implements PacketSource {
     public void start() {
     }
 
+    /**
+     * {@inheritDoc} A read error after some packets were added is held back and thrown by the next
+     * call, so that the packets before the damage are stored.
+     */
     @Override
     public int poll(List<RawPacket> batch, int max, long timeoutMillis) throws IOException {
+        if (pending != null) {
+            IOException failure = pending;
+            pending = null;
+            throw failure;
+        }
         int added = 0;
         while (added < max && !exhausted) {
             RawPacket packet;
             try {
                 packet = records.next();
             } catch (IOException e) {
-                exhausted = true;
-                throw e;
+                if (added == 0) {
+                    exhausted = true;
+                    throw e;
+                }
+                pending = e;
+                return added;
             }
             if (packet == null) {
                 exhausted = true;
