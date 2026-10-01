@@ -32,7 +32,7 @@ final class CaptureFilter {
         if (text.isEmpty()) {
             return EVERYTHING;
         }
-        Parser parser = new Parser(tokens(text));
+        Parser parser = new Parser(tokens(text), text.length());
         Predicate<Dissection> test = parser.or();
         if (!parser.atEnd()) {
             Token extra = parser.peek();
@@ -76,11 +76,13 @@ final class CaptureFilter {
 
     private static final class Parser {
         private final List<Token> tokens;
+        private final int length;
         private int next;
         private Qualifiers last;
 
-        Parser(List<Token> tokens) {
+        Parser(List<Token> tokens, int length) {
             this.tokens = tokens;
+            this.length = length;
         }
 
         boolean atEnd() {
@@ -189,7 +191,7 @@ final class CaptureFilter {
                 return test(last, tokens.get(next++));
             }
             if (atEnd()) {
-                throw new FilterException("Something is missing at the end.", -1);
+                throw new FilterException("Something is missing at the end.", length);
             }
             Token value = tokens.get(next++);
             if (type == null) {
@@ -332,7 +334,7 @@ final class CaptureFilter {
 
         private void requireMore(Token after) throws FilterException {
             if (atEnd()) {
-                throw new FilterException("Something is missing after \"" + after.text + "\".", after.position);
+                throw new FilterException("Something is missing after \"" + after.text + "\".", length);
             }
         }
 
