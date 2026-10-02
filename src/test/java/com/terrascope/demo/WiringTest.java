@@ -40,22 +40,30 @@ class WiringTest {
     }
 
     @Test
-    void fromSystemFollowsTheProperty() {
-        String before = System.getProperty("terrascope.demo");
+    void fromSystemFollowsTheProperty(@org.junit.jupiter.api.io.TempDir java.nio.file.Path home) {
+        String demoBefore = System.getProperty("terrascope.demo");
+        String homeBefore = System.getProperty("terrascope.home");
         try {
+            System.setProperty("terrascope.home", home.toString());
             System.setProperty("terrascope.demo", "true");
             try (AppContext context = Wiring.fromSystem()) {
                 assertTrue(context.demo());
             }
             System.setProperty("terrascope.demo", "false");
-            assertThrows(UnsupportedOperationException.class, Wiring::fromSystem,
-                    "production wiring fails while the engines are stubs");
-        } finally {
-            if (before == null) {
-                System.clearProperty("terrascope.demo");
-            } else {
-                System.setProperty("terrascope.demo", before);
+            try (AppContext context = Wiring.fromSystem()) {
+                assertFalse(context.demo());
             }
+        } finally {
+            restore("terrascope.demo", demoBefore);
+            restore("terrascope.home", homeBefore);
+        }
+    }
+
+    private static void restore(String key, String value) {
+        if (value == null) {
+            System.clearProperty(key);
+        } else {
+            System.setProperty(key, value);
         }
     }
 
