@@ -706,7 +706,7 @@
   -fx-background-color:-ts-split-bg, -ts-border; -fx-background-insets:0, 0 3 0 3; -fx-padding:0 3 0 4;
 }
 .split-pane:vertical > .split-pane-divider {
-  -fx-background-color:-ts-split-bg, -ts-border; -fx-background-insets:0, 3 0 3 0; -fx-padding:3 0 4 0;
+  -fx-background-color:-ts-split-bg, -ts-border; -fx-background-insets:0, 3 0 3 0; -fx-padding:0 3 0 4; /* the skin reads the thickness from left + right */
 }
 .split-pane > .split-pane-divider:hover, .split-pane > .split-pane-divider:pressed {
   -fx-background-color:-ts-split-bg, -ts-accent-mark; -fx-background-insets:0, 0 2 0 2;
