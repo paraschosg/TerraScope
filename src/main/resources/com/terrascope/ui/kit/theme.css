@@ -490,12 +490,12 @@
 .tab-pane > .tab-header-area > .headers-region > .tab .focus-indicator { -fx-border-color:transparent; -fx-border-width:0; }
 .tab-pane:focused > .tab-header-area > .headers-region > .tab:selected .focus-indicator { -fx-border-color:transparent; -fx-border-width:0; }
 .tab-pane:focus-visible > .tab-header-area > .headers-region > .tab:selected .focus-indicator {
-  -fx-border-color:-ts-focus; -fx-border-width:2; -fx-border-radius:4; -fx-border-insets:-6 -10 -8 -10;
+  -fx-border-color:-ts-focus; -fx-border-width:2; -fx-border-radius:4; -fx-border-insets:-2 -8 -6 -8;
 }
 .tab-pane > .tab-header-area > .headers-region > .tab > .tab-container > .tab-close-button {
   -fx-background-color:-ts-icon;
   -fx-shape:"M1.1 0L4 2.9L6.9 0L8 1.1L5.1 4L8 6.9L6.9 8L4 5.1L1.1 8L0 6.9L2.9 4L0 1.1Z";
-  -fx-scale-shape:false; -fx-effect:null; -fx-padding:8;
+  -fx-scale-shape:false; -fx-effect:null; -fx-padding:12;
 }
 .tab-pane > .tab-header-area > .headers-region > .tab > .tab-container > .tab-close-button:hover { -fx-background-color:-ts-text; }
 .tab-pane > .tab-header-area > .control-buttons-tab > .container > .tab-down-button {
@@ -612,6 +612,9 @@
 .table-view.ts-table-dense:focused .table-row-cell:selected .table-cell { -fx-text-fill:-ts-select-fg; }
 .table-view.ts-table-dense:focused .table-row-cell:selected .ts-glyph { -fx-background-color:-ts-select-fg; }
 .table-view.ts-table-dense:focused .table-row-cell:selected .ikonli-font-icon { -fx-icon-color:-ts-select-fg; }
+.table-view.ts-table-dense .table-row-cell:selected .label { -fx-text-fill:-ts-select-fg-inactive; }
+.table-view.ts-table-dense:focused .table-row-cell:selected .label { -fx-text-fill:-ts-select-fg; }
+.table-view.ts-table-dense:focused .table-row-cell:selected .ts-chip { -ts-chip-fg:-ts-select-fg; -ts-chip-bg:transparent; -ts-chip-border:-ts-select-fg; }
 
 /* Packet list (B6) */
 .ts-packet-table { -fx-fixed-cell-size:22; }
@@ -700,10 +703,10 @@
 
 .split-pane { -fx-background-color:transparent; -fx-background-insets:0; -fx-padding:0; }
 .split-pane > .split-pane-divider {
-  -fx-background-color:-ts-split-bg, -ts-border; -fx-background-insets:0, 0 3 0 3; -fx-padding:0 3 0 3;
+  -fx-background-color:-ts-split-bg, -ts-border; -fx-background-insets:0, 0 3 0 3; -fx-padding:0 3 0 4;
 }
 .split-pane:vertical > .split-pane-divider {
-  -fx-background-color:-ts-split-bg, -ts-border; -fx-background-insets:0, 3 0 3 0; -fx-padding:3 0 3 0;
+  -fx-background-color:-ts-split-bg, -ts-border; -fx-background-insets:0, 3 0 3 0; -fx-padding:3 0 4 0;
 }
 .split-pane > .split-pane-divider:hover, .split-pane > .split-pane-divider:pressed {
   -fx-background-color:-ts-split-bg, -ts-accent-mark; -fx-background-insets:0, 0 2 0 2;
@@ -864,7 +867,7 @@
 /* Stat strip */
 .ts-stat-strip { -fx-padding:0; -fx-spacing:0; }
 .ts-stat-tile { -fx-padding:16; -fx-spacing:4; }
-.ts-stat-tile.ts-ruled { -fx-border-color:-ts-border; -fx-border-width:0 0 0 1; -fx-border-insets:16 0 16 0; }
+.ts-stat-rule { -fx-background-color:-ts-border; -fx-min-width:1; -fx-pref-width:1; -fx-max-width:1; }
 
 /* Glyphs and state marks (B5) */
 .ts-glyph {
@@ -961,6 +964,7 @@
 /* Empty state */
 .ts-empty { -fx-spacing:8; -fx-alignment:center; -fx-padding:24; }
 .ts-empty > .ts-empty-box { -fx-spacing:8; -fx-alignment:center; -fx-max-width:360; }
+.ts-card-body > .ts-empty { -fx-padding:8 0 0 0; }
 .ts-empty .ts-empty-icon { -fx-icon-size:32; -fx-icon-color:-ts-icon-muted; }
 .ts-empty .ts-empty-icon.ts-tone-danger { -fx-icon-color:-ts-danger; }
 .ts-empty .ts-empty-body { -fx-text-fill:-ts-text-secondary; -fx-text-alignment:center; -fx-wrap-text:true; -fx-line-spacing:3; }
@@ -981,6 +985,7 @@
 .ts-drawer { -fx-background-color:-ts-surface; }
 .ts-drawer.ts-side-right { -fx-border-color:-ts-border; -fx-border-width:0 0 0 1; }
 .ts-drawer.ts-side-left  { -fx-border-color:-ts-border; -fx-border-width:0 1 0 0; }
+.ts-drawer-body { -fx-padding:16; }
 .ts-drawer-header { -fx-padding:8 8 8 16; -fx-spacing:8; -fx-alignment:center-left; -fx-min-height:48; -fx-border-color:-ts-border; -fx-border-width:0 0 1 0; }
 
 /* Hairlines */

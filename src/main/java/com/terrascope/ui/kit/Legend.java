@@ -4,7 +4,7 @@ import com.terrascope.model.capture.ProtocolFamily;
 import javafx.geometry.Pos;
 import javafx.scene.Node;
 import javafx.scene.control.Label;
-import javafx.scene.control.ToggleButton;
+import javafx.scene.control.Button;
 import javafx.scene.layout.HBox;
 import javafx.scene.layout.Priority;
 import javafx.scene.layout.Region;
@@ -20,7 +20,7 @@ import java.util.Locale;
 public final class Legend extends VBox {
 
     private final VBox rows = new VBox();
-    private final ToggleButton toggle;
+    private final Button toggle;
 
     public Legend(String title) {
         getStyleClass().add("ts-legend");
@@ -28,14 +28,8 @@ public final class Legend extends VBox {
         heading.getStyleClass().add("ts-label");
         Region spacer = new Region();
         HBox.setHgrow(spacer, Priority.ALWAYS);
-        toggle = new ToggleButton();
-        toggle.getStyleClass().addAll("ts-btn-ghost", "ts-icon-only", "ts-compact");
-        toggle.setSelected(true);
-        toggle.setAccessibleText("Show legend");
-        toggle.setGraphic(Icons.of(Icon.CHEVRON_DOWN, 16));
-        toggle.setContentDisplay(javafx.scene.control.ContentDisplay.GRAPHIC_ONLY);
-        toggle.selectedProperty().addListener((obs, was, open) -> setExpanded(open));
-        Tips.install(toggle, "Show or hide the legend");
+        toggle = Buttons.compact(Buttons.icon(Icon.CHEVRON_DOWN, "Hide legend"));
+        toggle.setOnAction(e -> setExpanded(!expanded()));
         HBox header = new HBox(heading, spacer, toggle);
         header.getStyleClass().add("ts-legend-header");
         header.setAlignment(Pos.CENTER_LEFT);
@@ -72,9 +66,10 @@ public final class Legend extends VBox {
     public void setExpanded(boolean expanded) {
         rows.setManaged(expanded);
         rows.setVisible(expanded);
-        toggle.setSelected(expanded);
-        toggle.setGraphic(Icons.of(expanded ? Icon.CHEVRON_DOWN : Icon.CHEVRON_RIGHT, 16));
-        toggle.setAccessibleText(expanded ? "Hide legend" : "Show legend");
+        toggle.setGraphic(Icons.of(expanded ? Icon.CHEVRON_DOWN : Icon.CHEVRON_RIGHT));
+        String label = expanded ? "Hide legend" : "Show legend";
+        toggle.setAccessibleText(label);
+        Tips.install(toggle, label);
     }
 
     public boolean expanded() {

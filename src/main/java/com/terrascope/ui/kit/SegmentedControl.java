@@ -43,6 +43,7 @@ public final class SegmentedControl<T> extends HBox {
         for (T item : this.items) {
             ToggleButton button = new ToggleButton(label.apply(item));
             button.setMnemonicParsing(false);
+            button.setMinWidth(javafx.scene.layout.Region.USE_PREF_SIZE);
             button.setToggleGroup(group);
             button.setUserData(item);
             button.addEventFilter(MouseEvent.MOUSE_PRESSED, event -> {

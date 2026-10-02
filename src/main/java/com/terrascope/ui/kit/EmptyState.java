@@ -28,12 +28,15 @@ public final class EmptyState extends StackPane {
         this.icon.getStyleClass().add("ts-empty-icon");
         this.headline = new Label(headline);
         this.headline.getStyleClass().addAll("ts-section", "ts-empty-headline");
+        this.headline.setMinHeight(USE_PREF_SIZE);
         this.body = new Label(body);
         this.body.getStyleClass().addAll("ts-body", "ts-empty-body");
+        this.body.setMinHeight(USE_PREF_SIZE);
         this.body.setManaged(body != null && !body.isBlank());
         this.body.setVisible(this.body.isManaged());
         this.detail = new Label();
         this.detail.getStyleClass().add("ts-empty-detail");
+        this.detail.setMinHeight(USE_PREF_SIZE);
         this.detail.setManaged(false);
         this.detail.setVisible(false);
         this.actions = new HBox();
@@ -56,7 +59,7 @@ public final class EmptyState extends StackPane {
      */
     public static EmptyState error(Problem problem, Runnable retry) {
         EmptyState state = new EmptyState(Icon.ALERT_CIRCLE, problem.message(), problem.advice());
-        state.icon.getStyleClass().add("ts-tone-danger");
+        state.markAsProblem();
         if (problem.unexpected()) {
             state.setDetail(problem.detail());
         }
@@ -70,8 +73,7 @@ public final class EmptyState extends StackPane {
                 content.putString(problem.message() + "\n" + problem.detail());
                 Clipboard.getSystemClipboard().setContent(content);
             });
-            state.actions.getChildren().add(copy);
-            state.actions.setManaged(true);
+            state.addButton(copy);
         }
         return state;
     }
@@ -84,6 +86,19 @@ public final class EmptyState extends StackPane {
     /** One primary button, for the empty state that is the screen's only decision ("Start scan"). */
     public Button setPrimaryAction(String label, Runnable action) {
         return putAction(Buttons.primary(label), action);
+    }
+
+    /** Shows the icon in danger ink: for states that report a failure. */
+    public void markAsProblem() {
+        if (!icon.getStyleClass().contains("ts-tone-danger")) {
+            icon.getStyleClass().add("ts-tone-danger");
+        }
+    }
+
+    /** A further button after the action (e.g. "Copy details", "Close"). */
+    public void addButton(Button button) {
+        actions.getChildren().add(button);
+        actions.setManaged(true);
     }
 
     public void setHeadline(String text) {

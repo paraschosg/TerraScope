@@ -69,7 +69,7 @@ public final class Tables {
     public static <S> TableColumn<S, String> mono(String title, Function<? super S, String> value, int chars) {
         TableColumn<S, String> column = column(title, value);
         column.getStyleClass().add("ts-mono");
-        column.setPrefWidth(monoWidth(chars));
+        fixWidth(column, title, chars);
         column.setCellFactory(c -> new EllipsisCell<>(Function.identity()));
         return column;
     }
@@ -84,7 +84,7 @@ public final class Tables {
                                                    Function<? super T, String> format, int chars) {
         TableColumn<S, T> column = column(title, value);
         column.getStyleClass().addAll("ts-mono", "ts-numeric");
-        column.setPrefWidth(monoWidth(chars));
+        fixWidth(column, title, chars);
         column.setCellFactory(c -> new EllipsisCell<>(format));
         return column;
     }
@@ -114,11 +114,29 @@ public final class Tables {
         return Math.ceil(chars * glyphWidth(Theme.mono(fontSize))) + 16;
     }
 
+    /**
+     * Width of a mono column: its characters, but never narrower than its header
+     * ({@code ts-label}, upper case) plus padding.
+     */
+    public static double columnWidth(String title, int chars) {
+        MEASURE.setFont(Font.font(Theme.SEMIBOLD, 11));
+        MEASURE.setText(title.toUpperCase(Locale.ROOT));
+        double header = Math.ceil(MEASURE.getLayoutBounds().getWidth()) + 16 + 4;
+        return Math.max(monoWidth(chars), header);
+    }
+
     /** Measured advance of one character of a monospaced font. */
     public static double glyphWidth(Font font) {
         MEASURE.setFont(font);
         MEASURE.setText("0000000000");
         return MEASURE.getLayoutBounds().getWidth() / 10;
+    }
+
+    /** Mono and numeric columns keep their width: other columns give way when space is short. */
+    private static void fixWidth(TableColumn<?, ?> column, String title, int chars) {
+        double width = columnWidth(title, chars);
+        column.setPrefWidth(width);
+        column.setMinWidth(width);
     }
 
     private static <S, T> TableColumn<S, T> column(String title, Function<? super S, T> value) {

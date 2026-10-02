@@ -37,6 +37,9 @@ public final class Drawer extends StackPane {
     public Drawer(Side side, double width, String title, Node content) {
         this.width = width;
         getStyleClass().addAll("ts-drawer", side == Side.LEFT ? "ts-side-left" : "ts-side-right");
+        if (content != null) {
+            content.getStyleClass().add("ts-drawer-body");
+        }
         frame.setCenter(content);
         frame.setMinWidth(width);
         frame.setPrefWidth(width);
@@ -83,7 +86,11 @@ public final class Drawer extends StackPane {
         title.setText(text);
     }
 
+    /** Replaces the body; it gets the {@code ts-drawer-body} padding (16) unless it removes that class. */
     public void setContent(Node content) {
+        if (content != null && !content.getStyleClass().contains("ts-drawer-body")) {
+            content.getStyleClass().add("ts-drawer-body");
+        }
         frame.setCenter(content);
     }
 

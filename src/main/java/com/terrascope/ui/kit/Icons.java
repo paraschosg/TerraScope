@@ -25,7 +25,8 @@ public final class Icons {
     /** With a fixed size that CSS does not override. */
     public static FontIcon of(Icon icon, int size) {
         FontIcon node = of(icon);
-        node.setStyle("-fx-icon-size: " + size + ";");
+        String style = node.getStyle() == null ? "" : node.getStyle().strip();
+        node.setStyle(style + (style.isEmpty() || style.endsWith(";") ? "" : ";") + "-fx-icon-size: " + size + ";");
         return node;
     }
 }

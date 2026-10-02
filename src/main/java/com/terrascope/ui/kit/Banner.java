@@ -34,6 +34,8 @@ public final class Banner extends HBox {
         this.title.setWrapText(true);
         this.text.getStyleClass().add("ts-banner-text");
         this.text.setWrapText(true);
+        this.text.setMinHeight(USE_PREF_SIZE);
+        this.title.setMinHeight(USE_PREF_SIZE);
         VBox words = new VBox(2, this.title, this.text);
         HBox.setHgrow(words, Priority.ALWAYS);
         words.setMinWidth(0);

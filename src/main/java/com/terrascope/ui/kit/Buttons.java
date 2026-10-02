@@ -4,6 +4,7 @@ import javafx.scene.control.Button;
 import javafx.scene.control.ButtonBase;
 import javafx.scene.control.ContentDisplay;
 import javafx.scene.control.ToggleButton;
+import javafx.scene.layout.Region;
 
 /**
  * The button variants of DESIGN §E. At most one {@link #primary} per screen; while work runs it
@@ -50,6 +51,7 @@ public final class Buttons {
     public static ToggleButton iconToggle(Icon icon, String label) {
         ToggleButton button = new ToggleButton();
         button.getStyleClass().add("ts-btn-ghost");
+        button.setMinWidth(Region.USE_PREF_SIZE);
         iconOnly(button, icon, label);
         return button;
     }
@@ -99,6 +101,7 @@ public final class Buttons {
     private static <B extends ButtonBase> B styled(B button, String styleClass) {
         button.getStyleClass().add(styleClass);
         button.setMnemonicParsing(false);
+        button.setMinWidth(Region.USE_PREF_SIZE);
         return button;
     }
 }
