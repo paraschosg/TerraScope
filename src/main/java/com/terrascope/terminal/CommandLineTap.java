@@ -21,7 +21,10 @@ import java.util.function.Supplier;
  *
  * <p><b>Never published:</b> anything the shell does not echo. What is typed into a password
  * prompt, into {@code Read-Host -AsSecureString} or into any other program is not on a prompt
- * line of the shell, so it cannot become the text of a command.
+ * line of the shell, so it cannot become the text of a command; a test types a password into
+ * {@code Read-Host -AsSecureString} in a real terminal and finds it neither published nor on the
+ * screen. A program that prints a prompt looking like the shell's ({@code PS C:\>}) gets what is
+ * shown after it published: echoed text as typed, a secure prompt's stars as stars.
  *
  * <p><b>Not reconstructed:</b>
  * <ul>
@@ -31,8 +34,9 @@ import java.util.function.Supplier;
  *     moved on from the previous one.</li>
  * <li>A command entered over several lines: the first line is published when it is submitted,
  *     the lines at the continuation prompt {@code >> } are not.</li>
- * <li>Commands at a prompt changed by a profile, and lines typed ahead while another command is
- *     still running: there is no known prompt in front of them at the moment of Enter.</li>
+ * <li>Commands at a prompt changed by a profile, lines typed ahead while another command is
+ *     still running, and lines sent before the shell has shown its first prompt: there is no
+ *     known prompt in front of them at the moment of Enter. They run, but are not published.</li>
  * <li>Anything submitted inside a full-screen program (alternate screen).</li>
  * <li>More than {@value #LONGEST_LINE} characters: the text is cut there.</li>
  * <li>A line the shell cleared from the screen before it had displayed it, as {@code cls} does
