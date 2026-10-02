@@ -25,6 +25,19 @@ import java.util.Set;
  * one point each for 12, 16 and 20 characters and one for every kind of character beyond the
  * first; three points or more make it strong, fewer make it FAIR.
  *
+ * <p>Two kinds of acceptable password stay FAIR however many points they have, because guessing
+ * starts with them:
+ * <ul>
+ * <li><b>words</b>: only letters, digits and the separators space, dot, dash and underscore, with
+ *     every run of letters written like a word or a name (all lower case, all upper case, or
+ *     capitalised), and fewer than {@value #WORDS_FOR_A_PASSPHRASE} runs of at least
+ *     {@value #SHORTEST_WORD} letters. "alexander.miller", "Sunflower7bed" and "correct horse 42"
+ *     are words; four words or more make a passphrase, which is judged by its points;</li>
+ * <li><b>the user name inside</b>: the password contains the user name, or one of its parts
+ *     between dots, dashes and underscores that has at least {@value #SHORTEST_WORD} characters,
+ *     ignoring case.</li>
+ * </ul>
+ *
  * <p>Works on the characters as given and never turns the password into a string. Thread-safe.
  */
 public final class PasswordPolicy {
@@ -39,6 +52,8 @@ public final class PasswordPolicy {
     static final int SHORTEST = 10;
     static final int FEWEST_DIFFERENT = 5;
     static final int LONG_ENOUGH_FOR_ONE_KIND = 14;
+    static final int WORDS_FOR_A_PASSPHRASE = 4;
+    static final int SHORTEST_WORD = 3;
 
     /** Passwords of ten characters or more that lead the lists of leaked passwords, in lower case. */
     static final List<String> NOTORIOUS = List.of(
@@ -104,7 +119,80 @@ public final class PasswordPolicy {
             return new Judgement(PasswordStrength.WEAK, problems);
         }
         int points = (length >= 12 ? 1 : 0) + (length >= 16 ? 1 : 0) + (length >= 20 ? 1 : 0) + (kinds - 1);
-        return new Judgement(points >= 3 ? PasswordStrength.STRONG : PasswordStrength.FAIR, List.of());
+        boolean guessable = fewWords(candidate) || containsUsername(candidate, username);
+        return new Judgement(points >= 3 && !guessable ? PasswordStrength.STRONG : PasswordStrength.FAIR,
+                List.of());
+    }
+
+    /**
+     * True when the candidate is made of words, names and numbers only (see the class comment) and
+     * has fewer than {@value #WORDS_FOR_A_PASSPHRASE} words.
+     */
+    private static boolean fewWords(char[] candidate) {
+        int words = 0;
+        int index = 0;
+        while (index < candidate.length) {
+            char c = candidate[index];
+            if (Character.isLetter(c)) {
+                int end = index;
+                while (end < candidate.length && Character.isLetter(candidate[end])) {
+                    end++;
+                }
+                if (!writtenLikeAWord(candidate, index, end)) {
+                    return false;
+                }
+                if (end - index >= SHORTEST_WORD) {
+                    words++;
+                }
+                index = end;
+            } else if (Character.isDigit(c) || c == ' ' || c == '.' || c == '-' || c == '_') {
+                index++;
+            } else {
+                return false;
+            }
+        }
+        return words < WORDS_FOR_A_PASSPHRASE;
+    }
+
+    /** All lower case, all upper case, or one capital followed by lower case. */
+    private static boolean writtenLikeAWord(char[] text, int start, int end) {
+        boolean restLower = true;
+        boolean restUpper = true;
+        for (int i = start + 1; i < end; i++) {
+            restLower &= Character.isLowerCase(text[i]);
+            restUpper &= Character.isUpperCase(text[i]);
+        }
+        return restLower || (restUpper && Character.isUpperCase(text[start]));
+    }
+
+    private static boolean containsUsername(char[] candidate, String username) {
+        if (username == null || username.isBlank()) {
+            return false;
+        }
+        String name = username.strip();
+        if (containsIgnoringCase(candidate, name)) {
+            return true;
+        }
+        for (String part : name.split("[._-]+")) {
+            if (part.length() >= SHORTEST_WORD && containsIgnoringCase(candidate, part)) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    private static boolean containsIgnoringCase(char[] candidate, String text) {
+        for (int start = 0; start + text.length() <= candidate.length; start++) {
+            int i = 0;
+            while (i < text.length()
+                    && Character.toLowerCase(candidate[start + i]) == Character.toLowerCase(text.charAt(i))) {
+                i++;
+            }
+            if (i == text.length()) {
+                return true;
+            }
+        }
+        return false;
     }
 
     private static boolean sameIgnoringCase(char[] candidate, String text) {

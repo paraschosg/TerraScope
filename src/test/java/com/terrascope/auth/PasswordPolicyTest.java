@@ -91,15 +91,41 @@ class PasswordPolicyTest {
             "sunflowerbeds14, FAIR",
             "sunflowergarden, FAIR",
             "sunflower7bed, FAIR",
-            "Sunflower7bed, STRONG",
-            "sunflower garden bed, STRONG",
-            "sunflowergardenbedsinspring, STRONG",
+            "Sunflower7bed, FAIR",
+            "sunflower garden bed, FAIR",
+            "sunflowergardenbedsinspring, FAIR",
             "Tr0ub4dor&3x, STRONG",
-            "correct horse 42, STRONG"})
+            "correct horse 42, FAIR",
+            "alexander.miller, FAIR",
+            "Alexander.Miller-1984, FAIR",
+            "ALEXANDER_MILLER_1984, FAIR",
+            "correct horse battery staple, STRONG",
+            "Correct-Horse-Battery-Staple, STRONG",
+            "sunFlower7bed, STRONG",
+            "sunflower!7bed, STRONG",
+            "Gr4ss&Sun.flower, STRONG"})
     void strengthGrowsWithLengthAndVariety(String candidate, PasswordStrength expected) {
         Judgement judgement = policy.judge(candidate.toCharArray(), "alex");
         assertEquals(expected, judgement.strength());
         assertEquals(List.of(), judgement.problems());
+    }
+
+    @ParameterizedTest
+    @CsvSource({
+            "Xy!alex#2026Q, alex",
+            "Xy!ALEX#2026Q, Alex",
+            "Q7#millerZ!9k, alexander.miller",
+            "Q7#Alexander!9k, alexander_miller-1984"})
+    void aPasswordContainingTheUserNameOrAPartOfItIsAtMostFair(String candidate, String username) {
+        Judgement judgement = policy.judge(candidate.toCharArray(), username);
+        assertEquals(PasswordStrength.FAIR, judgement.strength());
+        assertEquals(List.of(), judgement.problems());
+        assertEquals(PasswordStrength.STRONG, policy.judge(candidate.toCharArray(), "kim").strength());
+    }
+
+    @Test
+    void shortPartsOfTheUserNameDoNotCount() {
+        assertEquals(PasswordStrength.STRONG, policy.judge("Xy!al#2026Qp".toCharArray(), "al.ex").strength());
     }
 
     @Test
