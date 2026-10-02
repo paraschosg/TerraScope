@@ -29,7 +29,11 @@ public interface TerminalSession {
     /** True while the shell process runs. */
     boolean alive();
 
-    /** Called once on the JavaFX thread with the exit code when the shell ends. */
+    /**
+     * Called once on the JavaFX thread with the exit code when the shell ends; -1 when the shell
+     * could not start. Not called when the terminal is disposed while its shell runs (also at
+     * sign-out): screens close their tabs on {@code SignedOut} themselves.
+     */
     void onExit(IntConsumer handler);
 
     /** Ends the shell and everything it started, and releases the terminal. Idempotent. */

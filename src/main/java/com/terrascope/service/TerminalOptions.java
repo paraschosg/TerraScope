@@ -8,7 +8,9 @@ import java.util.Map;
  *
  * @param shell            path of the shell; blank = the shell from the settings, else Windows PowerShell
  * @param workingDirectory null = the user's home directory
- * @param environment      variables added to the inherited environment
+ * @param environment      variables added to the inherited environment; PATH is appended to the
+ *                         inherited search path; ComSpec, SystemRoot, windir, PATHEXT and
+ *                         PSModulePath cannot be changed (open throws TerminalException)
  * @param title            tab title; blank = derived from the shell
  */
 public record TerminalOptions(String shell, Path workingDirectory, Map<String, String> environment, String title) {
