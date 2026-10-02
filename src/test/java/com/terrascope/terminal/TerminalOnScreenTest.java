@@ -271,13 +271,18 @@ class TerminalOnScreenTest {
 
         int threadsAfter = Thread.activeCount();
         long heapAfter = heapAfterCollection();
-        Process histogram = new ProcessBuilder(Path.of(System.getProperty("java.home"), "bin", "jcmd.exe").toString(),
-                String.valueOf(ProcessHandle.current().pid()), "GC.class_histogram").redirectErrorStream(true).start();
-        new String(histogram.getInputStream().readAllBytes()).lines().limit(40).forEach(System.out::println);
-        new String(new ProcessBuilder(Path.of(System.getProperty("java.home"), "bin", "jcmd.exe").toString(),
-                String.valueOf(ProcessHandle.current().pid()), "GC.class_histogram").start().getInputStream().readAllBytes())
-                .lines().filter(l -> l.contains("terrascope") || l.contains("jediterm") || l.contains("SwingNode")
-                        || l.contains("LightweightFrame")).forEach(System.out::println);
+        String histogram = (String) java.lang.management.ManagementFactory.getPlatformMBeanServer().invoke(
+                new javax.management.ObjectName("com.sun.management:type=DiagnosticCommand"), "gcClassHistogram",
+                new Object[] {null}, new String[] {String[].class.getName()});
+        diagnose();
+        java.nio.file.Files.deleteIfExists(Path.of("target", "leak.hprof"));
+        java.lang.management.ManagementFactory.getPlatformMXBean(com.sun.management.HotSpotDiagnosticMXBean.class)
+                .dumpHeap(Path.of("target", "leak.hprof").toAbsolutePath().toString(), true);
+        histogram.lines().limit(4).forEach(System.out::println);
+        histogram.lines().filter(l -> l.contains("terrascope") || l.contains("jediterm") || l.contains("embed")
+                || l.contains("Lightweight") || l.contains("Image") || l.contains("NGExternal") || l.contains("swing")
+                || l.contains("Swing") || l.contains("IntBuffer") || l.contains("Raster") || l.contains("DataBuffer"))
+                .forEach(System.out::println);
         assertTrue(threadsAfter <= threadsBefore + 4, () -> "threads " + threadsBefore + " -> " + threadsAfter);
         assertTrue(heapAfter - heapBefore < 64L * 1024 * 1024,
                 () -> "heap " + heapBefore / 1024 / 1024 + " MB -> " + heapAfter / 1024 / 1024 + " MB");
@@ -333,6 +338,38 @@ class TerminalOnScreenTest {
             root.setCenter(null);
         });
         terminal.released().get(SOON.toSeconds(), TimeUnit.SECONDS);
+        DIAG.add(new java.lang.ref.WeakReference<>(terminal));
+    }
+
+    static final List<java.lang.ref.WeakReference<EmbeddedTerminal>> DIAG = new CopyOnWriteArrayList<>();
+
+    static void diagnose() throws Exception {
+        for (var ref : DIAG) {
+            EmbeddedTerminal t = ref.get();
+            if (t == null) {
+                System.out.println("DIAG collected");
+                continue;
+            }
+            var f = EmbeddedTerminal.class.getDeclaredField("swingNode");
+            f.setAccessible(true);
+            javafx.embed.swing.SwingNode node = (javafx.embed.swing.SwingNode) f.get(t);
+            var lw = javafx.embed.swing.SwingNode.class.getDeclaredField("lwFrame");
+            lw.setAccessible(true);
+            var w = EmbeddedTerminal.class.getDeclaredField("widget");
+            w.setAccessible(true);
+            TerminalWidget widget = (TerminalWidget) w.get(t);
+            var timerField = com.jediterm.terminal.ui.TerminalPanel.class.getDeclaredField("myRepaintTimer");
+            timerField.setAccessible(true);
+            javax.swing.Timer timer = (javax.swing.Timer) timerField.get(widget.getTerminalPanel());
+            java.awt.Component top = widget;
+            while (top.getParent() != null) {
+                top = top.getParent();
+            }
+            System.out.println("DIAG retained timerRunning=" + (timer == null ? null : timer.isRunning())
+                    + " top=" + top.getClass().getName() + " displayable=" + top.isDisplayable()
+                    + " focusOwner=" + java.awt.KeyboardFocusManager.getCurrentKeyboardFocusManager().getFocusOwner()
+                    + " windows=" + java.awt.Window.getWindows().length);
+        }
     }
 
     private TermSize gridAfterDivider(EmbeddedTerminal terminal, SplitPane split, double position, String step)
