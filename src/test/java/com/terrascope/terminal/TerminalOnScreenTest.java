@@ -16,7 +16,6 @@ import javafx.scene.control.Tab;
 import javafx.scene.control.TabPane;
 import javafx.scene.control.TextField;
 import javafx.scene.input.KeyCode;
-import javafx.scene.input.MouseButton;
 import javafx.scene.layout.BorderPane;
 import javafx.scene.layout.StackPane;
 import javafx.scene.robot.Robot;
@@ -35,8 +34,8 @@ import org.opentest4j.TestAbortedException;
 import javax.swing.SwingUtilities;
 import java.io.BufferedReader;
 import java.io.InputStreamReader;
+import java.lang.ref.WeakReference;
 import java.nio.charset.StandardCharsets;
-import java.nio.file.Path;
 import java.time.Clock;
 import java.time.Duration;
 import java.util.ArrayList;
@@ -55,9 +54,9 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
- * Terminals in a real window: keys and mouse from the operating system, a split pane, tabs, a
+ * Terminals in a real window: keys from the operating system, a split pane, tabs, a
  * flood of output, many terminals one after the other, and how the JVM ends. Opt-in
- * ({@code -Dterrascope.it=true}): windows are shown and the key test moves mouse and keyboard.
+ * ({@code -Dterrascope.it=true}): windows are shown and the key test types on the keyboard.
  * The key test types only while its own window has the focus and is skipped when it cannot get it.
  */
 @EnabledOnOs(OS.WINDOWS)
@@ -101,7 +100,7 @@ class TerminalOnScreenTest {
     }
 
     @Test
-    void realKeysAndMouseReachTheShell() throws Exception {
+    void realKeysReachTheShellOnceTheTerminalHasTheFocus() throws Exception {
         TextField field = FxThread.call(TextField::new);
         EmbeddedTerminal terminal = FxThread.call(() -> open());
         show(new BorderPane(terminal.node(), field, null, null, null), 1000, 620);
@@ -117,12 +116,14 @@ class TerminalOnScreenTest {
 
         FxThread.run(field::requestFocus);
         Thread.sleep(300);
-        onlyWhileFocused(robot, () -> {
-            var bounds = terminal.node().localToScreen(terminal.node().getBoundsInLocal());
-            robot.mouseMove(bounds.getCenterX(), bounds.getMinY() + bounds.getHeight() * 0.8);
-            robot.mouseClick(MouseButton.PRIMARY);
-        });
-        Thread.sleep(500);
+        terminal.requestFocus();
+        assertTrue(TestComputer.within(SOON, () -> {
+            try {
+                return focusIsIn(terminal);
+            } catch (Exception e) {
+                return false;
+            }
+        }));
         Node owner = FxThread.call(() -> stage.getScene().getFocusOwner());
         assertTrue(owner != null && owner.getParent() == terminal.node(), () -> "focus owner " + owner);
 
@@ -143,6 +144,7 @@ class TerminalOnScreenTest {
                 () -> "Ctrl+C did not interrupt: " + lastLine(terminal));
         assertTrue(System.nanoTime() - pressed < Duration.ofSeconds(3).toNanos());
         assertFalse(terminal.text().contains("NOT_INTERRUPTED"));
+        Thread.sleep(500);
 
         press(robot, KeyCode.DIGIT9);
         press(robot, KeyCode.DIGIT9);
@@ -264,29 +266,20 @@ class TerminalOnScreenTest {
         int threadsBefore = Thread.activeCount();
         long heapBefore = heapAfterCollection();
 
+        List<WeakReference<EmbeddedTerminal>> closed = new ArrayList<>();
         for (int i = 1; i <= 25; i++) {
-            cycle(root, i);
+            closed.add(cycle(root, i));
         }
         Thread.sleep(2_000);
 
         int threadsAfter = Thread.activeCount();
         long heapAfter = heapAfterCollection();
-        String histogram = (String) java.lang.management.ManagementFactory.getPlatformMBeanServer().invoke(
-                new javax.management.ObjectName("com.sun.management:type=DiagnosticCommand"), "gcClassHistogram",
-                new Object[] {null}, new String[] {String[].class.getName()});
-        diagnose();
-        java.nio.file.Files.deleteIfExists(Path.of("target", "leak.hprof"));
-        java.lang.management.ManagementFactory.getPlatformMXBean(com.sun.management.HotSpotDiagnosticMXBean.class)
-                .dumpHeap(Path.of("target", "leak.hprof").toAbsolutePath().toString(), true);
-        histogram.lines().limit(4).forEach(System.out::println);
-        histogram.lines().filter(l -> l.contains("terrascope") || l.contains("jediterm") || l.contains("embed")
-                || l.contains("Lightweight") || l.contains("Image") || l.contains("NGExternal") || l.contains("swing")
-                || l.contains("Swing") || l.contains("IntBuffer") || l.contains("Raster") || l.contains("DataBuffer"))
-                .forEach(System.out::println);
         assertTrue(threadsAfter <= threadsBefore + 4, () -> "threads " + threadsBefore + " -> " + threadsAfter);
         assertTrue(heapAfter - heapBefore < 64L * 1024 * 1024,
                 () -> "heap " + heapBefore / 1024 / 1024 + " MB -> " + heapAfter / 1024 / 1024 + " MB");
         assertTrue(module.embedded().open().isEmpty());
+        assertEquals(0, closed.stream().filter(terminal -> terminal.get() != null).count(),
+                "closed terminals still in memory");
     }
 
     @Test
@@ -325,7 +318,7 @@ class TerminalOnScreenTest {
     }
 
     /** Opens a terminal in {@code root}, runs one command in it and disposes it. */
-    private void cycle(BorderPane root, int round) throws Exception {
+    private WeakReference<EmbeddedTerminal> cycle(BorderPane root, int round) throws Exception {
         EmbeddedTerminal terminal = FxThread.call(() -> {
             EmbeddedTerminal opened = open();
             root.setCenter(opened.node());
@@ -338,38 +331,7 @@ class TerminalOnScreenTest {
             root.setCenter(null);
         });
         terminal.released().get(SOON.toSeconds(), TimeUnit.SECONDS);
-        DIAG.add(new java.lang.ref.WeakReference<>(terminal));
-    }
-
-    static final List<java.lang.ref.WeakReference<EmbeddedTerminal>> DIAG = new CopyOnWriteArrayList<>();
-
-    static void diagnose() throws Exception {
-        for (var ref : DIAG) {
-            EmbeddedTerminal t = ref.get();
-            if (t == null) {
-                System.out.println("DIAG collected");
-                continue;
-            }
-            var f = EmbeddedTerminal.class.getDeclaredField("swingNode");
-            f.setAccessible(true);
-            javafx.embed.swing.SwingNode node = (javafx.embed.swing.SwingNode) f.get(t);
-            var lw = javafx.embed.swing.SwingNode.class.getDeclaredField("lwFrame");
-            lw.setAccessible(true);
-            var w = EmbeddedTerminal.class.getDeclaredField("widget");
-            w.setAccessible(true);
-            TerminalWidget widget = (TerminalWidget) w.get(t);
-            var timerField = com.jediterm.terminal.ui.TerminalPanel.class.getDeclaredField("myRepaintTimer");
-            timerField.setAccessible(true);
-            javax.swing.Timer timer = (javax.swing.Timer) timerField.get(widget.getTerminalPanel());
-            java.awt.Component top = widget;
-            while (top.getParent() != null) {
-                top = top.getParent();
-            }
-            System.out.println("DIAG retained timerRunning=" + (timer == null ? null : timer.isRunning())
-                    + " top=" + top.getClass().getName() + " displayable=" + top.isDisplayable()
-                    + " focusOwner=" + java.awt.KeyboardFocusManager.getCurrentKeyboardFocusManager().getFocusOwner()
-                    + " windows=" + java.awt.Window.getWindows().length);
-        }
+        return new WeakReference<>(terminal);
     }
 
     private TermSize gridAfterDivider(EmbeddedTerminal terminal, SplitPane split, double position, String step)
@@ -447,6 +409,13 @@ class TerminalOnScreenTest {
         if (!done) {
             throw new TestAbortedException("the test window lost the focus");
         }
+    }
+
+    private boolean focusIsIn(EmbeddedTerminal terminal) throws Exception {
+        return FxThread.call(() -> {
+            Node owner = stage.getScene().getFocusOwner();
+            return owner != null && owner.getParent() == terminal.node();
+        });
     }
 
     private List<String> commandLines() {

@@ -10,6 +10,7 @@ import com.terrascope.core.Threads;
 import com.terrascope.service.TerminalException;
 import com.terrascope.service.TerminalSession;
 import javafx.embed.swing.SwingNode;
+import javafx.event.EventHandler;
 import javafx.geometry.Insets;
 import javafx.geometry.Pos;
 import javafx.scene.Node;
@@ -85,6 +86,7 @@ final class EmbeddedTerminal implements TerminalSession {
     private final Consumer<EmbeddedTerminal> forget;
 
     private final SwingNode swingNode = new SwingNode();
+    private final EventHandler<MouseEvent> focusOnPress = pressed -> requestFocus();
     private final StackPane root = new StackPane(swingNode);
     private final CompletableFuture<Void> released = new CompletableFuture<>();
     private final AtomicReference<TerminalScreen> screen = new AtomicReference<>();
@@ -116,7 +118,7 @@ final class EmbeddedTerminal implements TerminalSession {
         root.setMinSize(0, 0);
         root.setBackground(Background.fill(TerminalPalette.fx(TerminalPalette.BACKGROUND)));
         root.getStyleClass().add("terminal");
-        swingNode.addEventHandler(MouseEvent.MOUSE_PRESSED, pressed -> requestFocus());
+        swingNode.addEventHandler(MouseEvent.MOUSE_PRESSED, focusOnPress);
     }
 
     /** Announces the terminal and starts its shell on a background thread. */
@@ -414,15 +416,31 @@ final class EmbeddedTerminal implements TerminalSession {
         });
     }
 
+    /**
+     * Ends the shell and lets go of the widget and the node. JavaFX 25 keeps the Swing frame of a
+     * SwingNode that left its scene before its content was cleared in a static table until the
+     * SwingNode itself is collected, and its window keeps the SwingNode until the window hides
+     * ({@link SwingNodeRelease}). The widget is therefore taken out of that frame, the connector
+     * forgets this terminal, and the node lets go of this terminal and of its window, so that a
+     * closed terminal is collected while the main window stays open.
+     */
     private void release(ShellProcess running, TerminalWidget shown) {
         try {
             if (running != null) {
+                running.connector().tapInput(bytes -> { });
                 running.end();
             }
             if (shown != null) {
                 SwingUtilities.invokeLater(() -> {
                     shown.close();
+                    if (shown.getParent() != null) {
+                        shown.getParent().remove(shown);
+                    }
                     swingNode.setContent(null);
+                    Fx.later(() -> {
+                        swingNode.removeEventHandler(MouseEvent.MOUSE_PRESSED, focusOnPress);
+                        SwingNodeRelease.forgetWindow(swingNode);
+                    });
                 });
             }
         } finally {
