@@ -1,0 +1,93 @@
+/* Capture screen (DESIGN F4). Tokens only; the theme is theme.css. */
+
+.ts-capture { -fx-background-color:-ts-bg; }
+
+/* Before a capture */
+.ts-capture-start-scroll, .ts-capture-start-scroll > .viewport { -fx-background-color:-ts-bg; -fx-background-insets:0; -fx-padding:0; }
+.ts-capture-start { -fx-padding:24; -fx-background-color:-ts-bg; }
+.ts-capture-start-column .ts-secondary-text { -fx-text-fill:-ts-text-secondary; }
+.ts-connections { -fx-background-color:-ts-border, -ts-surface; -fx-background-insets:0, 1; -fx-padding:1; }
+.ts-connections .list-cell { -fx-cell-size:44; -fx-padding:0 12 0 12; }
+.ts-connections .ts-connection-name { -fx-font-family:"Segoe UI"; -fx-font-size:13px; -fx-text-fill:-ts-text; }
+.ts-connections .list-cell:selected .ts-connection-name { -fx-font-family:"Segoe UI Semibold"; }
+.ts-connections .ts-connection-rate { -fx-text-fill:-ts-text; }
+.ts-connections .ts-connection-detail { -fx-text-fill:-ts-text-secondary; }
+
+/* Toolbar and status line */
+.ts-capture-workspace { -fx-background-color:-ts-bg; }
+.ts-capture-toolbar .combo-box, .ts-capture-toolbar .text-field { -fx-min-height:32; -fx-pref-height:32; -fx-max-height:32; }
+.ts-capture-status { -fx-min-height:36; -fx-pref-height:36; -fx-padding:4 16 4 16; -fx-spacing:8; }
+.ts-capture-status .ts-status-text { -fx-font-family:"Segoe UI"; -fx-font-size:13px; -fx-text-fill:-ts-text; }
+.ts-capture-status .ts-status-dropped { -fx-text-fill:-ts-warning; -fx-graphic-text-gap:4; }
+.ts-capture-status .ts-status-dropped .ikonli-font-icon { -fx-icon-color:-ts-warning; -fx-icon-size:14; }
+.ts-capture-status .ts-capture-filter-problem { -fx-text-fill:-ts-danger; -fx-graphic-text-gap:6; }
+.ts-capture-status .ts-capture-filter-problem .ikonli-font-icon { -fx-icon-color:-ts-danger; -fx-icon-size:14; }
+.ts-status-mark { -fx-alignment:center; }
+
+/* Display filter bar */
+.ts-filter-bar { -fx-min-height:44; -fx-pref-height:44; -fx-padding:6 16 6 16; }
+.ts-filter-bar .ts-filter-message { -fx-graphic-text-gap:6; -fx-text-fill:-ts-text-secondary; }
+.ts-filter-bar .ts-filter-message.ts-error { -fx-text-fill:-ts-danger; }
+.ts-filter-bar .ts-filter-message.ts-error .ikonli-font-icon { -fx-icon-color:-ts-danger; -fx-icon-size:14; }
+.ts-filter-bar .ts-filter-message.ts-ok { -fx-text-fill:-ts-success; }
+.ts-filter-bar .ts-filter-message.ts-ok .ikonli-font-icon { -fx-icon-color:-ts-success; -fx-icon-size:14; }
+.ts-filter-bar .ts-shown { -fx-font-family:"Consolas"; -fx-font-size:12px; -fx-text-fill:-ts-text; }
+.ts-filter-problem { -fx-background-color:-ts-danger; }
+.ts-completions .custom-menu-item { -fx-padding:4 8 4 8; }
+.ts-completions .custom-menu-item .ts-caption { -fx-text-fill:-ts-text-secondary; }
+.ts-completions .custom-menu-item:focused { -fx-background-color:-ts-hover; }
+.ts-completions .custom-menu-item:focused .label { -fx-text-fill:-ts-text; }
+
+/* Packet list: info text follows the row colours */
+.ts-packet-table .ts-packet-info { -fx-font-family:"Consolas"; -fx-font-size:12px; -fx-text-fill:-ts-row-fg; }
+.ts-packet-table .placeholder { -fx-background-color:-ts-surface; }
+
+/* Split between list and detail; the panes meet at hairlines */
+.ts-capture-split { -ts-split-bg:-ts-bg; }
+
+/* Detail tree */
+.ts-detail-tree { -fx-fixed-cell-size:-1; }
+.ts-detail-tree .tree-cell { -fx-cell-size:22; }
+.ts-detail-tree .tree-cell .ts-layer-title { -fx-font-family:"Segoe UI Semibold"; -fx-font-size:12px; -fx-text-fill:-ts-text; }
+.ts-detail-tree .tree-cell:layer { -fx-cell-size:26; }
+.tree-view:focused .tree-cell:selected .ts-glyph { -fx-background-color:-ts-select-fg; }
+.tree-view:focused .tree-cell:selected .ts-field-name,
+.tree-view:focused .tree-cell:selected .ts-field-value,
+.tree-view:focused .tree-cell:selected .ts-layer-title { -fx-text-fill:-ts-select-fg; }
+.tree-view .tree-cell:selected .ts-field-name { -fx-text-fill:-ts-text; }
+.ts-capture-nothing { -fx-background-color:-ts-surface; }
+
+/* Hex dump */
+.list-view.ts-hex { -fx-background-color:-ts-surface; -fx-padding:4 0 4 0; }
+.list-view.ts-hex .list-cell,
+.list-view.ts-hex .list-cell:hover,
+.list-view.ts-hex .list-cell:selected,
+.list-view.ts-hex .list-cell:focused {
+  -fx-background-color:-ts-surface; -fx-background-insets:0; -fx-cell-size:20; -fx-padding:0 8 0 12; }
+.ts-hex .label { -fx-font-family:"Consolas"; -fx-font-size:12px; -fx-text-fill:-ts-text; -fx-padding:0; }
+.ts-hex .ts-hex-offset, .ts-hex .ts-hex-char.ts-hex-dot { -fx-text-fill:-ts-text-secondary; }
+.ts-hex .ts-hex-byte { -fx-padding:0 3 0 3; }
+.ts-hex .ts-hex-gap { -fx-min-width:12; -fx-pref-width:12; }
+.ts-hex .ts-hex-gap-small { -fx-min-width:6; -fx-pref-width:6; }
+.ts-hex .ts-hex-selected { -fx-background-color:-ts-accent, -ts-accent-muted; -fx-background-insets:0, 0 0 1 0; -fx-text-fill:-ts-text; }
+
+/* Statistics drawer */
+.ts-statistics { -fx-padding:0; }
+.ts-statistics-scroll, .ts-statistics-scroll > .viewport { -fx-background-color:-ts-surface; -fx-background-insets:0; -fx-padding:0; }
+.ts-statistics-page { -fx-padding:0 2 8 0; }
+.ts-scene-holder { -fx-background-color:-ts-border, -ts-bg; -fx-background-insets:0, 1; }
+.ts-statistics .ts-legend { -fx-max-width:Infinity; }
+
+/* Follow stream */
+.ts-dialog.ts-stream-dialog { -fx-min-width:760; -fx-pref-width:760; -fx-max-width:760; }
+.list-view.ts-stream { -fx-background-color:-ts-border, -ts-surface; -fx-background-insets:0, 1; -fx-padding:1; }
+.list-view.ts-stream .list-cell,
+.list-view.ts-stream .list-cell:hover,
+.list-view.ts-stream .list-cell:selected {
+  -fx-background-color:-ts-surface; -fx-background-insets:0; -fx-cell-size:20; -fx-padding:0 8 0 8; }
+.ts-stream .ts-stream-text { -fx-font-family:"Consolas"; -fx-font-size:12px; }
+.ts-stream-a { -fx-text-fill:-ts-accent; }
+.ts-stream-b { -fx-text-fill:-ts-info; }
+.ts-stream .ts-stream-who { -fx-font-family:"Segoe UI Semibold"; -fx-font-size:12px; }
+.ts-glyph.ts-stream-mark-a { -fx-background-color:-ts-accent; }
+.ts-glyph.ts-stream-mark-b { -fx-background-color:-ts-info; }
