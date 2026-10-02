@@ -1,0 +1,24 @@
+/* History & Devices (DESIGN §F7). Tokens only. */
+.ts-history { -fx-background-color: -ts-bg; }
+.ts-history-header { -fx-padding: 24 24 16 24; }
+.ts-history-summary { -fx-font-family: "Segoe UI"; -fx-font-size: 13px; -fx-text-fill: -ts-text-secondary; }
+.ts-history-center { -fx-border-color: -ts-border; -fx-border-width: 1 0 0 0; }
+.ts-history-flow-text { -fx-fill: -ts-text; }
+
+.ts-history-detail-scroll { -fx-background-color: -ts-surface; -fx-background-insets: 0; -fx-padding: 0; }
+.ts-history-detail-scroll > .viewport { -fx-background-color: -ts-surface; }
+.ts-history-detail { -fx-padding: 16; }
+.ts-history-detail .hyperlink { -fx-padding: 0; }
+
+.ts-history-bar { -fx-min-height: 12; -fx-pref-height: 12; -fx-max-height: 12; -fx-background-radius: 2; }
+.ts-history-bar.ts-family-web     { -fx-background-color: -ts-viz-1; }
+.ts-history-bar.ts-family-udp     { -fx-background-color: -ts-viz-2; }
+.ts-history-bar.ts-family-link    { -fx-background-color: -ts-viz-3; }
+.ts-history-bar.ts-family-tcp     { -fx-background-color: -ts-viz-4; }
+.ts-history-bar.ts-family-control { -fx-background-color: -ts-viz-5; }
+.ts-history-bar.ts-family-secure  { -fx-background-color: -ts-viz-6; }
+.ts-history-bar.ts-family-names   { -fx-background-color: -ts-viz-7; }
+.ts-history-bar.ts-family-other   { -fx-background-color: -ts-viz-8; }
+
+.ts-history-saved { -fx-text-fill: -ts-success; -fx-graphic-text-gap: 6; }
+.ts-history-saved .ikonli-font-icon { -fx-icon-color: -ts-success; -fx-icon-size: 14; }
