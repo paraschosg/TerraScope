@@ -1,0 +1,24 @@
+/* Sign-in screen (DESIGN F1). Tokens only. */
+
+.ts-signin-card {
+  -fx-padding: 32;
+  -fx-spacing: 16;
+}
+.ts-signin-card > .ts-display { -fx-padding: 4 0 0 0; }
+.ts-signin-card .ts-form { -fx-spacing: 16; }
+.ts-signin-lock { -fx-graphic-text-gap: 6; }
+.ts-signin-lock .ikonli-font-icon { -fx-icon-color: -ts-icon; -fx-icon-size: 14; }
+
+/* Password field with the eye at its right end */
+.text-field.ts-password-input, .password-field.ts-password-input { -fx-padding: 0 40 0 10; }
+.toggle-button.ts-password-eye { -fx-min-width: 28; -fx-pref-width: 28; -fx-max-width: 28; -fx-padding: 0; }
+.toggle-button.ts-password-eye .ikonli-font-icon { -fx-icon-size: 16; }
+
+/* Strength meter: four segments n200, filled n700 */
+.ts-strength-segment {
+  -fx-background-color: -ts-n200;
+  -fx-background-radius: 2;
+  -fx-min-height: 4; -fx-pref-height: 4; -fx-max-height: 4;
+}
+.ts-strength-segment.ts-filled { -fx-background-color: -ts-n700; }
+.ts-strength-word { -fx-text-fill: -ts-text; -fx-min-width: 60; }
