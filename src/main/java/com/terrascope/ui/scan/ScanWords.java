@@ -160,12 +160,17 @@ final class ScanWords {
         };
     }
 
-    /** "6 of 254 addresses up · 23 open ports · 12 s". */
-    static String outcomeDetail(ScanResult result) {
+    /** "26 of 254 up". */
+    static String outcomeCount(ScanResult result) {
         long scanned = Math.max(result.hostsScanned(), result.hosts().size());
-        return Formats.count(result.hostsUp()) + " of " + Formats.plural(scanned, "address", "addresses") + " up · "
-                + Formats.plural(result.openPorts(), "open port", "open ports") + " · "
-                + Formats.duration(result.duration());
+        return Formats.count(result.hostsUp()) + " of " + Formats.count(scanned) + " up";
+    }
+
+    /** "66 open ports · 10 s · TerraScope 0.1.0". */
+    static String outcomeDetail(ScanResult result) {
+        String engine = result.engineVersion() == null || result.engineVersion().isBlank() ? "" : " · " + result.engineVersion();
+        return Formats.plural(result.openPorts(), "open port", "open ports") + " · "
+                + Formats.duration(result.duration()) + engine;
     }
 
     /** List header: "6 devices", "6 devices, 2 new". */

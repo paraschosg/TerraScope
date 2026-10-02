@@ -32,6 +32,11 @@ public final class ScreenShots {
             @Override
             void moment(ShotContext c) throws Exception {
                 c.waitUntil(() -> view.form().planText().startsWith("Standard"), WAIT);
+                // Off screen the radar's clock stands still, so growing marks would stay invisible:
+                // the picture shows the reduced-motion pose, where marks appear at full size.
+                var settings = c.app().settings();
+                settings.update(settings.current().toBuilder().reducedMotion(true).build());
+                c.settle();
                 c.startSampleScan(SUBNET);
                 c.advance(Duration.ofMillis(4300));
                 c.pause(Duration.ofMillis(1200));
@@ -41,7 +46,29 @@ public final class ScreenShots {
             String name = "scanner-done-" + page.name().toLowerCase(java.util.Locale.ROOT);
             Shots.register(name, 1440, 900, finished(page, "192.168.1.1", false));
         }
-        Shots.register("scanner-compare", 1440, 900, finished(HostDetail.Page.CHANGES, null, true));
+        Shots.register("scanner-compare", 1440, 900, new ScannerShot() {
+            @Override
+            void moment(ShotContext c) {
+                long id = c.app().history().scans("", 1, 0).getFirst().id();
+                c.fx(() -> {
+                    shell.show(ViewIds.SCANNER, new NavRequest.ShowScan(id));
+                    return null;
+                });
+                c.waitUntil(() -> view.session() != null
+                        && view.session().compare() == ScanSession.Compare.READY, WAIT);
+                c.fx(() -> {
+                    view.compareToggle().setSelected(true);
+                    String changed = view.session().addresses(true).stream()
+                            .filter(a -> view.session().mark(a) == ScanSession.Mark.CHANGED).findFirst()
+                            .orElse(view.session().hosts().getFirst().address());
+                    view.devices().select(changed);
+                    view.devices().node().scrollTo(Math.max(0, view.devices().indexOf(changed) - 3));
+                    view.detail().select(HostDetail.Page.CHANGES);
+                    return null;
+                });
+                c.pause(Duration.ofMillis(300));
+            }
+        });
         Shots.register("scanner-compact", 1100, 700, finished(HostDetail.Page.PORTS, "192.168.1.10", false));
         Shots.register("scanner-nmap-failed", 1440, 900, new ScannerShot() {
             @Override

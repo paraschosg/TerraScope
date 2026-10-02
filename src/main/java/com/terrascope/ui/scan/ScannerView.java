@@ -116,6 +116,7 @@ public final class ScannerView implements View, CommandTarget {
     private final SplitPane split = new SplitPane();
     private final PauseTransition textLater = new PauseTransition(javafx.util.Duration.seconds(1));
     private final Set<String> dismissed = new HashSet<>();
+    private List<String> planWarnings = List.of();
 
     private ScanSession session;
     private Banner startProblem;
@@ -405,6 +406,7 @@ public final class ScannerView implements View, CommandTarget {
         long seq = ++planSeq;
         if (request.targets().isBlank()) {
             form.showPrompt(ScanWords.EMPTY_TARGET);
+            setPlanWarnings(List.of());
             return;
         }
         ScanProfile profile = form.profile().getValue();
@@ -414,16 +416,27 @@ public final class ScannerView implements View, CommandTarget {
             }
             if (result.problem() instanceof InvalidSpecException invalid) {
                 form.showSpecError(invalid);
+                setPlanWarnings(List.of());
             } else if (result.problem() != null) {
                 form.showPrompt(Problem.of(result.problem()).message());
+                setPlanWarnings(List.of());
             } else {
                 ScanPlan plan = result.value();
                 form.showPlan(ScanWords.planSentence(profile, request, plan), plan.warnings(), plan.commandLine());
+                setPlanWarnings(plan.warnings());
             }
         });
     }
 
-    // Starting and stopping ------------------------------------------------------------------------
+    private void setPlanWarnings(List<String> warnings) {
+        List<String> next = List.copyOf(warnings);
+        if (!next.equals(planWarnings)) {
+            planWarnings = next;
+            refreshFeedback();
+        }
+    }
+
+        // Starting and stopping ------------------------------------------------------------------------
 
     /** Start scan: plans, asks before public addresses, then starts. */
     void startScan() {
@@ -740,7 +753,7 @@ public final class ScannerView implements View, CommandTarget {
         stopping = false;
         form.setRunning(false);
         form.setStarting(false);
-        radar.setScanning(false);
+        rebuildRadar();
         render();
         if (!shown) {
             ui.toasts().success("Scan finished. " + ScanWords.devicesHeading(target.hostCount(), target.freshCount()) + ".");
@@ -886,18 +899,27 @@ public final class ScannerView implements View, CommandTarget {
         session = next;
         form.setRunning(next.running());
         devices.clear();
-        radar.reset();
-        radar.setScanning(next.running());
-        radar.setProgress(next.running() ? next.progress().fraction() : progressOf(next));
         compare.setSelected(false);
-        for (Host host : next.hosts()) {
-            mark(next, host);
-        }
+        rebuildRadar();
         render();
         if (!next.running() && devices.selected() == null && next.hostCount() > 0) {
             devices.select(next.hosts().getFirst().address());
         }
         ensurePolling();
+    }
+
+    /** Redraws every mark at full size (a finished scan, a new session); new marks then grow while scanning. */
+    private void rebuildRadar() {
+        radar.reset();
+        if (session == null) {
+            return;
+        }
+        radar.setProgress(session.running() ? session.progress().fraction() : progressOf(session));
+        for (Host host : session.hosts()) {
+            mark(session, host);
+        }
+        radar.setScanning(session.running());
+        radar.select(devices.selected());
     }
 
     private static double progressOf(ScanSession target) {
@@ -1005,7 +1027,7 @@ public final class ScannerView implements View, CommandTarget {
             case RUNNING -> StateMark.Kind.ACTIVE;
         };
         StateMark.update(status, kind, ScanWords.outcomeWord(result));
-        count.setText(Formats.duration(result.duration()));
+        count.setText(ScanWords.outcomeCount(result));
         progressDetail.setText(ScanWords.outcomeDetail(result));
         Tips.install(progressDetail, progressDetail.getText() + " · " + result.engineVersion() + " · "
                 + Formats.dateTime(result.startedAt(), zone));
@@ -1031,8 +1053,9 @@ public final class ScannerView implements View, CommandTarget {
                 late.setClosable(() -> dismiss("late"));
                 banners.add(late);
             }
-            if (!current.warnings().isEmpty() && !dismissed.contains("warnings")) {
-                Banner warnings = new Banner(Tone.WARNING, "Check", String.join("\n", current.warnings()));
+            List<String> live = current.warnings().stream().filter(w -> !planWarnings.contains(w)).toList();
+            if (!live.isEmpty() && !dismissed.contains("warnings")) {
+                Banner warnings = new Banner(Tone.WARNING, "Check", String.join("\n", live));
                 warnings.setClosable(() -> dismiss("warnings"));
                 banners.add(warnings);
             }
