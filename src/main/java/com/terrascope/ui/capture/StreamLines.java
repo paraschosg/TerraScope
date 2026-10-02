@@ -13,7 +13,7 @@ import java.util.List;
 final class StreamLines {
 
     /** Characters per text line before it wraps. */
-    static final int TEXT_WIDTH = 110;
+    static final int TEXT_WIDTH = 96;
     static final int HEX_BYTES = 16;
 
     /**

@@ -69,7 +69,7 @@ final class PacketTable {
     private SummaryCache cache;
     private long firstNanos = Long.MIN_VALUE;
     private boolean programmatic;
-    private boolean wideAddresses;
+    private int addressChars = ADDRESS_CHARS;
     private IntConsumer onSelected = index -> { };
     private Consumer<PacketSummary> onFollowStream = s -> { };
     private Consumer<String> onFilterHost = address -> { };
@@ -280,11 +280,12 @@ final class PacketTable {
     }
 
     private String address(String address) {
-        if (!wideAddresses && address.length() > ADDRESS_CHARS) {
-            wideAddresses = true;
+        if (address.length() > addressChars && addressChars < IPV6_ADDRESS_CHARS) {
+            addressChars = Math.min(IPV6_ADDRESS_CHARS, address.length());
+            int chars = addressChars;
             Platform.runLater(() -> {
                 for (TableColumn<Integer, String> column : List.of(source, destination)) {
-                    double width = Tables.columnWidth(column.getText(), IPV6_ADDRESS_CHARS);
+                    double width = Tables.columnWidth(column.getText(), chars);
                     column.setMinWidth(width);
                     column.setPrefWidth(width);
                 }

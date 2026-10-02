@@ -47,9 +47,9 @@
 
 /* Detail tree */
 .ts-detail-tree { -fx-fixed-cell-size:-1; }
-.ts-detail-tree .tree-cell { -fx-cell-size:22; }
+.ts-detail-tree .tree-cell { -fx-cell-size:22; -fx-min-height:22; -fx-pref-height:22; -fx-max-height:22; }
 .ts-detail-tree .tree-cell .ts-layer-title { -fx-font-family:"Segoe UI Semibold"; -fx-font-size:12px; -fx-text-fill:-ts-text; }
-.ts-detail-tree .tree-cell:layer { -fx-cell-size:26; }
+.ts-detail-tree .tree-cell:layer { -fx-cell-size:26; -fx-min-height:26; -fx-pref-height:26; -fx-max-height:26; }
 .tree-view:focused .tree-cell:selected .ts-glyph { -fx-background-color:-ts-select-fg; }
 .tree-view:focused .tree-cell:selected .ts-field-name,
 .tree-view:focused .tree-cell:selected .ts-field-value,
@@ -72,9 +72,8 @@
 .ts-hex .ts-hex-selected { -fx-background-color:-ts-accent, -ts-accent-muted; -fx-background-insets:0, 0 0 1 0; -fx-text-fill:-ts-text; }
 
 /* Statistics drawer */
-.ts-statistics { -fx-padding:0; }
 .ts-statistics-scroll, .ts-statistics-scroll > .viewport { -fx-background-color:-ts-surface; -fx-background-insets:0; -fx-padding:0; }
-.ts-statistics-page { -fx-padding:0 2 8 0; }
+.ts-statistics-page { -fx-padding:0 16 8 0; }
 .ts-scene-holder { -fx-background-color:-ts-border, -ts-bg; -fx-background-insets:0, 1; }
 .ts-statistics .ts-legend { -fx-max-width:Infinity; }
 

@@ -8,6 +8,7 @@ import javafx.scene.Node;
 import javafx.scene.control.Label;
 import javafx.scene.control.ListCell;
 import javafx.scene.control.ListView;
+import javafx.scene.control.skin.VirtualFlow;
 import javafx.scene.input.MouseButton;
 import javafx.scene.layout.HBox;
 import javafx.scene.layout.Region;
@@ -76,14 +77,27 @@ final class HexView {
         } else {
             highlightStart = offset;
             highlightEnd = Math.min(bytes.length, offset + length);
-            int line = offset / perLine;
-            int first = firstVisibleLine();
-            int visible = (int) Math.max(1, list.getHeight() / 20) - 1;
-            if (line < first || line > first + visible) {
-                list.scrollTo(Math.max(0, line - 1));
-            }
+            reveal();
         }
         list.refresh();
+    }
+
+    /** Scrolls the highlighted bytes into sight when they are not. */
+    private void reveal() {
+        if (highlightStart < 0) {
+            return;
+        }
+        int line = highlightStart / perLine;
+        int last = Math.max(line, (highlightEnd - 1) / perLine);
+        if (list.lookup(".virtual-flow") instanceof VirtualFlow<?> flow && flow.getFirstVisibleCell() != null
+                && flow.getLastVisibleCell() != null) {
+            int first = flow.getFirstVisibleCell().getIndex();
+            int end = flow.getLastVisibleCell().getIndex();
+            if (line >= first && last < end) {
+                return;
+            }
+        }
+        list.scrollTo(Math.max(0, line - 1));
     }
 
     int highlightStart() {
@@ -94,15 +108,6 @@ final class HexView {
         return highlightStart < 0 ? 0 : highlightEnd - highlightStart;
     }
 
-    private int firstVisibleLine() {
-        for (Node node : list.lookupAll(".list-cell")) {
-            if (node instanceof ListCell<?> cell && !cell.isEmpty() && cell.getIndex() >= 0 && cell.isVisible()) {
-                return cell.getIndex();
-            }
-        }
-        return 0;
-    }
-
     private void rebuildLines() {
         int count = CaptureText.hexLines(bytes.length, perLine);
         List<Integer> indexes = new ArrayList<>(count);
@@ -111,6 +116,7 @@ final class HexView {
         }
         lines.setAll(indexes);
         list.refresh();
+        reveal();
     }
 
     private static double neededWidth(int bytesPerLine) {

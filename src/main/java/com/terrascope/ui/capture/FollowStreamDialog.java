@@ -70,6 +70,7 @@ final class FollowStreamDialog {
         ends.setAlignment(Pos.CENTER_LEFT);
 
         SegmentedControl<Mode> mode = new SegmentedControl<>(List.of(Mode.values()), m -> m.label, Mode.TEXT);
+        mode.setMaxWidth(Region.USE_PREF_SIZE);
         mode.valueProperty().addListener((obs, was, now) -> lines.getItems().setAll(now == Mode.TEXT ? text : hex));
 
         lines.getStyleClass().add("ts-stream");
@@ -141,6 +142,8 @@ final class FollowStreamDialog {
             words.setMinWidth(0);
             HBox.setHgrow(words, Priority.ALWAYS);
             row.setAlignment(Pos.CENTER_LEFT);
+            row.setMinWidth(0);
+            setPrefWidth(0);
         }
 
         @Override

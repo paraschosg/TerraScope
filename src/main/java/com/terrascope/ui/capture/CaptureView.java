@@ -970,9 +970,7 @@ public final class CaptureView implements View, CommandTarget {
         droppedText.setText(dropped.isEmpty() ? "" : "· " + dropped);
         droppedText.setGraphic(dropped.isEmpty() ? null : Icons.of(Icon.ALERT_TRIANGLE));
         statusText.setAccessibleText(statusText.getText() + (dropped.isEmpty() ? "" : ", " + dropped));
-        if (!live.running()) {
-            updateControls();
-        }
+        updateControls();
     }
 
     private void updatePulse() {

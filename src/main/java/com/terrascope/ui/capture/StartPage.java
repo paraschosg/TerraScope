@@ -152,6 +152,7 @@ final class StartPage {
         connections.showContent();
         CaptureInterface selected = list.getSelectionModel().getSelectedItem();
         list.getItems().setAll(ordered(interfaces));
+        list.setPrefHeight(Math.min(6, Math.max(2, list.getItems().size())) * 44 + 6);
         if (selected != null && list.getItems().contains(selected)) {
             list.getSelectionModel().select(selected);
         } else if (!list.getItems().isEmpty()) {
@@ -263,11 +264,13 @@ final class StartPage {
             rate.getStyleClass().addAll("ts-mono", "ts-connection-rate");
             rate.setMinWidth(Region.USE_PREF_SIZE);
             rate.setAlignment(Pos.CENTER_RIGHT);
-            rate.setPrefWidth(130);
+            rate.setPrefWidth(110);
             state.setMinWidth(Region.USE_PREF_SIZE);
             state.setPrefWidth(110);
             row = new HBox(12, icon, words, spark, rate, state);
             row.setAlignment(Pos.CENTER_LEFT);
+            row.setMinWidth(0);
+            setPrefWidth(0);
         }
 
         @Override
@@ -281,6 +284,7 @@ final class StartPage {
             icon.setGraphic(Icons.of(icon(item), 20));
             name.setText(item.name());
             detail.setText(detail(item));
+            com.terrascope.ui.kit.Tips.install(detail, detail.getText());
             Double pps = rates.get(item.id());
             if (!item.up()) {
                 StateMark.update(state, StateMark.Kind.OFF, "Not connected");
