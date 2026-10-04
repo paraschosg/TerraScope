@@ -1190,6 +1190,10 @@ public final class ScannerView implements View, CommandTarget {
 
     // For tests and snapshots ----------------------------------------------------------------------
 
+    ScanProgressScene radar() {
+        return radar;
+    }
+
     ScanForm form() {
         return form;
     }

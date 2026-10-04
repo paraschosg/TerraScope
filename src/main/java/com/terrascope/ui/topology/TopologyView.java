@@ -191,7 +191,7 @@ public final class TopologyView implements View, CommandTarget {
         filter.textProperty().addListener((o, was, now) -> applyFilter(now));
         list.getSelectionModel().selectedItemProperty().addListener((o, was, now) -> {
             if (!syncing && now != null) {
-                select(model.idOf(now), false);
+                select(model.idOf(now), true);
             }
         });
         scene.setOnNodeSelected(id -> {

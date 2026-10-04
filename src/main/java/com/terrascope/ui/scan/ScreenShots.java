@@ -32,13 +32,17 @@ public final class ScreenShots {
             @Override
             void moment(ShotContext c) throws Exception {
                 c.waitUntil(() -> view.form().planText().startsWith("Standard"), WAIT);
-                // Off screen the radar's clock stands still, so growing marks would stay invisible:
-                // the picture shows the reduced-motion pose, where marks appear at full size.
-                var settings = c.app().settings();
-                settings.update(settings.current().toBuilder().reducedMotion(true).build());
-                c.settle();
+                // Off screen the radar gets no frames, so its clock is moved along with sample time:
+                // the sweep turns, earlier marks have grown and the latest ones are still growing.
                 c.startSampleScan(SUBNET);
-                c.advance(Duration.ofMillis(4300));
+                double sceneTime = 0;
+                for (int step = 0; step < 9; step++) {
+                    c.advance(Duration.ofMillis(460));
+                    sceneTime += 0.46;
+                    advanceRadar(c, sceneTime);
+                }
+                c.advance(Duration.ofMillis(160));
+                advanceRadar(c, sceneTime + 0.2);
                 c.pause(Duration.ofMillis(1200));
             }
         });
@@ -189,5 +193,13 @@ public final class ScreenShots {
         }
 
         abstract void moment(ShotContext c) throws Exception;
+
+        /** Draws the radar at this scene time, as its timer would on screen. */
+        void advanceRadar(ShotContext c, double seconds) {
+            c.fx(() -> {
+                view.radar().advanceTo(seconds);
+                return null;
+            });
+        }
     }
 }

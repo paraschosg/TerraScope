@@ -42,6 +42,8 @@
   /* row-local, redefined per row */
   -ts-row-bg:-ts-surface; -ts-row-fg:-ts-text; -ts-row-ink:-ts-viz-8; -ts-row-veil:transparent;
   -ts-term-bg:-ts-n0;
+  /* map: the gateway and group hubs, as in 3D (DESIGN G) */
+  -ts-gateway:#5B4636;
   /* Modena remap */
   -fx-base:-ts-n50; -fx-background:-ts-n25;
   -fx-control-inner-background:-ts-n0; -fx-control-inner-background-alt:-ts-n0;

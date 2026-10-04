@@ -38,25 +38,11 @@ final class CaptureText {
     }
 
     /**
-     * The labels the screen adds before the Info text, in brackets: problem notes first, then the
-     * others, each group in the order of {@link PacketNote}.
+     * The reasons the screen sets before the Info text of a problem row (DESIGN §B6): the labels of
+     * the problem notes in brackets, in the order of {@link PacketNote}, joined by spaces, e.g.
+     * "[Retransmission]"; empty when the packet has no problem. Notes that are not problems
+     * ("Connection opening") are never shown as a prefix.
      */
-    static List<String> noteLabels(Set<PacketNote> notes) {
-        List<String> labels = new ArrayList<>();
-        for (PacketNote note : PacketNote.values()) {
-            if (note.problem() && notes.contains(note)) {
-                labels.add("[" + note.label() + "]");
-            }
-        }
-        for (PacketNote note : PacketNote.values()) {
-            if (!note.problem() && notes.contains(note)) {
-                labels.add("[" + note.label() + "]");
-            }
-        }
-        return List.copyOf(labels);
-    }
-
-    /** Bracketed problem labels joined by spaces, e.g. "[Retransmission]"; empty for none. */
     static String problemLabels(Set<PacketNote> notes) {
         StringBuilder out = new StringBuilder();
         for (PacketNote note : PacketNote.values()) {
@@ -70,20 +56,9 @@ final class CaptureText {
         return out.toString();
     }
 
-    /** Info preceded by the labels of the notes that are not problems: "[Connection opening] 51544 → 443 [SYN]". */
-    static String infoWithPlainNotes(PacketSummary summary) {
-        StringBuilder out = new StringBuilder();
-        for (PacketNote note : PacketNote.values()) {
-            if (!note.problem() && summary.notes().contains(note)) {
-                out.append('[').append(note.label()).append("] ");
-            }
-        }
-        return out.append(summary.info()).toString();
-    }
-
     /** Everything a row says, for its accessible text and tooltip. */
     static String rowText(PacketSummary s, long firstNanos) {
-        String labels = String.join(" ", noteLabels(s.notes()));
+        String labels = problemLabels(s.notes());
         return "Packet " + s.number() + ", " + relativeTime(s.timestampNanos(), firstNanos) + " s, "
                 + s.source() + " to " + s.destination() + ", " + s.protocol().label() + ", "
                 + s.originalLength() + " bytes" + (labels.isEmpty() ? "" : ", " + labels) + ", " + s.info();

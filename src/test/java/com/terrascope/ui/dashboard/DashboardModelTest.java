@@ -57,7 +57,7 @@ class DashboardModelTest {
         assertEquals("Scans run", stats.get(0).label());
         assertEquals("42", stats.get(0).value());
         assertEquals("+6 this week", stats.get(0).delta());
-        assertEquals("3 new", stats.get(1).delta());
+        assertEquals("3 new in 30 days", stats.get(1).delta());
         assertEquals("118", stats.get(2).value());
         assertEquals("4 newly open", stats.get(2).delta());
         assertEquals("1.84" + T + "M", stats.get(3).value());
@@ -68,7 +68,8 @@ class DashboardModelTest {
     void quietPeriodsSayNone() {
         var stats = DashboardModel.stats(Totals.none(), days(0, 0), Period.LAST_7_DAYS);
         assertEquals("None today", stats.get(0).delta());
-        assertEquals("None new", stats.get(1).delta());
+        assertEquals("None new this week", stats.get(1).delta());
+        assertEquals("31 new since the first scan", DashboardModel.newDevicesDelta(31, Period.ALL_TIME));
         assertEquals("None newly open", stats.get(2).delta());
         assertEquals("No captures", stats.get(3).delta());
         assertEquals("+2 today", DashboardModel.scansDelta(days(4, 2), Period.LAST_7_DAYS));
@@ -163,7 +164,7 @@ class DashboardModelTest {
         assertTrue(graph.nodes().stream().anyMatch(n -> n.role() == NodeRole.THIS_COMPUTER && n.id().equals("10.0.0.5")));
         assertTrue(DashboardModel.mapGraph(List.of(), null).nodes().isEmpty());
         assertEquals("No devices yet", DashboardModel.mapCaption(List.of()));
-        assertEquals("4 devices, 1 new", DashboardModel.mapCaption(List.of(
+        assertEquals("4 known devices, 1 new this week", DashboardModel.mapCaption(List.of(
                 device(1, "a", null, false, true, true, List.of()), device(2, "b", null, false, true, false, List.of()),
                 device(3, "c", null, false, true, false, List.of()), device(4, "d", null, false, true, false, List.of()))));
     }

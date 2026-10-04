@@ -21,9 +21,4 @@ public record UiContext(AppContext app, Navigator navigator, Toasts toasts, Dial
         Objects.requireNonNull(dialogs, "dialogs");
         Objects.requireNonNull(clock, "clock");
     }
-
-    /** The same context over other services (e.g. a shot that swaps one service). */
-    public UiContext withApp(AppContext other) {
-        return new UiContext(other, navigator, toasts, dialogs, clock);
-    }
 }

@@ -54,7 +54,7 @@ public final class MapScene implements MapPointer {
     /** A camera move takes this long, the large tier of the motion table. */
     public static final double CAMERA_MOVE_SECONDS = 0.32;
     /** The distance from which a focused node is looked at. */
-    public static final double FOCUS_DISTANCE = 320;
+    public static final double FOCUS_DISTANCE = 480;
 
     private static final double NEAREST = 140;
     private static final double FARTHEST_AT_LEAST = 1200;
@@ -206,6 +206,15 @@ public final class MapScene implements MapPointer {
             moveCamera(new OrbitCamera.Pose(now.yaw(), now.pitch(),
                     Math.min(now.distance(), FOCUS_DISTANCE), node.x(), -node.height(), node.z()));
         });
+    }
+
+    /**
+     * Ends a camera move at once, at its destination. For when no frame will come to carry it
+     * there: the scene's timer does not run (off screen, or in a snapshot).
+     */
+    public void finishCameraMove() {
+        camera.moveTo(camera.destination(), 0);
+        applyCamera();
     }
 
     /** @param notches positive = closer */

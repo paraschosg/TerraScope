@@ -40,19 +40,26 @@ class CaptureTextTest {
     }
 
     @Test
-    void problemNotesComeFirstInBrackets() {
+    void onlyProblemNotesAreBracketedReasons() {
         Set<PacketNote> notes = Set.of(PacketNote.TCP_SYN, PacketNote.TCP_RETRANSMISSION, PacketNote.TCP_RESET);
-        assertEquals(List.of("[Connection reset]", "[Retransmission]", "[Connection opening]"),
-                CaptureText.noteLabels(notes));
         assertEquals("[Connection reset] [Retransmission]", CaptureText.problemLabels(notes));
         assertEquals("", CaptureText.problemLabels(Set.of(PacketNote.TCP_FIN)));
+        assertEquals("", CaptureText.problemLabels(Set.of(PacketNote.TCP_SYN, PacketNote.TRUNCATED)));
+        for (PacketNote note : PacketNote.values()) {
+            assertEquals(note.problem(), !CaptureText.problemLabels(Set.of(note)).isEmpty(), note.name());
+        }
     }
 
     @Test
-    void plainNotesPrecedeTheInfo() {
-        PacketSummary s = packet(Set.of(PacketNote.TCP_SYN, PacketNote.TCP_RETRANSMISSION), 1, 2);
-        assertEquals("[Connection opening] 443 → 51544 [ACK]", CaptureText.infoWithPlainNotes(s));
-        assertEquals("443 → 51544 [ACK]", CaptureText.infoWithPlainNotes(packet(Set.of(), 1, 2)));
+    void plainNotesAreNeverAPrefix() {
+        PacketSummary opening = packet(Set.of(PacketNote.TCP_SYN), 1, 2);
+        String row = CaptureText.rowText(opening, opening.timestampNanos());
+        assertFalse(row.contains("[Connection opening]"), row);
+        assertTrue(row.endsWith(", " + opening.info()), row);
+        PacketSummary retransmitted = packet(Set.of(PacketNote.TCP_SYN, PacketNote.TCP_RETRANSMISSION), 1, 2);
+        String problem = CaptureText.rowText(retransmitted, retransmitted.timestampNanos());
+        assertTrue(problem.contains("[Retransmission], " + retransmitted.info()), problem);
+        assertFalse(problem.contains("Connection opening"), problem);
     }
 
     @Test

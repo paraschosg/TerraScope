@@ -493,6 +493,7 @@ public final class DashboardView implements View {
             words.getChildren().add(second);
         }
         words.setMinWidth(0);
+        words.setAlignment(Pos.CENTER_LEFT);
         HBox.setHgrow(words, Priority.ALWAYS);
         HBox line = new HBox(8);
         line.setAlignment(Pos.CENTER_LEFT);

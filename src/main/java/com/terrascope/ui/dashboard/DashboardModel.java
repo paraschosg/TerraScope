@@ -75,14 +75,26 @@ final class DashboardModel {
     static List<Stat> stats(Totals totals, List<DailyActivity> activity, Period period) {
         return List.of(
                 new Stat("Scans run", Formats.count(totals.scans()), scansDelta(activity, period)),
-                new Stat("Devices found", Formats.count(totals.devices()),
-                        totals.newDevices() == 0 ? "None new" : Formats.count(totals.newDevices()) + " new"),
+                new Stat("Devices found", Formats.count(totals.devices()), newDevicesDelta(totals.newDevices(), period)),
                 new Stat("Open ports", Formats.count(totals.openPorts()),
                         totals.newlyOpenPorts() == 0 ? "None newly open"
                                 : Formats.count(totals.newlyOpenPorts()) + " newly open"),
                 new Stat("Packets", Formats.compact(totals.packets()),
                         totals.captureSessions() == 0 ? "No captures"
                                 : Formats.plural(totals.captureSessions(), "capture", "captures")));
+    }
+
+    /**
+     * Devices first seen in the period, saying which period ("12 new in 30 days", "3 new this
+     * week", "31 new since the first scan"), so it never reads as the map card's "new this week".
+     */
+    static String newDevicesDelta(long fresh, Period period) {
+        String when = switch (period) {
+            case LAST_7_DAYS -> "this week";
+            case LAST_30_DAYS -> "in 30 days";
+            case ALL_TIME -> "since the first scan";
+        };
+        return (fresh == 0 ? "None" : Formats.count(fresh)) + " new " + when;
     }
 
     /** "+6 this week" (or "today" for the 7-day period); "None this week" when there were none. */
@@ -195,13 +207,18 @@ final class DashboardModel {
 
     // Map card ----------------------------------------------------------------------------------
 
-    /** "31 devices, 3 new"; "No devices yet". */
+    /**
+     * "31 known devices, 3 new this week"; "No devices yet". The map shows every device the account
+     * knows, whatever the period, and marks as new those first seen in the last seven days and not
+     * marked as known ({@link Device#recent()}); the caption says exactly that.
+     */
     static String mapCaption(List<Device> devices) {
         if (devices.isEmpty()) {
             return "No devices yet";
         }
         long fresh = devices.stream().filter(Device::recent).count();
-        return Formats.plural(devices.size(), "device", "devices") + (fresh == 0 ? "" : ", " + Formats.count(fresh) + " new");
+        return Formats.count(devices.size()) + (devices.size() == 1 ? " known device" : " known devices")
+                + (fresh == 0 ? "" : ", " + Formats.count(fresh) + " new this week");
     }
 
     /**
