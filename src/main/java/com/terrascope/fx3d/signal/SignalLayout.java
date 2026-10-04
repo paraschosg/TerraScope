@@ -83,7 +83,7 @@ public final class SignalLayout {
             double weight = Math.min(1, (network.accessPoints().size() - 1) / 3.0);
             MapNode.Look look = new MapNode.Look(ScenePalette.of(best.band()), markerOf(network.security()));
             nodes.add(new MapNode(network.id(), network.displayName(), detailOf(network), NodeRole.HOST,
-                    NodeStatus.ONLINE, x, z, heightOf(network), MapNode.hostRadius(weight), network.connected(),
+                    NodeStatus.ONLINE, x, z, heightOf(network), markerRadius(weight), network.connected(),
                     look));
             if (network.connected()) {
                 links.add(new MapLink(THIS_COMPUTER, network.id(), true));
@@ -91,6 +91,11 @@ public final class SignalLayout {
         }
         List<Double> rings = RING_DBM.stream().map(SignalLayout::radiusOf).toList();
         return MapPicture.of(nodes, links, rings, FARTHEST + MARGIN);
+    }
+
+    /** Markers are larger than map hosts: the signal map is small and has few of them. */
+    static double markerRadius(double weight) {
+        return 9 + 5 * Math.clamp(weight, 0.0, 1.0);
     }
 
     private double bearingOf(WifiNetwork network, double radius, List<double[]> placed) {

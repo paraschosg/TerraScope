@@ -1,0 +1,39 @@
+/* Nearby networks (DESIGN §F9). Tokens only. */
+.ts-nearby { -fx-background-color: -ts-bg; }
+.ts-nearby-main { -fx-background-color: -ts-bg; }
+
+.ts-nearby-note { -fx-background-radius: 0; -fx-border-width: 0 0 1 0; -fx-border-radius: 0; }
+.ts-banner.ts-nearby-note { -fx-padding: 6 16 6 16; }
+
+.ts-nearby-table { -fx-border-color: -ts-border; -fx-border-width: 0 0 1 0; }
+.ts-nearby-table .table-row-cell:radio .table-cell { -fx-text-fill: -ts-text-secondary; }
+.ts-nearby-table .table-row-cell:radio:selected .table-cell { -fx-text-fill: -ts-select-fg-inactive; }
+.ts-nearby-table:focused .table-row-cell:radio:selected .table-cell { -fx-text-fill: -ts-select-fg; }
+.ts-nearby-table .table-row-cell:gone .table-cell { -fx-text-fill: -ts-text-secondary; }
+.ts-nearby-radio-cell { -fx-padding: 0 0 0 28; -fx-spacing: 8; }
+.ts-nearby-expand { -fx-min-width: 22; -fx-pref-width: 22; -fx-max-width: 22; -fx-min-height: 22; -fx-pref-height: 22; -fx-max-height: 22; -fx-padding: 0; }
+.ts-nearby-expand .ikonli-font-icon { -fx-icon-size: 14; }
+.ts-nearby-expand-space { -fx-min-width: 22; -fx-pref-width: 22; }
+.ts-nearby-hidden { -fx-text-fill: -ts-text-secondary; }
+
+.ts-nearby-signal-track { -fx-background-color: -ts-n100; -fx-background-radius: 2; -fx-min-height: 8; -fx-max-height: 8; }
+.ts-nearby-signal-fill { -fx-background-color: -ts-n700; -fx-background-radius: 2; -fx-min-height: 8; -fx-max-height: 8; }
+.ts-nearby-table:focused .table-row-cell:selected .ts-nearby-signal-fill { -fx-background-color: -ts-n0; }
+.ts-nearby-table:focused .table-row-cell:selected .ts-nearby-signal-track { -fx-background-color: -ts-accent-hover; }
+
+.ts-nearby-bottom { -fx-padding: 16; -fx-background-color: -ts-bg; }
+.ts-nearby-chart-scroll { -fx-background-color: transparent; -fx-background-insets: 0; -fx-padding: 0; }
+.ts-nearby-chart-scroll > .viewport { -fx-background-color: -ts-surface; }
+.ts-nearby-map { -fx-background-color: -ts-bg; -fx-background-radius: 4; }
+.ts-nearby-key { -fx-font-size: 12px; }
+.ts-nearby-key .label { -fx-text-fill: -ts-text-secondary; -fx-graphic-text-gap: 4; }
+
+.ts-glyph.ts-nearby-band-24 { -fx-background-color: -ts-viz-1; }
+.ts-glyph.ts-nearby-band-5 { -fx-background-color: -ts-viz-2; }
+.ts-glyph.ts-nearby-band-6 { -fx-background-color: -ts-viz-5; }
+.ts-glyph.ts-nearby-key-shape { -fx-background-color: -ts-n700; }
+
+.ts-nearby-detail-scroll { -fx-background-color: -ts-surface; -fx-background-insets: 0; -fx-padding: 0; }
+.ts-nearby-detail-scroll > .viewport { -fx-background-color: -ts-surface; }
+.ts-nearby-detail { -fx-padding: 16; }
+.ts-nearby-radio { -fx-padding: 8 0 8 0; -fx-border-color: -ts-border; -fx-border-width: 1 0 0 0; }
