@@ -161,6 +161,25 @@ class CommandLineTapTest {
     }
 
     @Test
+    void aSubmittedLineIsCompleteOnceTheCursorHasLeftIt() {
+        Line prompt = new Line("PS C:\\>");
+        screen.cursorIn(prompt);
+        SubmittedLine submitted = tap.written(bytes("Get-Date" + ENTER)).orElseThrow();
+
+        assertFalse(submitted.shellMovedOn(screen.lineAtCursor()));
+        prompt.text = "PS C:\\> Get-Date";
+        assertFalse(submitted.shellMovedOn(screen.lineAtCursor()));
+
+        screen.cursorIn(new Line(""));
+        assertTrue(submitted.shellMovedOn(screen.lineAtCursor()));
+        assertEquals(Optional.of("Get-Date"), submitted.commandLine());
+
+        screen.cursorIn(prompt);
+        screen.alternate = true;
+        assertTrue(submitted.shellMovedOn(screen.lineAtCursor()));
+    }
+
+    @Test
     void aLongLineIsCut() {
         screen.cursorIn(new Line("PS C:\\> " + "a".repeat(CommandLineTap.LONGEST_LINE + 500)));
 

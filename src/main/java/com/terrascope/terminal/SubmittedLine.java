@@ -42,6 +42,16 @@ final class SubmittedLine {
     }
 
     /**
+     * True once the shell has moved the cursor out of this line, or a full-screen program has
+     * taken the screen ({@code cursorLine} empty): what was typed before Enter is displayed.
+     *
+     * @param cursorLine the line the cursor is in now
+     */
+    boolean shellMovedOn(Optional<ScreenLine> cursorLine) {
+        return cursorLine.isEmpty() || !line.sameLineAs(cursorLine.get());
+    }
+
+    /**
      * The command the shell displays after the prompt, read now; what the line showed when Enter
      * was written if the line has been cleared or reused since. Empty when nothing but the
      * prompt was submitted. At most {@link CommandLineTap#LONGEST_LINE} characters.

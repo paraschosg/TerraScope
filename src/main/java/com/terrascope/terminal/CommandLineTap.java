@@ -12,8 +12,9 @@ import java.util.function.Supplier;
  * there. Enter tells it <em>when</em> a line is submitted; <em>what</em> was submitted it reads
  * from the screen: the line the cursor is in must start with a shell prompt
  * ({@link ShellPrompt}), and the command is what the shell itself displays after that prompt.
- * Because the shell needs a moment to display what was typed last, the line is read again a
- * little later ({@link SubmittedLine#commandLine()}).
+ * Because the shell needs a moment to display what was typed last, the line is read again once
+ * the shell has moved the cursor out of it ({@link SubmittedLine#shellMovedOn},
+ * {@link SubmittedLine#commandLine()}).
  *
  * <p><b>Reconstructed correctly</b>, because the shell shows them on the prompt line: typed and
  * edited text, a line recalled from the history (arrow keys, F8, Ctrl+R), words completed with
