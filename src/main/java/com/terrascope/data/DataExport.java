@@ -114,6 +114,28 @@ public final class DataExport {
         }
         out.endArray();
 
+        out.name("wifiSurveys").beginArray();
+        for (WifiStore.Stored survey : records.wifi().all(connection, userId)) {
+            out.beginObject();
+            out.name("takenAt").value(survey.takenAt().toString());
+            out.name("adapter").value(survey.adapter());
+            out.name("networks").value(survey.networks());
+            out.name("radios").beginArray();
+            for (WifiStore.Sighting radio : survey.sightings()) {
+                out.beginObject();
+                out.name("ssid").value(radio.ssid());
+                out.name("bssid").value(radio.bssid());
+                out.name("signalDbm").value(radio.signalDbm());
+                out.name("band").value(radio.band());
+                out.name("channel").value(radio.channel());
+                out.name("security").value(radio.security());
+                out.endObject();
+            }
+            out.endArray();
+            out.endObject();
+        }
+        out.endArray();
+
         out.name("activity").beginArray();
         for (ActivityEntry entry : records.activity().recent(connection, userId, Integer.MAX_VALUE)) {
             json.write(entry, out);

@@ -120,4 +120,19 @@ public final class ActivityText {
         int end = Character.isHighSurrogate(line.charAt(LONGEST - 2)) ? LONGEST - 2 : LONGEST - 1;
         return line.substring(0, end).stripTrailing() + ELLIPSIS;
     }
+
+    /** "12 networks nearby" for a Wi-Fi survey. */
+    static String wifiTitle(com.terrascope.model.wifi.WifiSurvey survey) {
+        int count = survey.networks().size();
+        return "Looked at nearby Wi-Fi: " + count + (count == 1 ? " network" : " networks");
+    }
+
+    /** "3 on 5 GHz, 1 open" for a Wi-Fi survey. */
+    static String wifiDetail(com.terrascope.model.wifi.WifiSurvey survey) {
+        long fiveOrSix = survey.networks().stream().filter(n -> n.bands().stream()
+                .anyMatch(b -> b != com.terrascope.model.wifi.WifiBand.GHZ_2_4)).count();
+        long weak = survey.networks().stream().filter(n -> n.security().weak()).count();
+        String detail = fiveOrSix + " on 5 or 6 GHz";
+        return weak == 0 ? detail : detail + ", " + weak + " with weak protection";
+    }
 }

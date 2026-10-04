@@ -165,6 +165,16 @@ final class StoredHistoryService implements HistoryService {
         return database.read(connection -> records.captures().count(connection, user.getAsLong()));
     }
 
+    @Override
+    public long countWifiSurveys() {
+        OptionalLong user = signedIn();
+        if (user.isEmpty()) {
+            return 0;
+        }
+        return database.read(connection -> records.wifi().countSince(connection, user.getAsLong(),
+                java.time.Instant.EPOCH));
+    }
+
     private void announce(RecordKind kind, Removed removed) {
         if (removed.record()) {
             events.publish(new RecordsChanged(kind));

@@ -111,6 +111,7 @@ final class AccountRecords {
     private final List<ActivityEntry> activity = new ArrayList<>();
     private final List<Visit> visits = new ArrayList<>();
     private final Map<String, TerminalUse> terminals = new LinkedHashMap<>();
+    private final List<com.terrascope.model.wifi.WifiSurvey> wifiSurveys = new ArrayList<>();
     private long nextScanId = 1;
     private long nextDeviceId = 1;
     private long nextCaptureId = 1;
@@ -333,7 +334,16 @@ final class AccountRecords {
     // Everything -------------------------------------------------------------------------------
 
     /** Deletes scans, devices, capture summaries, activity and usage. */
+    synchronized void storeWifi(com.terrascope.model.wifi.WifiSurvey survey) {
+        wifiSurveys.add(survey);
+    }
+
+    synchronized List<com.terrascope.model.wifi.WifiSurvey> wifiSurveys() {
+        return List.copyOf(wifiSurveys);
+    }
+
     synchronized void clear() {
+        wifiSurveys.clear();
         scans.clear();
         devices.clear();
         captures.clear();

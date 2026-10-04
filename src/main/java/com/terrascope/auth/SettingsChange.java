@@ -22,6 +22,7 @@ final class SettingsChange {
         switched(changes, "Recording tool usage", before.recordUsage(), after.recordUsage());
         switched(changes, "Recording terminal commands", before.recordTerminalCommands(),
                 after.recordTerminalCommands());
+        switched(changes, "Recording nearby Wi-Fi networks", before.recordWifi(), after.recordWifi());
         switched(changes, "Reduced motion", before.reducedMotion(), after.reducedMotion());
         if (!before.nmapPath().equals(after.nmapPath())) {
             changes.add(after.nmapPath().isEmpty() ? "Nmap is found automatically" : "Nmap path changed");

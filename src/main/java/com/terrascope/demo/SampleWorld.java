@@ -76,6 +76,7 @@ final class SampleWorld {
         }
         Instant lastSignIn = signIns();
         chores();
+        wifi();
         steps.sort(Comparator.comparing(Step::at).thenComparingInt(Step::order));
         for (Step step : steps) {
             step.action().run();
@@ -190,6 +191,18 @@ final class SampleWorld {
         }
         Instant end = to;
         add(end, 5, () -> records.visit(viewId, from, Duration.between(from, end)));
+    }
+
+    private void wifi() {
+        for (double hoursAgo : new double[] {53.4, 4.2}) {
+            Instant at = now.minusSeconds((long) (hoursAgo * 3600));
+            add(at, 4, () -> {
+                var survey = SampleWireless.surveyAt(at);
+                records.storeWifi(survey);
+                records.log(at, ActivityKind.WIFI, SampleWireless.activityTitle(survey),
+                        SampleWireless.activityDetail(survey), null);
+            });
+        }
     }
 
     private void add(Instant at, int order, Runnable action) {

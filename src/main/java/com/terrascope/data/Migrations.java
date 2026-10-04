@@ -23,7 +23,8 @@ final class Migrations {
 
     private static final List<String> SCRIPTS = List.of(
             "V001__accounts.sql",
-            "V002__records.sql");
+            "V002__records.sql",
+            "V003__wifi.sql");
 
     private Migrations() {
     }
