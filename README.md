@@ -1,0 +1,216 @@
+# TerraScope
+
+TerraScope is a Windows desktop app for looking at networks you are responsible for. It combines:
+
+- a **network scanner** (like Nmap): which devices answer, which ports are open, what runs on
+  them, with findings such as "Telnet is open" or "Certificate has expired". It has its own
+  built-in engine and can also drive an installed Nmap;
+- a **packet analyser** (like Wireshark): live capture through Npcap, a packet list with display
+  filters, a protocol tree and hex view, statistics and "follow stream"; it opens and saves
+  `.pcap` files;
+- an **embedded PowerShell** terminal in tabs, with quick commands;
+- **local accounts** that remember what the tools found (history, device inventory, dashboard);
+- **3D views**: the network map, the scan radar, the traffic view and the sign-in globe.
+
+The interface is light: white, warm greys and earthy colours. Java 25 and JavaFX 25, built with
+Maven. How it is put together is in [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md); how it looks
+and reads is in [docs/DESIGN.md](docs/DESIGN.md).
+
+## Screenshots
+
+Rendered by the snapshot tool from the built-in sample data (no real network).
+
+| | |
+|---|---|
+| ![Dashboard](docs/screenshots/dashboard.png) Dashboard | ![Scanner](docs/screenshots/scanner.png) Scanner, finished scan |
+| ![Capture](docs/screenshots/capture.png) Capture, live | ![Topology](docs/screenshots/topology.png) Topology map |
+| ![Terminal](docs/screenshots/terminal.png) Terminal | ![Sign in](docs/screenshots/sign-in.png) Sign in |
+
+## Requirements
+
+- **Windows 10 or 11.** TerraScope runs without administrator rights.
+- **JDK 25.** In IntelliJ: *File > Project Structure > SDK > Add SDK > Download JDK*, version 25
+  (any vendor). The scripts in `tools/` find a JDK 25 under `%USERPROFILE%\.jdks` (where IntelliJ
+  puts downloaded JDKs) or use `JAVA_HOME`.
+- **Maven** comes with IntelliJ; the scripts in `tools/` find IntelliJ's copy when `mvn` is not
+  on the `PATH`.
+- **Npcap** ([npcap.com](https://npcap.com)) for live capture. Without it everything else works,
+  including opening `.pcap` files; the Capture screen explains what is missing.
+- **Nmap** ([nmap.org](https://nmap.org)), optional. The built-in engine needs nothing. With
+  Nmap installed you can choose the Nmap engine on the Scanner screen.
+
+## Run it in IntelliJ
+
+Open the project folder (*File > Open*, pick the folder with `pom.xml`). IntelliJ imports the
+Maven project and picks up two shared run configurations from `.run/`:
+
+- **TerraScope**: the real app on your own data.
+- **TerraScope (sample data)**: the same app on made-up sample data; nothing is scanned, captured
+  or stored. Sign in as `alex` with the password `terrascope-demo`.
+
+Both pass `--enable-native-access=ALL-UNNAMED`, which the database, the capture driver and the
+terminal need. If IntelliJ asks for the SDK, choose your JDK 25.
+
+## Run it from a terminal
+
+In PowerShell, from the project folder (`tools\mvn.ps1` finds the JDK and Maven; in Git Bash use
+`tools/mvn.sh` with the same arguments):
+
+```powershell
+.\tools\mvn.ps1 javafx:run        # start the app (Maven downloads the JavaFX plugin on first use)
+.\tools\mvn.ps1 test              # run the tests
+.\tools\mvn.ps1 package           # tests, then target\terrascope-0.1.0-all.jar (everything in one jar)
+
+java --enable-native-access=ALL-UNNAMED -jar target\terrascope-0.1.0-all.jar
+```
+
+Add `-o` (offline) to the Maven commands once the dependencies are downloaded.
+
+Useful options for `java` (put them before `-jar`):
+
+| Option | Effect |
+|---|---|
+| `-Dterrascope.demo=true` | sample-data mode (see below) |
+| `-Dterrascope.demo.signedIn=true` | with sample data: start signed in as the sample user |
+| `-Dterrascope.home=C:\some\folder` | keep the data somewhere else than `%USERPROFILE%\.terrascope` |
+| `-Dterrascope.exitAfter=10` | close the window by itself after 10 seconds (scripts, smoke tests) |
+
+JavaFX prints `WARNING: Unsupported JavaFX configuration: classes were loaded from 'unnamed module'`
+when started from the class path or the jar. It is harmless.
+
+## Sample-data mode
+
+With `-Dterrascope.demo=true` (or the "TerraScope (sample data)" run configuration) every screen
+runs on in-memory sample services: a believable home network, scan history, captures with real
+decoded packets and a scripted stand-in for the terminal (no PowerShell is started). Nothing is
+sent on the network and nothing is stored, except files you export or save yourself. It is meant
+for looking around and for screenshots. The title bar says "sample data".
+
+## Accounts and what an account records
+
+Accounts live only on this computer, in a SQLite database. Passwords are stored as Argon2id hashes
+with a per-user salt; repeated wrong passwords lock the account for a while. Every user sees only
+their own data.
+
+What an account records, and the switch for each (*Account & Settings > Privacy & recording*):
+
+| Recorded | Default |
+|---|---|
+| Scans: targets, devices found, open ports, services and findings | on |
+| Device inventory: one entry per device seen (address, MAC, vendor, name, open ports, first and last seen) | on |
+| Capture summaries: counts, protocol mix, top talkers and duration of each capture | on |
+| Tool usage: which tool you used, when and for how long; terminal sessions with their number of commands | on |
+| Terminal commands: the text of the commands you run | **off**, because commands can contain passwords |
+
+**Packet contents are never recorded.** A capture is kept only when you save it as a file, in the
+place you choose. Recorded commands are read from what PowerShell shows on its prompt line, never
+from your keystrokes, so what you type at a password prompt that hides it (`Read-Host
+-AsSecureString`, `ssh`) is not recorded, even with terminal commands switched on.
+
+Under *Account & Settings > Your data* you can export everything recorded for your account as one
+JSON file (it never contains your password hash), delete everything recorded, or delete the
+account.
+
+## Responsible use
+
+- Use TerraScope only on networks you own or are authorised to test. Scanning or capturing on
+  someone else's network can be against the law and can disturb the devices on it. Each account
+  confirms this once, after its first sign-in, before it can scan or capture.
+- A scan of any address on the public internet asks for confirmation every time, naming the
+  address.
+- TerraScope only observes. It connects to ports, reads banners and certificates and does
+  protocol handshakes; it never tries to log in, never runs exploits and never floods a device.
+  Its defaults are polite (limited speed and concurrency, a cap on the number of addresses per
+  scan). User-supplied Nmap options go through an allow-list; options that write files, read
+  target lists or load scripts from paths are refused.
+
+## Where the data is
+
+`%USERPROFILE%\.terrascope` (change it with `-Dterrascope.home=<folder>`):
+
+| Path | Contents |
+|---|---|
+| `terrascope.db` | accounts, settings and everything the accounts recorded |
+| `captures\` | working files of running captures; deleted when a capture is closed and at the next start |
+| `native\` | the terminal's native helpers, unpacked on first use |
+
+Exports and saved capture files go where you choose. To start from scratch, close TerraScope and
+delete the folder.
+
+## Project layout
+
+```
+pom.xml                    Maven build (single module, Java 25, JavaFX 25.0.4)
+.run/                      IntelliJ run configurations
+tools/                     mvn.ps1 / mvn.sh (find JDK 25 and Maven), snap.ps1 / snap.sh (screenshots)
+docs/ARCHITECTURE.md       modules, runtime and safety rules, technology decisions
+docs/DESIGN.md             visual design, screens, microcopy, accessibility
+docs/screenshots/          the pictures in this file
+src/main/java/com/terrascope/
+  Launcher, App, Wiring    entry point, window, how the services are put together
+  core, model, service     event bus and paths, shared records, service interfaces
+  data, auth, insights     database, accounts, recorder, history, inventory, dashboard numbers
+  scan                     built-in and Nmap engines, target and port specs, probes, findings
+  capture                  Npcap capture, protocol dissectors, display filter, statistics, pcap files
+  terminal                 embedded PowerShell (JediTerm + ConPTY)
+  fx3d                     3D scenes
+  ui                       the screens (auth, dashboard, scan, capture, topology, terminal, history,
+                           account), the shell and the shared UI kit
+  demo, dev                sample-data services; snapshot tool
+src/main/resources/        theme, screen stylesheets, database migrations
+src/test/java/             tests, mirroring the packages; integration/ runs the real app without UI
+```
+
+## Testing
+
+```powershell
+.\tools\mvn.ps1 -o -q test                        # about 1,650 tests, about 3 minutes
+.\tools\mvn.ps1 -o -q test "-Dtest=ProductionFlowTest"
+.\tools\mvn.ps1 -o -q test "-Dterrascope.it=true" # also the slow tests that show windows or run Nmap
+```
+
+The tests never touch other machines: the engines are tested against servers the tests start on
+`127.0.0.1`, live capture only on the Npcap loopback adapter, and recorded files. Tests that need
+Npcap skip themselves when it is missing. `integration.ProductionFlowTest` runs the real app
+without its window: it creates an account, scans 127.0.0.1 twice and compares the scans, captures
+its own traffic on loopback, signs out, exports and checks that nothing is left behind.
+
+### The snapshot tool
+
+`tools\snap.ps1` (or `tools/snap.sh`) renders screens to PNG files on sample data without opening a
+window:
+
+```powershell
+.\tools\snap.ps1 list                    # every registered shot
+.\tools\snap.ps1 dashboard-populated     # one shot  -> .snapshots\dashboard-populated@1x.png
+.\tools\snap.ps1 scanner 2               # every shot whose name starts with "scanner", at scale 2
+.\tools\snap.ps1 all
+```
+
+Shots are registered in each screen package's `ScreenShots` class.
+
+## Troubleshooting
+
+**"Packet capture needs Npcap" / "Npcap is not installed".** Install Npcap from npcap.com and
+restart TerraScope. If Npcap was installed with "Restrict Npcap driver's access to Administrators
+only", either run TerraScope as administrator or reinstall Npcap without that option.
+
+**"Nmap is not installed" / "Nmap was not found".** Install Nmap from nmap.org, or enter the path
+of `nmap.exe` in *Account & Settings > Engines*. TerraScope looks in the Program Files folders and
+on the `PATH`. The built-in engine works without Nmap.
+
+**Nmap: "needs raw network access" (OS detection, `-sS`, `-sU`, `--traceroute`).** These need
+administrator rights. Switch OS detection off and leave those options out: the connect scan works
+without special rights. Or start TerraScope as administrator.
+
+**The app does not start: `UnsatisfiedLinkError ... An Application Control policy has blocked
+this file`.** JavaFX unpacks its DLLs into `%USERPROFILE%\.openjfx\cache` on first start. Windows
+Smart App Control or an organisation's App Control policy can refuse to load DLLs from there.
+Ask whoever manages the policy to allow those files, or point JavaFX at a folder the policy
+allows with `-Djavafx.cachedir=<folder>`.
+
+**IntelliJ: "invalid source release: 25" or the run configuration has no SDK.** Set the project
+SDK to a JDK 25 (*File > Project Structure*).
+
+**Warnings about native access.** Start with `--enable-native-access=ALL-UNNAMED` as above; the
+run configurations and the jar's manifest already do.
