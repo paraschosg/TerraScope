@@ -1,0 +1,57 @@
+/* Scanner screen (DESIGN F3). Tokens only. */
+
+.ts-scanner { -fx-background-color:-ts-bg; }
+
+.ts-scan-top { -fx-background-color:-ts-bg; }
+.ts-scan-form { -fx-padding:16 24 12 24; -fx-spacing:12; }
+.ts-scan-form-row { -fx-spacing:16; }
+.ts-scan-custom {
+  -fx-background-color:-ts-border, -ts-surface; -fx-background-insets:0, 1; -fx-background-radius:8, 7;
+  -fx-padding:12 16 12 16;
+}
+.ts-plan-sentence { -fx-text-fill:-ts-text; -fx-graphic-text-gap:6; }
+.ts-plan-sentence.ts-plan-problem { -fx-text-fill:-ts-danger; }
+.ts-plan-sentence.ts-plan-problem .ikonli-font-icon { -fx-icon-color:-ts-danger; }
+.ts-command-line { -fx-text-fill:-ts-text-secondary; }
+.ts-engine-note { -fx-graphic-text-gap:6; }
+.ts-engine-note .ikonli-font-icon { -fx-icon-color:-ts-info; -fx-icon-size:16; }
+
+.ts-scan-feedback { -fx-padding:0 24 12 24; -fx-spacing:8; }
+
+.ts-scan-split {
+  -fx-background-color:-ts-border, -ts-surface; -fx-background-insets:0, 1 0 0 0; -fx-padding:1 0 0 0;
+}
+.ts-scan-left { -fx-background-color:-ts-surface; }
+.ts-radar-host { -fx-background-color:-ts-n25; }
+.ts-scan-progress {
+  -fx-padding:12 16 12 16;
+  -fx-background-color:-ts-border, -ts-surface; -fx-background-insets:0, 1 0 1 0;
+}
+.ts-progress-count { -fx-text-fill:-ts-text; }
+.ts-list-heading { -fx-padding:10 16 6 16; }
+.ts-scan-left > .list-view { -fx-padding:0; }
+.ts-list-placeholder { -fx-padding:16; -fx-text-alignment:center; }
+.ts-device-open { -fx-text-fill:-ts-text-secondary; }
+.list-view .list-cell:selected .ts-device-open { -fx-text-fill:-ts-text; }
+
+.ts-scan-right { -fx-background-color:-ts-surface; }
+.ts-host-detail { -fx-background-color:-ts-surface; }
+.ts-host-header { -fx-padding:16 24 8 24; }
+.ts-host-address { -fx-font-family:"Consolas"; -fx-font-weight:bold; -fx-font-size:20px; }
+.ts-os-evidence { -fx-padding:0 0 0 16; }
+.ts-host-content > .tab-pane { -fx-padding:0 0 0 0; }
+
+.ts-detail-page { -fx-padding:16 24 16 24; -fx-background-color:-ts-surface; }
+.ts-detail-block {
+  -fx-padding:0 0 12 0;
+  -fx-border-color:transparent transparent -ts-border transparent; -fx-border-width:0 0 1 0;
+}
+.ts-banner-text-block {
+  -fx-background-color:-ts-sunken; -fx-background-radius:4; -fx-padding:6 8 6 8; -fx-text-fill:-ts-text;
+}
+.ts-other-ports {
+  -fx-padding:8 16 8 16; -fx-alignment:center-left;
+  -fx-background-color:-ts-border, -ts-surface; -fx-background-insets:0, 1 0 0 0;
+}
+.ts-change-row { -fx-padding:4 0 4 0; }
+.ts-result-bar { -fx-background-color:-ts-border, -ts-surface; -fx-background-insets:0, 1 0 0 0; }
