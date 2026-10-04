@@ -13,7 +13,11 @@ final class AccountWords {
     static final String CONFIRM_WORD = "DELETE";
 
     /** What is recorded for an account, counted. */
-    record Counts(long scans, long devices, long captures) {
+    record Counts(long scans, long devices, long captures, long wifiSurveys) {
+
+        Counts(long scans, long devices, long captures) {
+            this(scans, devices, captures, 0);
+        }
     }
 
     private AccountWords() {
@@ -38,6 +42,8 @@ final class AccountWords {
         return Formats.plural(counts.scans(), "scan", "scans") + ", "
                 + Formats.plural(counts.devices(), "device", "devices") + ", "
                 + Formats.plural(counts.captures(), "capture summary", "capture summaries")
+                + (counts.wifiSurveys() > 0 ? ", " + Formats.plural(counts.wifiSurveys(), "Wi-Fi survey",
+                        "Wi-Fi surveys") : "")
                 + " and your usage history";
     }
 

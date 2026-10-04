@@ -21,12 +21,14 @@ import com.terrascope.core.Events.TerminalOpened;
 import com.terrascope.core.Events.TrafficTick;
 import com.terrascope.core.Events.ViewHidden;
 import com.terrascope.core.Events.ViewShown;
+import com.terrascope.core.Events.WifiSurveyed;
 import com.terrascope.core.Subscription;
 import com.terrascope.model.account.UserSettings;
 import com.terrascope.model.capture.CaptureSummary;
 import com.terrascope.model.insights.ActivityKind;
 import com.terrascope.model.inventory.Device;
 import com.terrascope.model.scan.ScanResult;
+import com.terrascope.model.wifi.WifiSurvey;
 
 import java.lang.System.Logger;
 import java.lang.System.Logger.Level;
@@ -59,7 +61,11 @@ import java.util.OptionalLong;
  *     its line in the activity log;</li>
  * <li>{@code recordUsage}: time spent per screen, terminal sessions with their command counts,
  *     sign-ins and notices;</li>
- * <li>{@code recordTerminalCommands}: the text of commands.</li>
+ * <li>{@code recordTerminalCommands}: the text of commands;</li>
+ * <li>{@code recordWifi}: Wi-Fi surveys (name, radio address, signal, channel and protection of
+ *     each radio heard), at most one per {@link #WIFI_EVERY}; the first survey after
+ *     {@link #WIFI_ACTIVITY_EVERY} without one also adds a line to the activity log. A survey
+ *     belongs to whoever is signed in when it arrives.</li>
  * </ul>
  *
  * <p><b>Threads.</b> Handlers run on the bus dispatcher thread and only queue work; storing
@@ -71,6 +77,10 @@ final class Recorder implements AutoCloseable {
 
     private static final Logger LOG = System.getLogger(Recorder.class.getName());
     private static final int SAVED_FILES_REMEMBERED = 256;
+    /** Surveys closer together than this are not stored again (auto-refresh runs every 10 s). */
+    static final Duration WIFI_EVERY = Duration.ofMinutes(1);
+    /** A stored survey adds a line to the activity log when the previous one is this much older. */
+    static final Duration WIFI_ACTIVITY_EVERY = Duration.ofHours(1);
 
     private record SessionOfAccount(long userId, String sessionId) {
     }
@@ -135,6 +145,7 @@ final class Recorder implements AutoCloseable {
             case ViewShown shown -> views.rebind(shown.viewId(), signedIn);
             case ViewHidden hidden -> onViewHidden(hidden);
             case Notified notified -> onNotified(notified);
+            case WifiSurveyed surveyed -> onWifiSurveyed(surveyed);
             default -> {
             }
         }
@@ -334,6 +345,32 @@ final class Recorder implements AutoCloseable {
                     ActivityText.shortened(event.message()),
                     event.advice() == null ? "" : ActivityText.shortened(event.advice()), null);
             return List.of(new RecordsChanged(RecordKind.ACTIVITY));
+        });
+    }
+
+    private void onWifiSurveyed(WifiSurveyed event) {
+        WifiSurvey survey = event.survey();
+        if (signedIn.isEmpty() || survey == null) {
+            return;
+        }
+        long userId = signedIn.getAsLong();
+        store("a Wi-Fi survey", userId, (connection, allowed) -> {
+            if (!allowed.recordWifi()) {
+                return List.of();
+            }
+            Optional<Instant> previous = records.wifi().latest(connection, userId);
+            if (previous.isPresent() && survey.takenAt().isBefore(previous.get().plus(WIFI_EVERY))) {
+                return List.of();
+            }
+            records.wifi().insert(connection, userId, survey);
+            List<AppEvent> announcements = new ArrayList<>();
+            announcements.add(new RecordsChanged(RecordKind.WIFI));
+            if (previous.isEmpty() || !survey.takenAt().isBefore(previous.get().plus(WIFI_ACTIVITY_EVERY))) {
+                records.activity().append(connection, userId, survey.takenAt(), ActivityKind.WIFI,
+                        ActivityText.wifiTitle(survey), ActivityText.wifiDetail(survey), null);
+                announcements.add(new RecordsChanged(RecordKind.ACTIVITY));
+            }
+            return announcements;
         });
     }
 

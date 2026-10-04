@@ -143,6 +143,11 @@ final class SampleHistory implements HistoryService {
         return accounts.currentRecords().map(records -> (long) records.captures().size()).orElse(0L);
     }
 
+    @Override
+    public long countWifiSurveys() {
+        return accounts.currentRecords().map(records -> (long) records.wifiSurveys().size()).orElse(0L);
+    }
+
     // Internals --------------------------------------------------------------------------------
 
     private List<AccountRecords.StoredScan> scansNewestFirst() {

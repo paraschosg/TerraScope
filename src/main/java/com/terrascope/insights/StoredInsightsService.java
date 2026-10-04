@@ -109,7 +109,9 @@ public final class StoredInsightsService implements InsightsService {
                 captured.packets(),
                 captured.bytes(),
                 terminals.size(),
-                terminals.stream().mapToLong(TerminalStore.Session::commandCount).sum());
+                terminals.stream().mapToLong(TerminalStore.Session::commandCount).sum(),
+                records.wifi().countSince(connection, userId, since),
+                records.wifi().networksSince(connection, userId, since));
 
         List<Instant> captureStarts = captures.stream().map(CaptureSummary::startedAt).toList();
         List<Instant> terminalStarts = terminals.stream().map(TerminalStore.Session::openedAt).toList();

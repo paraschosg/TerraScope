@@ -275,7 +275,7 @@ public final class HistoryView implements View, CommandTarget {
             case CAPTURES -> stale.add(Kind.CAPTURES);
             case DEVICES -> stale.add(Kind.DEVICES);
             case ALL -> stale.addAll(EnumSet.allOf(Kind.class));
-            case ACTIVITY -> {
+            case ACTIVITY, WIFI -> {
                 return;
             }
         }

@@ -55,6 +55,13 @@ public final class CanvasPainter implements Painter {
     }
 
     @Override
+    public void triangle(double x, double y, double half, Color fill) {
+        graphics.setFill(fill);
+        graphics.fillPolygon(new double[] {x, x + half * 1.15, x - half * 1.15},
+                new double[] {y - half * 1.1, y + half * 0.9, y + half * 0.9}, 3);
+    }
+
+    @Override
     public void line(double x0, double y0, double x1, double y1, double width, Color stroke) {
         graphics.setStroke(stroke);
         graphics.setLineWidth(width);

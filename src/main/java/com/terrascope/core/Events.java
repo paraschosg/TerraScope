@@ -10,6 +10,7 @@ import com.terrascope.model.inventory.Device;
 import com.terrascope.model.scan.Host;
 import com.terrascope.model.scan.ScanRequest;
 import com.terrascope.model.scan.ScanResult;
+import com.terrascope.model.wifi.WifiSurvey;
 
 import java.nio.file.Path;
 import java.time.Duration;
@@ -111,6 +112,15 @@ public final class Events {
     public record TerminalClosed(String terminalId, Instant at, int commandCount) implements AppEvent {
     }
 
+    // Nearby networks --------------------------------------------------------------------------
+
+    /**
+     * A passive Wi-Fi survey was taken. Published by the {@code WirelessService} for every
+     * survey, whether the user asked for it or the screen refreshed it by itself.
+     */
+    public record WifiSurveyed(WifiSurvey survey) implements AppEvent {
+    }
+
     // Usage ------------------------------------------------------------------------------------
 
     public record ViewShown(String viewId, Instant at) implements AppEvent {
@@ -137,11 +147,11 @@ public final class Events {
     /**
      * Stored data changed; screens showing that kind of record should reload. The recorder
      * publishes SCANS and DEVICES after storing a scan, CAPTURES after storing or updating a
-     * capture summary, and ACTIVITY after every activity entry. Deleting publishes the kind that
-     * was deleted; deleting all recorded data publishes ALL.
+     * capture summary, WIFI after storing a Wi-Fi survey, and ACTIVITY after every activity
+     * entry. Deleting publishes the kind that was deleted; deleting all recorded data publishes ALL.
      */
     public record RecordsChanged(RecordKind kind) implements AppEvent {
     }
 
-    public enum RecordKind { SCANS, CAPTURES, DEVICES, ACTIVITY, ALL }
+    public enum RecordKind { SCANS, CAPTURES, DEVICES, WIFI, ACTIVITY, ALL }
 }

@@ -12,6 +12,7 @@ import javafx.scene.paint.Color;
 import javafx.scene.paint.PhongMaterial;
 import javafx.scene.shape.Box;
 import javafx.scene.shape.CullFace;
+import javafx.scene.shape.Cylinder;
 import javafx.scene.shape.MeshView;
 import javafx.scene.shape.Shape3D;
 import javafx.scene.shape.Sphere;
@@ -51,6 +52,8 @@ public final class MapWorld3D {
     public static final double FRESH_RING_REACH = 1.8;
     /** The hollow ground ring of a dimmed host has this many radii of the full-size host. */
     public static final double DIMMED_RING_REACH = 1.15;
+    /** The hollow ground ring of a node with the {@link MapNode.Marker#RING} cue, in radii. */
+    public static final double MARKER_RING_REACH = 1.8;
 
     private static final double FRESH_RING_BAND = 0.25;
     private static final double DIMMED_RING_BAND = 0.12;
@@ -72,6 +75,7 @@ public final class MapWorld3D {
             Materials.radialFalloff(64, ScenePalette.SHADOW, ScenePalette.SHADOW_ALPHA)));
     private final MeshView freshRings = decal(materials.unlit(ScenePalette.ACCENT_MARK));
     private final MeshView dimmedRings = decal(materials.unlit(ScenePalette.HOST_OFFLINE));
+    private final MeshView markerRings = decal(materials.unlit(ScenePalette.HOST_OFFLINE));
     private final MeshView selectionRing = decal(materials.unlit(ScenePalette.ACCENT_MARK));
     private final Scale selectionRingSize = new Scale(1, 1, 1);
     private final Translate selectionRingPlace = new Translate();
@@ -101,7 +105,7 @@ public final class MapWorld3D {
         beacon.setMesh(Meshes.annulus(0.95, 1.0, 96));
         beacon.getTransforms().setAll(beaconPlace, beaconSize);
         beacon.setVisible(false);
-        world.ground().getChildren().addAll(groundRings, shadows, dimmedRings, freshRings, selectionRing, beacon);
+        world.ground().getChildren().addAll(groundRings, shadows, dimmedRings, markerRings, freshRings, selectionRing, beacon);
 
         links.setMaterial(Materials.unlitStrip(ScenePalette.LINK, ScenePalette.LINK_ACTIVE));
         links.setCullFace(CullFace.NONE);
@@ -270,7 +274,7 @@ public final class MapWorld3D {
         while (existing.hasNext()) {
             Map.Entry<String, Shape3D> entry = existing.next();
             MapNode node = wanted.get(entry.getKey());
-            if (node == null || isBox(node) != entry.getValue() instanceof Box) {
+            if (node == null || !kindMatches(node, entry.getValue())) {
                 world.nodes().getChildren().remove(entry.getValue());
                 existing.remove();
             }
@@ -278,7 +282,9 @@ public final class MapWorld3D {
         for (MapNode node : shownNodes) {
             Shape3D shape = shapes.get(node.id());
             if (shape == null) {
-                shape = isBox(node) ? new Box() : new Sphere(1, node.key() ? KEY_DIVISIONS : HOST_DIVISIONS);
+                shape = isBox(node) ? new Box()
+                        : node.marker() == MapNode.Marker.TRIANGLE ? new Cylinder(1, 1, 3)
+                        : new Sphere(1, node.key() ? KEY_DIVISIONS : HOST_DIVISIONS);
                 shape.setUserData(node.id());
                 shapes.put(node.id(), shape);
                 world.nodes().getChildren().add(shape);
@@ -300,6 +306,9 @@ public final class MapWorld3D {
             if (sphere.getRadius() != radius) {
                 sphere.setRadius(radius);
             }
+        } else if (shape instanceof Cylinder prism && prism.getRadius() != radius * 1.25) {
+            prism.setRadius(radius * 1.25);
+            prism.setHeight(radius * 1.8);
         } else if (shape instanceof Box box && box.getWidth() != 2 * radius) {
             box.setWidth(2 * radius);
             box.setHeight(2 * radius);
@@ -324,6 +333,7 @@ public final class MapWorld3D {
         double[] half = new double[count];
         List<MapNode> fresh = new ArrayList<>();
         List<MapNode> dimmed = new ArrayList<>();
+        List<MapNode> ringed = new ArrayList<>();
         for (int i = 0; i < count; i++) {
             MapNode node = shownNodes.get(i);
             x[i] = node.x();
@@ -333,11 +343,14 @@ public final class MapWorld3D {
                 fresh.add(node);
             } else if (node.dimmed()) {
                 dimmed.add(node);
+            } else if (node.marker() == MapNode.Marker.RING) {
+                ringed.add(node);
             }
         }
         fill(shadows, count == 0 ? null : Meshes.groundQuads(x, z, half));
         fill(freshRings, statusRings(fresh, FRESH_RING_REACH, FRESH_RING_BAND));
         fill(dimmedRings, statusRings(dimmed, DIMMED_RING_REACH, DIMMED_RING_BAND));
+        fill(markerRings, statusRings(ringed, MARKER_RING_REACH, DIMMED_RING_BAND));
     }
 
     private TriangleMesh statusRings(List<MapNode> nodes, double reach, double band) {
@@ -380,6 +393,9 @@ public final class MapWorld3D {
 
     /** The colour of a node by role and state. */
     public static Color colourOf(MapNode node) {
+        if (node.look() != null) {
+            return node.look().ink();
+        }
         return switch (node.role()) {
             case GATEWAY, GROUP -> ScenePalette.GATEWAY;
             case THIS_COMPUTER -> ScenePalette.THIS_COMPUTER;
@@ -389,6 +405,13 @@ public final class MapWorld3D {
                 case OFFLINE, UNKNOWN -> ScenePalette.HOST_OFFLINE;
             };
         };
+    }
+
+    private static boolean kindMatches(MapNode node, Shape3D shape) {
+        if (isBox(node)) {
+            return shape instanceof Box;
+        }
+        return node.marker() == MapNode.Marker.TRIANGLE ? shape instanceof Cylinder : shape instanceof Sphere;
     }
 
     private static boolean isBox(MapNode node) {

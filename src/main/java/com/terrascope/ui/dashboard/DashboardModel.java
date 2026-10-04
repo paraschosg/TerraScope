@@ -212,6 +212,14 @@ final class DashboardModel {
      * knows, whatever the period, and marks as new those first seen in the last seven days and not
      * marked as known ({@link Device#recent()}); the caption says exactly that.
      */
+    /** " · 12 Wi-Fi networks nearby" after the map caption, or empty when no survey was recorded in the period. */
+    static String wifiSuffix(com.terrascope.model.insights.Totals totals) {
+        if (totals.wifiSurveys() == 0 || totals.wifiNetworks() == 0) {
+            return "";
+        }
+        return " · " + Formats.plural(totals.wifiNetworks(), "Wi-Fi network", "Wi-Fi networks") + " nearby";
+    }
+
     static String mapCaption(List<Device> devices) {
         if (devices.isEmpty()) {
             return "No devices yet";

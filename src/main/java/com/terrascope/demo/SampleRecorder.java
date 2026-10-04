@@ -29,6 +29,7 @@ import com.terrascope.model.scan.ScanResult;
 import java.time.Duration;
 import java.time.Instant;
 import java.util.HashMap;
+import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 
@@ -79,6 +80,7 @@ final class SampleRecorder implements AutoCloseable {
                 }
             }
             case SettingsChanged changed -> settingsChanged(changed);
+            case com.terrascope.core.Events.WifiSurveyed surveyed -> wifiSurveyed(surveyed.survey());
             default -> {
             }
         }
@@ -187,6 +189,24 @@ final class SampleRecorder implements AutoCloseable {
         AccountRecords records = records(owner);
         if (records != null && accounts.settingsOf(owner).recordUsage()) {
             records.visit(hidden.viewId(), hidden.at().minus(hidden.shownFor()), hidden.shownFor());
+        }
+    }
+
+    private void wifiSurveyed(com.terrascope.model.wifi.WifiSurvey survey) {
+        AccountRecords records = records(signedInUser);
+        if (records == null || !accounts.settingsOf(signedInUser).recordWifi()) {
+            return;
+        }
+        List<com.terrascope.model.wifi.WifiSurvey> stored = records.wifiSurveys();
+        Instant previous = stored.isEmpty() ? null : stored.getLast().takenAt();
+        if (previous != null && survey.takenAt().isBefore(previous.plus(Duration.ofMinutes(1)))) {
+            return;
+        }
+        records.storeWifi(survey);
+        events.publish(new RecordsChanged(RecordKind.WIFI));
+        if (previous == null || !survey.takenAt().isBefore(previous.plus(Duration.ofHours(1)))) {
+            log(signedInUser, survey.takenAt(), ActivityKind.WIFI, SampleWireless.activityTitle(survey),
+                    SampleWireless.activityDetail(survey), null);
         }
     }
 

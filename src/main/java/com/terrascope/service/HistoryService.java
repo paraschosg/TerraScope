@@ -66,4 +66,12 @@ public interface HistoryService {
      * is signed in. Reads storage: call off the JavaFX thread.
      */
     long countCaptures();
+
+    /**
+     * How many Wi-Fi surveys the current account has recorded; 0 while nobody is signed in.
+     * Reads storage: call off the JavaFX thread.
+     */
+    default long countWifiSurveys() {
+        return 0;
+    }
 }

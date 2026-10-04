@@ -96,6 +96,8 @@ public final class DashboardView implements View {
     private final Card newDevices = new Card("Newly seen devices");
     private final Card activity = new Card("Recent activity");
     private final Label mapCaption = new Label();
+    private String devicesCaption = "";
+    private String wifiSuffix = "";
     private final TopologyScene scene;
 
     private Loaded loaded;
@@ -304,6 +306,8 @@ public final class DashboardView implements View {
             tiles.get(i).setValue(stats.get(i).value());
             tiles.get(i).setDelta(stats.get(i).delta());
         }
+        wifiSuffix = DashboardModel.wifiSuffix(summary.totals());
+        showMapCaption();
         if (data.firstRun()) {
             body.setContent(startHere);
             return;
@@ -319,12 +323,17 @@ public final class DashboardView implements View {
     private void showMap(MapData data) {
         knownDevices = data.devices();
         scene.setGraph(data.graph());
-        mapCaption.setText(DashboardModel.mapCaption(data.devices()));
-        map.setAccessibleText("Network map, " + mapCaption.getText() + ". Opens Topology");
+        devicesCaption = DashboardModel.mapCaption(data.devices());
+        showMapCaption();
         map.showContent();
         if (loaded != null && !loaded.firstRun()) {
             fillTalkers(loaded.summary().topTalkers());
         }
+    }
+
+    private void showMapCaption() {
+        mapCaption.setText(devicesCaption + (devicesCaption.isEmpty() ? "" : wifiSuffix));
+        map.setAccessibleText("Network map, " + mapCaption.getText() + ". Opens Topology");
     }
 
     private void fillProtocols() {

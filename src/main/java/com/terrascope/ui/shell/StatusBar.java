@@ -173,6 +173,9 @@ final class StatusBar {
         if (settings.recordCaptureSummaries()) {
             parts.add("summaries");
         }
+        if (settings.recordWifi()) {
+            parts.add("Wi-Fi");
+        }
         if (settings.recordUsage()) {
             parts.add("usage");
         }

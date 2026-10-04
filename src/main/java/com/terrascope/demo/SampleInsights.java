@@ -71,6 +71,8 @@ final class SampleInsights implements InsightsService {
         List<AccountRecords.TerminalUse> terminals = records.terminals().stream()
                 .filter(use -> !use.openedAt().isBefore(start)).toList();
 
+        List<com.terrascope.model.wifi.WifiSurvey> wifi = records.wifiSurveys().stream()
+                .filter(survey -> !survey.takenAt().isBefore(start)).toList();
         long openPorts = seen.stream().mapToLong(device -> device.openPorts().size()).sum();
         long newlyOpen = 0;
         for (AccountRecords.StoredDevice device : records.devices()) {
@@ -86,7 +88,9 @@ final class SampleInsights implements InsightsService {
         Totals totals = new Totals(scans.size(), seen.size(), fresh.size(), openPorts, newlyOpen, findings.size(),
                 captures.size(), captures.stream().mapToLong(CaptureSummary::packets).sum(),
                 captures.stream().mapToLong(CaptureSummary::bytes).sum(), terminals.size(),
-                terminals.stream().mapToLong(AccountRecords.TerminalUse::commands).sum());
+                terminals.stream().mapToLong(AccountRecords.TerminalUse::commands).sum(),
+                wifi.size(), wifi.stream().flatMap(survey -> survey.networks().stream())
+                        .map(com.terrascope.model.wifi.WifiNetwork::id).distinct().count());
 
         return new InsightsSummary(period, totals,
                 days(period, now, records, scans, captures, terminals),

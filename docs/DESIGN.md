@@ -325,11 +325,11 @@ Window default 1440 x 900, minimum 1100 x 700, native title bar.
 
 | Region | Size, surface | Content |
 |---|---|---|
-| Sidebar `ts-sidebar` | 232, collapsed 56 (automatic below 1280 wide); sunken | brand row 56, six nav items; Account & Settings, Collapse at the bottom |
+| Sidebar `ts-sidebar` | 232, collapsed 56 (automatic below 1280 wide); sunken | brand row 56, seven nav items; Account & Settings, Collapse at the bottom |
 | Top bar `ts-topbar` | h 48; bg | screen title `ts-title`; account button (menu: Account & Settings, Sign out) |
 | Status bar `ts-statusbar` | h 28; sunken | `ts-caption`. Left: activity as mark + words, engine, capture driver. Right: "Recording: scans, devices, summaries" |
 
-Shortcuts: `Ctrl+1..7` screens, `Ctrl+B` sidebar, `Ctrl+Enter` start scan, `Ctrl+E` start or stop capture,
+Shortcuts: `Ctrl+1..8` screens (in navigation order, Account & Settings last), `Ctrl+B` sidebar, `Ctrl+Enter` start scan, `Ctrl+E` start or stop capture,
 `Ctrl+/` display filter, `Esc` close.
 
 ```
@@ -339,6 +339,7 @@ Shortcuts: `Ctrl+1..7` screens, `Ctrl+B` sidebar, `Ctrl+Enter` start scan, `Ctrl
 |   @ Scanner    |                                         |
 |   ~ Capture    |            CONTENT  -ts-bg              |
 |   * Topology   |                                         |
+|   ) Nearby     |                                         |
 |   > Terminal   |                                         |
 |   = History    |                                         |
 |   o Account    |                                         |
@@ -478,6 +479,41 @@ Settings apply at once; an inline "Saved" shows for 2 s. Your data: counts, "Exp
 "Delete my data…", "Delete my account…". Engines: Nmap path, shell path, terminal font size. Capture: stop at
 N packets (default 1 000 000). Appearance: Reduce motion `[ Off | On ]`.
 
+**F9. Nearby networks** — padding 0; drawer 340 on selection; bottom row 300-384 high (half the screen).
+
+```
+| [Rescan] Auto-refresh every 10 s (O==) Off | (*) Wi-Fi · Connected to Home   10 networks · 11:41:00 (eye) Recorded |
+| (i) TerraScope only listens. It does not connect to or probe these networks.             |
++------------------------------------------------------------------------+-----------------+
+| NETWORK          SECURITY     SIGNAL         BAND        CH     APS  VENDOR  LAST SEEN | Kafeneio Guest x|
+| > Home (*)Conn.  (*) WPA2/3   ==== -48 dBm   2.4 + 5 GHz 6, 36  2    Ubiq.   now       | (*) Heard now   |
+|   |- 02:..:01    (*) WPA2/3   ==== -48 dBm   5 GHz       36·80  W6   Ubiq.             | ( ) Open        |
+|   Cafe Guest     ( ) Open     ==   -75 dBm   2.4 GHz     11     1    DrayTek now       | /!\ No password |
+|   Old-Router     /!\ WEP      =    -80 dBm   2.4 GHz     1      1    Netgear 3 min ago | SIGNAL, BAND    |
++-----------------------------------------+------------------+                           | ACCESS POINTS   |
+| Channels          [*2.4 GHz*|5|6]      | Signal map (3D)   |                           | Heard by        |
+| ch 1  ====------   2 networks · least  |    o   o          |                           | listening only. |
+| ch 6 [=========]   4 networks · yours  |  o [You] o       |                           |                 |
+| Your network is on channel 6, shared   |     o-yours      |                           |                 |
+| with 3 other networks. Channel 1 ...    | key: bands, shapes|                           |                 |
+```
+
+The table is dense (26 px), sortable on every column, default strongest first; networks with several radios
+unfold with the chevron, Right/Left or a double-click. A network not heard any more stays for ten minutes in
+secondary text with its "Last seen". Below 820 px of table, Vendor and Last seen step aside. Security is a chip:
+disc WPA2/WPA2-WPA3/WPA3/Enterprise (success), half disc WPA (warning), ring Open (warning), triangle WEP (danger).
+The channel chart is horizontal bars per channel in the band's ink (2.4 GHz viz-1, 5 GHz viz-2, 6 GHz viz-5);
+"your network" and "least crowded" are words, the own channel also has an accent-mark outline. The sentence under
+it recommends only 1, 6 or 11 on 2.4 GHz and prefers channels without radar detection on 5 GHz; it never suggests
+moving when nobody shares your channel. Auto-refresh is off by default and stops while the screen is hidden.
+
+| State | Headline | Body | Button |
+|---|---|---|---|
+| Wi-Fi off | Wi-Fi is off | Wi-Fi is turned off. Turn Wi-Fi on (and flight mode off) in the quick settings, then rescan. | Check again |
+| No adapter | No Wi-Fi adapter | This computer has no Wi-Fi adapter. Nearby networks needs a Wi-Fi adapter. … | Check again |
+| Location blocked | Windows withholds the list of nearby networks. | Windows hides nearby networks from apps without location access. Open Settings › Privacy & security › Location, turn on Location services and "Let desktop apps access your location", then rescan. | Check again |
+| Nothing heard | No networks heard | Your Wi-Fi adapter is listening but heard no networks. If Windows hides nearby networks, allow location access in Settings › Privacy & security › Location, then rescan. | Rescan |
+
 ## G. 3D moments
 
 All scenes reuse geometry the spike rendered on the target machine.
@@ -500,6 +536,7 @@ All scenes reuse geometry the spike rendered on the target machine.
 | **Topology** `TopologyScene` | `TopologyGraph`: role, status, `weight` (radius 5 + 6 x weight), `group` (sector); `pulse(from, to, family)` during capture | ground rings at r 120, 220, 320, 420, contact shadows. Gateway at the centre; ring 1: this computer and `GROUP` hubs; hosts on rings 2-4 in their group's sector, 34 apart, stable by id (one group: hosts start on ring 1). Camera pitch -32, yaw 18 | gateway beacon: a ring grows to r 120 in 2.4 s, fading 0.35 to 0, every 6 s ("the map is live"). The camera never drifts | hover: label. Click: select, detail opens. Double-click: activate. Drag: orbit (pitch -10 to -85). Wheel: zoom. Reset view | no beacon, no pulses; active links thicker, refreshed each second; camera cuts | **600 nodes hard cap**, aggregate into `GROUP` above; 40 labels; 200 pulses; 60 fps |
 | **Scan progress** `ScanProgressScene` | fraction done. Per device: bearing = position of the address in the range, ring = 1 + (index mod 4), radius = 6 + 0.5 x open ports (max 12), fresh = new material + ripple | tilted disc r 400, 4 range rings, rim, 12 spokes; hub sphere r 13; sweep = 75 degree sector, alpha-gradient texture; blips on 16-unit stems; rim arc (r 394-400) from 0 to fraction x 360 degrees. Camera fixed: pitch -42, yaw -20 | scanning: sweep turns once per 4 s; a blip grows in 0.45 s; a ripple runs r 14 to 60 in 1.2 s (6 pooled). Not scanning: sweep hidden, nothing moves | hover: label. Click: select the device in the list | no sweep, no ripples; rim arc still updates | 254 blips, cluster above; 60 fps |
 | **Live capture** `TrafficScene` | `FlowSample` ticks (at most 10 per second): who talks to whom, how much, which family | this computer at the centre; peers on ring 1 (r 120, private) and ring 2 (r 220, public), bearing = stable hash of the address, radius by share of bytes in the last 10 s. A link leaves after 10 s of silence. One pulse per active link per tick, family colour | none; a quiet network is a still picture. Stopped: frozen | hover: address and rate. Click: display filter `ip.addr == <address>` | no pulses; active links thick, rate label each second | 40 peers (rest in one "Other" hub), 80 pulses; pulses pause while the packet list needs over 16 ms per frame |
+| **Signal map** `SignalScene` | nearby Wi-Fi networks of the latest survey | this computer (box) at the centre; one ring per 10 dB from -50 to -90 dBm, a network's distance from its strongest radio's signal (stronger = closer); bearing = stable hash of that radio's BSSID; the connected network in front, joined to the centre, labelled "yours". Colour = band of the strongest radio (2.4 GHz `#A85A38`, 5 GHz `#5C85A3`, 6 GHz `#1F6B69`); shape = protection: sphere WPA2 or better, three-sided prism WEP/WPA, sphere with a hollow ground ring open. Camera fixed: pitch -40, yaw 18 | none; a new survey moves markers, nothing else moves | hover: label. Click: select, drawer opens | same (there is no motion) | 40 networks, the strongest |
 | **Dashboard card** | known devices at a glance | `TopologyScene.setCompact(true)`, 336 x 220, gateway label only | none; `play()` is never called | click opens Topology | same | no timer |
 
 Materials (`Palette`). Lit = diffuse + specular `#595959`, power 24. Unlit = diffuse and specular `#000000`, colour in the self-illumination map.
@@ -549,7 +586,7 @@ An icon stands alone only in toolbars, with tooltip and `accessibleText`. Glyphs
 
 | Use | Icons (`fth-` prefix) |
 |---|---|
-| Navigation | grid (Dashboard), crosshair (Scanner), activity (Capture), share-2 (Topology), terminal, clock (History & Devices), settings (Account & Settings), chevrons-left, chevrons-right, user |
+| Navigation | grid (Dashboard), crosshair (Scanner), activity (Capture), share-2 (Topology), wifi (Nearby networks), terminal, clock (History & Devices), settings (Account & Settings), chevrons-left, chevrons-right, user |
 | Actions | play, square (stop), refresh-cw, download, folder, save, filter, copy, edit-2, trash-2, plus, x, check, more-horizontal, sliders, corner-down-right (insert command), log-out, search |
 | Disclosure | chevron-right, chevron-down, arrow-right, arrow-up-right (sent), arrow-down-left (received), sidebar |
 | Status | check-circle, alert-triangle, alert-circle, info, lock, eye, eye-off, shield |
@@ -612,6 +649,7 @@ everything, or delete everything."
 | Scans (`recordScans`) | On | Targets, devices found, open ports, services and findings. |
 | Device inventory (`recordDevices`) | On | One entry per device seen: address, MAC, vendor, name, open ports, first and last seen. |
 | Capture summaries (`recordCaptureSummaries`) | On | Counts, protocol mix, top talkers and duration of each capture. Never the packets themselves. |
+| Nearby Wi-Fi networks (`recordWifi`) | On | Names, signal and security of nearby Wi-Fi networks. Nothing is sent to them. |
 | Tool usage (`recordUsage`) | On | Which tool you used, when, and for how long. |
 | Terminal commands (`recordTerminalCommands`) | **Off** | The text of commands you run. Off by default because commands can contain passwords. |
 

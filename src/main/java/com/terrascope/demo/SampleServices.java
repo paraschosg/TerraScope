@@ -19,7 +19,8 @@ import java.util.Objects;
 
 /**
  * Every service interface implemented in memory around one believable home-office network
- * (192.168.1.0/24, 31 devices, 16 scans and 9 captures over the last weeks), for
+ * (192.168.1.0/24, 31 devices, 16 scans and 9 captures over the last weeks, a dozen Wi-Fi
+ * networks nearby), for
  * {@code -Dterrascope.demo=true}, screen development and screenshots.
  *
  * <p>The sample world is built relative to {@link SampleTime#now()} when the services are created,
@@ -50,6 +51,7 @@ public final class SampleServices implements AutoCloseable {
     private final SampleInventory inventory;
     private final SampleInsights insights;
     private final SampleTerminalService terminals;
+    private final SampleWireless wireless;
 
     private SampleServices(SampleTime time, EventBus events) {
         this.time = Objects.requireNonNull(time);
@@ -68,6 +70,7 @@ public final class SampleServices implements AutoCloseable {
         this.insights = new SampleInsights(accounts, time, ZoneId.systemDefault());
         this.terminals = new SampleTerminalService(events, settings, time,
                 new TerminalScript(world.devices(), network.neighbors()));
+        this.wireless = new SampleWireless(events, time);
     }
 
     /** Builds the sample services on {@code events}; nobody is signed in. */
@@ -102,6 +105,7 @@ public final class SampleServices implements AutoCloseable {
                 .inventory(inventory)
                 .insights(insights)
                 .terminals(terminals)
+                .wireless(wireless)
                 .closeOnExit(this)
                 .build();
     }
@@ -164,6 +168,10 @@ public final class SampleServices implements AutoCloseable {
 
     public TerminalService terminals() {
         return terminals;
+    }
+
+    public SampleWireless wireless() {
+        return wireless;
     }
 
     /** Stops every simulation and releases the sample terminals. Idempotent. */

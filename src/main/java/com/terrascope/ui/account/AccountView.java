@@ -92,6 +92,8 @@ public final class AccountView implements View {
                 "One entry per device seen: address, MAC, vendor, name, open ports, first and last seen."),
         CAPTURE_SUMMARIES("Capture summaries",
                 "Counts, protocol mix, top talkers and duration of each capture. Never the packets themselves."),
+        WIFI("Nearby Wi-Fi networks",
+                "Names, signal and security of nearby Wi-Fi networks. Nothing is sent to them."),
         USAGE("Tool usage", "Which tool you used, when, and for how long."),
         TERMINAL_COMMANDS("Terminal commands",
                 "The text of commands you run. Off by default because commands can contain passwords.");
@@ -109,6 +111,7 @@ public final class AccountView implements View {
                 case SCANS -> s.recordScans();
                 case DEVICES -> s.recordDevices();
                 case CAPTURE_SUMMARIES -> s.recordCaptureSummaries();
+                case WIFI -> s.recordWifi();
                 case USAGE -> s.recordUsage();
                 case TERMINAL_COMMANDS -> s.recordTerminalCommands();
             };
@@ -119,6 +122,7 @@ public final class AccountView implements View {
                 case SCANS -> b.recordScans(on);
                 case DEVICES -> b.recordDevices(on);
                 case CAPTURE_SUMMARIES -> b.recordCaptureSummaries(on);
+                case WIFI -> b.recordWifi(on);
                 case USAGE -> b.recordUsage(on);
                 case TERMINAL_COMMANDS -> b.recordTerminalCommands(on);
             };
@@ -433,7 +437,8 @@ public final class AccountView implements View {
         VBox export = section("Export my data",
                 "Writes everything recorded for your account to one JSON file in a folder you choose.", exportButton);
         VBox wipe = section("Delete my data",
-                "Removes scans, devices, capture summaries and activity. Your account and its settings stay.",
+                "Removes scans, devices, capture summaries, Wi-Fi surveys and activity. Your account and its "
+                        + "settings stay.",
                 deleteData);
         VBox remove = section("Delete my account",
                 "Removes your account and everything recorded for it, then signs you out.", deleteAccount);
@@ -682,7 +687,8 @@ public final class AccountView implements View {
         work.run(() -> new AccountWords.Counts(
                 history.countScans(),
                 inventory.countDevices(),
-                history.countCaptures()), loaded -> {
+                history.countCaptures(),
+                history.countWifiSurveys()), loaded -> {
             counts = loaded;
             countsStale = false;
             countsText.setText("Recorded for your account: " + AccountWords.recorded(loaded) + ".");

@@ -38,6 +38,7 @@ public final class Shots {
             "com.terrascope.ui.scan",
             "com.terrascope.ui.capture",
             "com.terrascope.ui.topology",
+            "com.terrascope.ui.nearby",
             "com.terrascope.ui.terminal",
             "com.terrascope.ui.history",
             "com.terrascope.ui.account",

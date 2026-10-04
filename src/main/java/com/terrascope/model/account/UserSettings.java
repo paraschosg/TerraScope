@@ -17,6 +17,8 @@ import com.terrascope.model.scan.ScanTiming;
  * @param maxPacketsPerCapture    a live capture stops by itself at this many packets
  * @param terminalShell           path of the shell; blank = Windows PowerShell
  * @param terminalFontSize        in points, 9..24
+ * @param recordWifi              keep names, signal and security of nearby Wi-Fi networks from
+ *                                passive surveys
  */
 public record UserSettings(
         boolean recordScans,
@@ -29,7 +31,8 @@ public record UserSettings(
         ScanTiming defaultTiming,
         int maxPacketsPerCapture,
         String terminalShell,
-        int terminalFontSize) {
+        int terminalFontSize,
+        boolean recordWifi) {
 
     public static final int DEFAULT_MAX_PACKETS = 1_000_000;
 
@@ -41,9 +44,18 @@ public record UserSettings(
         terminalFontSize = Math.clamp(terminalFontSize, 9, 24);
     }
 
+    /** Without the Wi-Fi switch, which is then on (its default). */
+    public UserSettings(boolean recordScans, boolean recordDevices, boolean recordCaptureSummaries,
+                        boolean recordUsage, boolean recordTerminalCommands, boolean reducedMotion, String nmapPath,
+                        ScanTiming defaultTiming, int maxPacketsPerCapture, String terminalShell,
+                        int terminalFontSize) {
+        this(recordScans, recordDevices, recordCaptureSummaries, recordUsage, recordTerminalCommands, reducedMotion,
+                nmapPath, defaultTiming, maxPacketsPerCapture, terminalShell, terminalFontSize, true);
+    }
+
     public static UserSettings defaults() {
         return new UserSettings(true, true, true, true, false, false, "", ScanTiming.POLITE,
-                DEFAULT_MAX_PACKETS, "", 13);
+                DEFAULT_MAX_PACKETS, "", 13, true);
     }
 
     public Builder toBuilder() {
@@ -62,6 +74,7 @@ public record UserSettings(
         private int maxPacketsPerCapture;
         private String terminalShell;
         private int terminalFontSize;
+        private boolean recordWifi;
 
         private Builder(UserSettings from) {
             this.recordScans = from.recordScans;
@@ -75,6 +88,7 @@ public record UserSettings(
             this.maxPacketsPerCapture = from.maxPacketsPerCapture;
             this.terminalShell = from.terminalShell;
             this.terminalFontSize = from.terminalFontSize;
+            this.recordWifi = from.recordWifi;
         }
 
         public Builder recordScans(boolean value) {
@@ -132,10 +146,15 @@ public record UserSettings(
             return this;
         }
 
+        public Builder recordWifi(boolean value) {
+            this.recordWifi = value;
+            return this;
+        }
+
         public UserSettings build() {
             return new UserSettings(recordScans, recordDevices, recordCaptureSummaries, recordUsage,
                     recordTerminalCommands, reducedMotion, nmapPath, defaultTiming, maxPacketsPerCapture,
-                    terminalShell, terminalFontSize);
+                    terminalShell, terminalFontSize, recordWifi);
         }
     }
 }

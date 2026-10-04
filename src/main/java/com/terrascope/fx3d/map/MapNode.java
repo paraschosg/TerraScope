@@ -2,6 +2,7 @@ package com.terrascope.fx3d.map;
 
 import com.terrascope.model.topology.NodeRole;
 import com.terrascope.model.topology.NodeStatus;
+import javafx.scene.paint.Color;
 
 import java.util.Objects;
 
@@ -14,6 +15,8 @@ import java.util.Objects;
  * @param detail second part of the label of a hovered, selected or noted node; may be empty
  * @param radius radius of the sphere, or half the side of the box of this computer
  * @param noted  true = always carries its label with its detail
+ * @param look   own colour and shape instead of those of its role and state; null for the
+ *               standard look (every map but the signal map)
  */
 public record MapNode(
         String id,
@@ -25,7 +28,32 @@ public record MapNode(
         double z,
         double height,
         double radius,
-        boolean noted) {
+        boolean noted,
+        Look look) {
+
+    /** The shape cue of a node with its own look. */
+    public enum Marker {
+        /** A sphere: the standard host. */
+        DISC,
+        /** A three-sided prism; flat: a triangle. */
+        TRIANGLE,
+        /** A sphere with a hollow ring on the ground; flat: a disc inside a ring. */
+        RING
+    }
+
+    /** A node's own colour and shape cue. */
+    public record Look(Color ink, Marker marker) {
+        public Look {
+            Objects.requireNonNull(ink, "ink");
+            Objects.requireNonNull(marker, "marker");
+        }
+    }
+
+    /** With the standard look of its role and state. */
+    public MapNode(String id, String label, String detail, NodeRole role, NodeStatus status, double x, double z,
+                   double height, double radius, boolean noted) {
+        this(id, label, detail, role, status, x, z, height, radius, noted, null);
+    }
 
     public MapNode {
         Objects.requireNonNull(id, "id");
@@ -77,6 +105,11 @@ public record MapNode(
     /** The radius the node is drawn with. */
     public double drawnRadius() {
         return dimmed() ? radius * DIMMED : radius;
+    }
+
+    /** The shape cue: {@link Marker#DISC} unless the node has its own look. */
+    public Marker marker() {
+        return look == null ? Marker.DISC : look.marker();
     }
 
     /** True for the nodes whose label is always on: gateway, this computer and hubs. */
