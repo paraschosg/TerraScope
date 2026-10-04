@@ -13,12 +13,12 @@
 }
 
 /* List rows inside cards */
-.ts-dash-item { -fx-padding: 4 8 4 8; -fx-min-height: 32; -fx-spacing: 8; }
+.ts-dash-item { -fx-padding: 2 8 2 8; -fx-min-height: 32; -fx-spacing: 8; }
 .button.ts-dash-link {
   -ts-btn-fill: transparent; -ts-btn-border: transparent;
   -fx-background-radius: 4, 4;
   -fx-min-height: 32; -fx-pref-height: -1; -fx-max-height: -1;
-  -fx-padding: 3 8 3 8;
+  -fx-padding: 2 8 2 8;
   -fx-alignment: center-left;
 }
 .button.ts-dash-link:hover { -ts-btn-fill: -ts-hover; }

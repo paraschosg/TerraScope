@@ -1,6 +1,5 @@
 package com.terrascope.ui.account;
 
-import com.terrascope.model.account.UserSettings;
 import com.terrascope.ui.kit.Formats;
 import com.terrascope.ui.shell.NavRequest.ShowSettings.Category;
 
@@ -75,23 +74,6 @@ final class AccountWords {
 
     static String packetLimitProblem() {
         return "Enter a number from " + Formats.count(MIN_PACKETS) + " to " + Formats.count(MAX_PACKETS) + ".";
-    }
-
-    /** Which recording switches are on, for the status line of the privacy pane. */
-    static String recordingSummary(UserSettings settings) {
-        StringBuilder out = new StringBuilder();
-        append(out, settings.recordScans(), "scans");
-        append(out, settings.recordDevices(), "devices");
-        append(out, settings.recordCaptureSummaries(), "capture summaries");
-        append(out, settings.recordUsage(), "tool usage");
-        append(out, settings.recordTerminalCommands(), "terminal commands");
-        return out.isEmpty() ? "Nothing is recorded." : "Recording " + out + ".";
-    }
-
-    private static void append(StringBuilder out, boolean on, String what) {
-        if (on) {
-            out.append(out.isEmpty() ? "" : ", ").append(what);
-        }
     }
 
     private static String capitalised(String text) {

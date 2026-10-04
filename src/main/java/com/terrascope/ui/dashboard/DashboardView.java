@@ -164,6 +164,8 @@ public final class DashboardView implements View {
 
         body.setContent(cards);
         body.setAlignment(Pos.TOP_LEFT);
+        // Never squeeze the cards below their size: the dashboard scrolls instead.
+        body.setMinHeight(Region.USE_PREF_SIZE);
         VBox.setVgrow(body, Priority.ALWAYS);
 
         VBox content = new VBox(16, header, strip, body);
@@ -346,7 +348,7 @@ public final class DashboardView implements View {
             findings.setContent(emptyLine("No findings in this period."));
             return;
         }
-        VBox rows = new VBox(2);
+        VBox rows = new VBox(0);
         for (Finding finding : list.stream().limit(LIST_LIMIT).toList()) {
             Chip chip = Chip.table(DashboardModel.chipOf(finding.severity()), finding.severity().label());
             String where = finding.port() == null ? finding.hostAddress()
@@ -365,7 +367,7 @@ public final class DashboardView implements View {
         }
         Map<String, Device> byAddress = new HashMap<>();
         knownDevices.forEach(d -> byAddress.putIfAbsent(d.address(), d));
-        VBox rows = new VBox(2);
+        VBox rows = new VBox(0);
         for (NamedCount talker : list.stream().limit(LIST_LIMIT).toList()) {
             Device device = byAddress.get(talker.name());
             String name = device == null || device.displayName().equals(talker.name()) ? null : device.displayName();
@@ -383,7 +385,7 @@ public final class DashboardView implements View {
             newDevices.setContent(emptyLine("No new devices in this period."));
             return;
         }
-        VBox rows = new VBox(2);
+        VBox rows = new VBox(0);
         for (Device device : list.stream().limit(LIST_LIMIT).toList()) {
             Label seen = new Label(Formats.ago(device.firstSeen(), clock.instant(), clock.getZone()));
             seen.getStyleClass().add("ts-caption");
@@ -401,7 +403,7 @@ public final class DashboardView implements View {
             activity.setContent(emptyLine("Nothing has happened yet."));
             return;
         }
-        VBox rows = new VBox(2);
+        VBox rows = new VBox(0);
         for (ActivityEntry entry : list) {
             Label when = new Label(Formats.ago(entry.at(), clock.instant(), clock.getZone()));
             when.getStyleClass().add("ts-caption");
