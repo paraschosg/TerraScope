@@ -314,6 +314,21 @@ class InventoryTest {
     }
 
     @Test
+    void devicesAreCountedPerAccount() throws Exception {
+        assertEquals(0, inventory.countDevices());
+        scan(quickScanOf(HOME_NET), host("192.168.1.10"), host("192.168.1.11"), host("192.168.1.12"));
+        assertEquals(3, inventory.countDevices());
+
+        inventory.forget(inventory.deviceByAddress("192.168.1.10").orElseThrow().id());
+        assertEquals(2, inventory.countDevices());
+
+        data.accounts().signOut();
+        assertEquals(0, inventory.countDevices());
+        data.registerAndSignIn("sam");
+        assertEquals(0, inventory.countDevices());
+    }
+
+    @Test
     void searchLooksAtAddressMacVendorNameLabelAndNotes() {
         scan(quickScanOf(HOME_NET),
                 host("192.168.1.10").mac("00:11:22:33:44:10").vendor("Raspberry Pi Trading"),

@@ -42,4 +42,10 @@ public interface InventoryService {
 
     /** Removes the device and its sightings; publishes {@code RecordsChanged(DEVICES)}. */
     void forget(long deviceId);
+
+    /**
+     * How many devices the current account has seen, without loading them; 0 while nobody is
+     * signed in. Reads storage: call off the JavaFX thread.
+     */
+    long countDevices();
 }

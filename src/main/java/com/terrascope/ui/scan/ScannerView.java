@@ -96,7 +96,7 @@ public final class ScannerView implements View, CommandTarget {
 
     private final UiContext ui;
     private final AppContext app;
-    private final ZoneId zone = ZoneId.systemDefault();
+    private final ZoneId zone;
     private final UiWork.Scope work;
     private final List<Subscription> subscriptions = new ArrayList<>();
     private final BorderPane root = new BorderPane();
@@ -134,6 +134,7 @@ public final class ScannerView implements View, CommandTarget {
 
     public ScannerView(UiContext ui) {
         this.ui = ui;
+        this.zone = ui.clock().getZone();
         this.app = ui.app();
         this.work = new UiWork.Scope(ui.toasts());
         this.form = new ScanForm(ScanProfile.builtIn(), app.settings().current().defaultTiming());

@@ -406,6 +406,29 @@ class HistoryTest {
         assertEquals(1, data.number("SELECT COUNT(*) FROM captures"));
     }
 
+    @Test
+    void scansAndCapturesAreCountedPerAccount() throws Exception {
+        assertEquals(0, history.countScans());
+        assertEquals(0, history.countCaptures());
+        scan(quickScanOf("10.0.0.1"));
+        scan(quickScanOf("10.0.0.2"), host("10.0.0.2"));
+        data.publish(new CaptureStarted("capture-1", "Wi-Fi", null, clock.instant()),
+                new CaptureStopped("capture-1", Samples.capture("capture-1", clock.instant(), 1, 60)));
+
+        assertEquals(2, history.countScans());
+        assertEquals(1, history.countCaptures());
+        history.deleteScan(history.scans("", 1, 0).getFirst().id());
+        assertEquals(1, history.countScans());
+
+        data.accounts().signOut();
+        assertEquals(0, history.countScans());
+        assertEquals(0, history.countCaptures());
+
+        data.registerAndSignIn("sam");
+        assertEquals(0, history.countScans());
+        assertEquals(0, history.countCaptures());
+    }
+
     private static List<Long> ids(List<ScanRecord> records) {
         return records.stream().map(ScanRecord::id).toList();
     }

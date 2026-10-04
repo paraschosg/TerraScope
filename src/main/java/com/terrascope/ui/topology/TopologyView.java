@@ -16,7 +16,6 @@ import com.terrascope.model.topology.NodeStatus;
 import com.terrascope.ui.history.Blocks;
 import com.terrascope.ui.history.DeviceActions;
 import com.terrascope.ui.history.DeviceStatus;
-import com.terrascope.ui.history.Now;
 import com.terrascope.ui.kit.Buttons;
 import com.terrascope.ui.kit.Chip;
 import com.terrascope.ui.kit.Drawer;
@@ -726,11 +725,11 @@ public final class TopologyView implements View, CommandTarget {
         ui.navigator().show(ViewIds.TERMINAL, new NavRequest.TerminalForDevice(address, "Test-NetConnection " + address));
     }
 
-    private static String when(java.time.Instant at) {
+    private String when(java.time.Instant at) {
         if (at == null) {
             return null;
         }
-        return when(at, Now.instant(), Now.zone());
+        return when(at, ui.clock().instant(), ui.clock().getZone());
     }
 
     /** "30 Sep 2026, 09:31" and, within the last six days, "2 h ago" below it. */

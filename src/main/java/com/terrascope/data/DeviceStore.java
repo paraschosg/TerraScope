@@ -106,6 +106,11 @@ public final class DeviceStore {
         }
     }
 
+    /** How many devices the account has seen. */
+    public long count(Connection connection, long userId) throws SQLException {
+        return Rows.countOf(connection, "devices", userId);
+    }
+
     /**
      * Most recently seen first.
      *

@@ -54,4 +54,16 @@ public interface HistoryService {
 
     /** Publishes {@code RecordsChanged(CAPTURES)}. */
     void deleteCapture(long captureId);
+
+    /**
+     * How many scans the current account has in its history, without loading them; 0 while
+     * nobody is signed in. Reads storage: call off the JavaFX thread.
+     */
+    long countScans();
+
+    /**
+     * How many capture summaries the current account has, without loading them; 0 while nobody
+     * is signed in. Reads storage: call off the JavaFX thread.
+     */
+    long countCaptures();
 }

@@ -122,7 +122,7 @@ public final class MainShell implements Navigator {
         }
         toasts = new ShellToasts(toastLayer, app.events(), clock);
         dialogs = new ShellDialogs(dialogLayer);
-        ui = new UiContext(app, this, toasts, dialogs);
+        ui = new UiContext(app, this, toasts, dialogs, clock);
         work = new UiWork.Scope(toasts);
         statusBar = new StatusBar(app);
         collapseButton = Buttons.icon(Icon.CHEVRONS_LEFT, "Collapse sidebar");

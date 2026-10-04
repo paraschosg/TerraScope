@@ -222,7 +222,7 @@ public final class ScreenShots {
         for (Screen screen : Screen.ALL) {
             if (screen.id().equals(ViewIds.CAPTURE)) {
                 screens.add(new Screen(screen.id(), screen.label(), screen.icon(),
-                        ui -> new CaptureView(new UiContext(copy, ui.navigator(), ui.toasts(), ui.dialogs()))));
+                        ui -> new CaptureView(ui.withApp(copy))));
             } else {
                 screens.add(screen);
             }

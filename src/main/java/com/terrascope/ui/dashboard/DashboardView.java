@@ -108,12 +108,8 @@ public final class DashboardView implements View {
     private boolean disposed;
 
     public DashboardView(UiContext ui) {
-        this(ui, Clock.systemDefaultZone());
-    }
-
-    DashboardView(UiContext ui, Clock clock) {
         this.ui = Objects.requireNonNull(ui);
-        this.clock = Objects.requireNonNull(clock);
+        this.clock = ui.clock();
         this.work = new UiWork.Scope(ui.toasts());
 
         period = new SegmentedControl<>(List.of(Period.values()), DashboardModel::periodLabel, Period.LAST_30_DAYS);

@@ -147,6 +147,24 @@ final class StoredHistoryService implements HistoryService {
         }));
     }
 
+    @Override
+    public long countScans() {
+        OptionalLong user = signedIn();
+        if (user.isEmpty()) {
+            return 0;
+        }
+        return database.read(connection -> records.scans().count(connection, user.getAsLong()));
+    }
+
+    @Override
+    public long countCaptures() {
+        OptionalLong user = signedIn();
+        if (user.isEmpty()) {
+            return 0;
+        }
+        return database.read(connection -> records.captures().count(connection, user.getAsLong()));
+    }
+
     private void announce(RecordKind kind, Removed removed) {
         if (removed.record()) {
             events.publish(new RecordsChanged(kind));
