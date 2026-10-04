@@ -594,6 +594,10 @@ public final class TerminalView implements View, CommandTarget {
         return availability != null;
     }
 
+    boolean unavailable() {
+        return availability != null && !availability.available() && body.getState() == StatePane.State.EMPTY;
+    }
+
     boolean panelOpen() {
         return panel.isOpen();
     }
