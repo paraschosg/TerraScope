@@ -176,7 +176,7 @@ Testing (Git Bash; `tools/mvn.ps1` takes the same arguments in PowerShell):
 
 | Command | What it does |
 |---|---|
-| `tools/mvn.sh -o -q test` | the default suite, about 1,650 tests, about 3 minutes; tests that need Npcap skip themselves without it |
+| `tools/mvn.sh -o -q test` | the default suite, about 1,700 tests, about 3 minutes; tests that need Npcap skip themselves without it |
 | `tools/mvn.sh -o -q test -Dterrascope.it=true` | also the slow ones: windows that are shown (terminal on screen, 3D frame rate), nmap end to end against 127.0.0.1, the Argon2 cost timing |
 | `tools/mvn.sh -o -q test -Dtest=ProductionFlowTest` | one class |
 | `tools/snap.sh list` / `tools/snap.sh <shot\|group\|all> [scale]` | write `.snapshots/<shot>@<scale>x.png`; exit code 2 when a shot failed or came out blank |

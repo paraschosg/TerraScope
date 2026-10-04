@@ -195,7 +195,7 @@ src/test/java/             tests, mirroring the packages; integration/ runs the 
 ## Testing
 
 ```powershell
-.\tools\mvn.ps1 -o -q test                        # about 1,650 tests, about 3 minutes
+.\tools\mvn.ps1 -o -q test                        # about 1,700 tests, about 3 minutes
 .\tools\mvn.ps1 -o -q test "-Dtest=ProductionFlowTest"
 .\tools\mvn.ps1 -o -q test "-Dterrascope.it=true" # also the slow tests that show windows or run Nmap
 ```
