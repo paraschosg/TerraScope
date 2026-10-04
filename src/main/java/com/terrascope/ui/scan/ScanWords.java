@@ -201,7 +201,7 @@ final class ScanWords {
             return "";
         }
         int open = host.openPortCount();
-        return open == 0 ? "none open" : Formats.count(open) + " open";
+        return Formats.count(open) + " open";
     }
 
     /** "Up, answered ARP · 2.1 ms". */

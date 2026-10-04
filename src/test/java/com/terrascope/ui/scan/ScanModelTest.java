@@ -121,7 +121,7 @@ class ScanModelTest {
         assertEquals("2 open ports · 12" + S + "s · TerraScope 0.1.0", ScanWords.outcomeDetail(done));
         assertEquals("Stopped", ScanWords.outcomeWord(result(done.request(), ScanState.CANCELLED, List.of(), List.of())));
         assertEquals("2 open", ScanWords.openPortsShort(host("192.168.1.1", 22, 80)));
-        assertEquals("none open", ScanWords.openPortsShort(host("192.168.1.1")));
+        assertEquals("0 open", ScanWords.openPortsShort(host("192.168.1.1")));
         assertEquals("Up, answered ARP · 1.8" + S + "ms", ScanWords.statusLine(host("192.168.1.1")));
         assertEquals("answered on port 445", ScanWords.reasonWords("tcp-response:445"));
         assertEquals("990 tcp closed (conn-refused)", ScanWords.groupWords(host("10.0.0.1").otherPorts().getFirst()));
