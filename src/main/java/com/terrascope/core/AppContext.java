@@ -10,6 +10,7 @@ import com.terrascope.service.NetworkInfoService;
 import com.terrascope.service.ScanService;
 import com.terrascope.service.SettingsService;
 import com.terrascope.service.TerminalService;
+import com.terrascope.service.WirelessService;
 
 import java.lang.System.Logger.Level;
 import java.util.ArrayList;
@@ -35,6 +36,7 @@ public final class AppContext implements AutoCloseable {
     private final InventoryService inventory;
     private final InsightsService insights;
     private final TerminalService terminals;
+    private final WirelessService wireless;
     private final List<AutoCloseable> resources;
 
     private AppContext(Builder builder) {
@@ -50,6 +52,7 @@ public final class AppContext implements AutoCloseable {
         this.inventory = Objects.requireNonNull(builder.inventory, "inventory");
         this.insights = Objects.requireNonNull(builder.insights, "insights");
         this.terminals = Objects.requireNonNull(builder.terminals, "terminals");
+        this.wireless = builder.wireless == null ? WirelessService.absent() : builder.wireless;
         this.resources = List.copyOf(builder.resources);
     }
 
@@ -106,6 +109,11 @@ public final class AppContext implements AutoCloseable {
         return terminals;
     }
 
+    /** The passive Wi-Fi survey; never available when the context was built without one. */
+    public WirelessService wireless() {
+        return wireless;
+    }
+
     /** The signed-in session, if any. */
     public Optional<Session> session() {
         return accounts.current();
@@ -137,6 +145,7 @@ public final class AppContext implements AutoCloseable {
         private InventoryService inventory;
         private InsightsService insights;
         private TerminalService terminals;
+        private WirelessService wireless;
         private final List<AutoCloseable> resources = new ArrayList<>();
 
         private Builder(AppPaths paths, EventBus events) {
@@ -191,6 +200,12 @@ public final class AppContext implements AutoCloseable {
 
         public Builder terminals(TerminalService value) {
             this.terminals = value;
+            return this;
+        }
+
+        /** Optional: without it {@link AppContext#wireless()} is never available. */
+        public Builder wireless(WirelessService value) {
+            this.wireless = value;
             return this;
         }
 
