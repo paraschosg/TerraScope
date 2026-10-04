@@ -1,0 +1,12 @@
+There is 1 interface on the system: 
+
+    Name                   : Wi-Fi
+    Description            : Sample 802.11ac Wireless Adapter
+    GUID                   : 0b8b4c0e-1111-4222-8333-944455556666
+    Physical address       : 02:00:5e:aa:bb:cc
+    Interface type         : Primary
+    State                  : disconnected
+    Radio status           : Hardware On
+                             Software On
+
+    Hosted network status  : Not available

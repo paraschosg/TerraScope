@@ -22,7 +22,7 @@ import java.util.Map;
  * of its strongest radio and stays while the network stays. Colour shows the band of the
  * strongest radio, shape the protection: a sphere for WPA2 or better, a prism for outdated
  * protection (WEP, WPA), a sphere with a ring on the ground for an open network. The network this
- * computer is connected to is joined to the centre and always labelled. At most {@value #CAP}
+ * computer is connected to sits in front of it, joined to it, labelled "yours". At most {@value #CAP}
  * networks are drawn, the strongest. Not thread-safe.
  */
 public final class SignalLayout {
@@ -31,21 +31,23 @@ public final class SignalLayout {
     public static final String THIS_COMPUTER = "this computer";
     /** The ring dBm values, strongest first. */
     public static final List<Integer> RING_DBM = List.of(-50, -60, -70, -80, -90);
-    /** Units per dB of distance from -40 dBm. */
-    static final double UNITS_PER_DB = 9;
-    static final double NEAREST = 45;
-    static final double FARTHEST = 470;
+    /** Units per dB of distance from -30 dBm. */
+    static final double UNITS_PER_DB = 8;
+    static final double NEAREST = 80;
+    static final double FARTHEST = 500;
     static final double CENTRE_HEIGHT = 24;
     static final double LOWEST = 10;
     static final double HIGHEST = 26;
     private static final double SPACING = 28;
     private static final double MARGIN = 24;
+    /** Bearing of the connected network: towards the viewer. */
+    static final double OWN_BEARING = 1.5 * Math.PI;
 
     private final Map<String, Double> bearings = new HashMap<>();
 
     /** The distance from the centre for a signal strength. */
     public static double radiusOf(int dbm) {
-        return Math.clamp((-dbm - 40) * UNITS_PER_DB, NEAREST, FARTHEST);
+        return Math.clamp((-dbm - 30) * UNITS_PER_DB, NEAREST, FARTHEST);
     }
 
     /** The shape cue of a protection. */
@@ -73,7 +75,9 @@ public final class SignalLayout {
         nodes.add(new MapNode(THIS_COMPUTER, "You", "", NodeRole.THIS_COMPUTER, NodeStatus.ONLINE, 0, 0,
                 CENTRE_HEIGHT, MapNode.radiusOf(NodeRole.THIS_COMPUTER, 1), false));
         List<double[]> placed = new ArrayList<>();
-        for (WifiNetwork network : shown) {
+        List<WifiNetwork> ordered = new ArrayList<>(shown);
+        ordered.sort((a, b) -> Boolean.compare(b.connected(), a.connected()));
+        for (WifiNetwork network : ordered) {
             WifiAccessPoint best = network.strongest();
             double radius = radiusOf(best.signalDbm());
             double bearing = bearingOf(network, radius, placed);
@@ -82,9 +86,9 @@ public final class SignalLayout {
             placed.add(new double[] {x, z});
             double weight = Math.min(1, (network.accessPoints().size() - 1) / 3.0);
             MapNode.Look look = new MapNode.Look(ScenePalette.of(best.band()), markerOf(network.security()));
-            nodes.add(new MapNode(network.id(), network.displayName(), detailOf(network), NodeRole.HOST,
-                    NodeStatus.ONLINE, x, z, heightOf(network), markerRadius(weight), network.connected(),
-                    look));
+            String label = network.connected() ? network.displayName() + " · yours" : network.displayName();
+            nodes.add(new MapNode(network.id(), label, detailOf(network), NodeRole.HOST,
+                    NodeStatus.ONLINE, x, z, heightOf(network), markerRadius(weight), false, look));
             if (network.connected()) {
                 links.add(new MapLink(THIS_COMPUTER, network.id(), true));
             }
@@ -103,7 +107,9 @@ public final class SignalLayout {
         if (known != null) {
             return known;
         }
-        double preferred = AddressLiteral.stableFraction(network.strongest().bssid()) * 2 * Math.PI;
+        // Your own network sits in front of this computer, where its label never meets "You".
+        double preferred = network.connected() ? OWN_BEARING
+                : AddressLiteral.stableFraction(network.strongest().bssid()) * 2 * Math.PI;
         double step = SPACING / radius;
         double chosen = preferred;
         int tries = (int) Math.floor(2 * Math.PI / step);
