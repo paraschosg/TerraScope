@@ -33,10 +33,12 @@
 .ts-filter-bar .ts-filter-message.ts-ok .ikonli-font-icon { -fx-icon-color:-ts-success; -fx-icon-size:14; }
 .ts-filter-bar .ts-shown { -fx-font-family:"Consolas"; -fx-font-size:12px; -fx-text-fill:-ts-text; }
 .ts-filter-problem { -fx-background-color:-ts-danger; }
-.ts-completions .custom-menu-item { -fx-padding:4 8 4 8; }
-.ts-completions .custom-menu-item .ts-caption { -fx-text-fill:-ts-text-secondary; }
-.ts-completions .custom-menu-item:focused { -fx-background-color:-ts-hover; }
-.ts-completions .custom-menu-item:focused .label { -fx-text-fill:-ts-text; }
+.ts-completions {
+  -fx-background-color:-ts-border, -ts-surface; -fx-background-insets:0, 1; -fx-background-radius:8, 7;
+  -fx-padding:4; -fx-min-width:360;
+  -fx-effect:dropshadow(gaussian, rgba(33,31,27,0.12), 16, 0, 0, 4); }
+.ts-completions .ts-completion { -fx-min-height:28; -fx-padding:0 8 0 8; -fx-background-radius:4; -fx-cursor:hand; }
+.ts-completions .ts-completion:hover, .ts-completions .ts-completion:active { -fx-background-color:-ts-hover; }
 
 /* Packet list: info text follows the row colours */
 .ts-packet-table .ts-packet-info { -fx-font-family:"Consolas"; -fx-font-size:12px; -fx-text-fill:-ts-row-fg; }

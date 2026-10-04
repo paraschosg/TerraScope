@@ -10,11 +10,8 @@ import com.terrascope.ui.kit.Tables;
 import com.terrascope.ui.kit.Theme;
 import com.terrascope.ui.kit.Toolbars;
 import javafx.geometry.Pos;
-import javafx.geometry.Side;
 import javafx.scene.Node;
 import javafx.scene.control.Button;
-import javafx.scene.control.ContextMenu;
-import javafx.scene.control.CustomMenuItem;
 import javafx.scene.control.Label;
 import javafx.scene.control.TextField;
 import javafx.scene.input.KeyCode;
@@ -23,6 +20,10 @@ import javafx.scene.layout.Priority;
 import javafx.scene.layout.Region;
 import javafx.scene.layout.StackPane;
 import javafx.scene.layout.VBox;
+import javafx.stage.Popup;
+import javafx.geometry.Bounds;
+import javafx.css.PseudoClass;
+import com.terrascope.ui.kit.Theme;
 
 import java.util.List;
 import java.util.Optional;
@@ -47,7 +48,11 @@ final class FilterBar {
     private final Label message = new Label();
     private final Label shown = new Label();
     private final HBox bar;
-    private final ContextMenu completions = new ContextMenu();
+    private static final PseudoClass ACTIVE = PseudoClass.getPseudoClass("active");
+    private final Popup completions = new Popup();
+    private final VBox completionRows = new VBox();
+    private List<FilterField> offered = List.of();
+    private int highlighted = -1;
     private final Function<String, Optional<FilterProblem>> check;
     private final Supplier<List<FilterField>> fields;
     private Consumer<String> onApply = f -> { };
@@ -101,22 +106,45 @@ final class FilterBar {
         field.heightProperty().addListener((obs, was, now) -> problemMarkAt(lastProblem));
         field.focusedProperty().addListener((obs, was, now) -> {
             if (!now) {
-                completions.hide();
+                hideCompletions();
             }
         });
-        field.setOnKeyPressed(e -> {
-            if (e.getCode() == KeyCode.DOWN && completions.isShowing() && !completions.getItems().isEmpty()) {
-                Node first = completions.getSkin() == null ? null : completions.getSkin().getNode().lookup(".menu-item");
-                if (first != null) {
-                    first.requestFocus();
+        field.addEventFilter(javafx.scene.input.KeyEvent.KEY_PRESSED, e -> {
+            if (!completions.isShowing() || offered.isEmpty()) {
+                return;
+            }
+            switch (e.getCode()) {
+                case DOWN -> {
+                    highlight(Math.min(offered.size() - 1, highlighted + 1));
                     e.consume();
                 }
-            } else if (e.getCode() == KeyCode.ESCAPE && completions.isShowing()) {
-                completions.hide();
-                e.consume();
+                case UP -> {
+                    highlight(Math.max(0, highlighted - 1));
+                    e.consume();
+                }
+                case ENTER, TAB -> {
+                    if (highlighted >= 0) {
+                        insert(offered.get(highlighted).name());
+                        e.consume();
+                    } else {
+                        hideCompletions();
+                    }
+                }
+                case ESCAPE -> {
+                    hideCompletions();
+                    e.consume();
+                }
+                default -> {
+                }
             }
         });
-        completions.getStyleClass().add("ts-completions");
+        completionRows.getStyleClass().add("ts-completions");
+        completionRows.getStylesheets().addAll(Theme.stylesheet(), CaptureView.stylesheet());
+        completionRows.setFocusTraversable(false);
+        completions.getContent().add(completionRows);
+        completions.setAutoHide(true);
+        completions.setAutoFix(true);
+        completions.setHideOnEscape(true);
         validate();
     }
 
@@ -178,7 +206,7 @@ final class FilterBar {
 
     private void applyTyped() {
         if (valid && !text().equals(applied) && !field.isDisabled()) {
-            completions.hide();
+            hideCompletions();
             onApply.accept(text());
         }
     }
@@ -233,26 +261,49 @@ final class FilterBar {
         }
         String text = field.getText() == null ? "" : field.getText();
         int caret = field.getCaretPosition();
-        List<FilterField> offered = CaptureText.complete(fields.get(), CaptureText.completionToken(text, caret));
+        offered = CaptureText.complete(fields.get(), CaptureText.completionToken(text, caret));
         if (offered.isEmpty()) {
-            completions.hide();
+            hideCompletions();
             return;
         }
-        completions.getItems().clear();
+        completionRows.getChildren().clear();
         for (FilterField f : offered) {
             Label name = new Label(f.name());
             name.getStyleClass().add("ts-mono");
+            name.setMinWidth(Region.USE_PREF_SIZE);
             Label description = new Label(f.description());
             description.getStyleClass().add("ts-caption");
-            VBox words = new VBox(0, name, description);
-            CustomMenuItem item = new CustomMenuItem(words, true);
-            item.setMnemonicParsing(false);
-            item.setOnAction(e -> insert(f.name()));
-            completions.getItems().add(item);
+            HBox row = new HBox(12, name, description);
+            row.getStyleClass().add("ts-completion");
+            row.setAlignment(Pos.CENTER_LEFT);
+            row.setOnMouseClicked(e -> insert(f.name()));
+            completionRows.getChildren().add(row);
         }
-        if (!completions.isShowing()) {
-            completions.show(field, Side.BOTTOM, 0, 2);
+        highlighted = -1;
+        if (!completions.isShowing() && field.getScene() != null && field.getScene().getWindow() != null) {
+            Bounds bounds = field.localToScreen(field.getBoundsInLocal());
+            if (bounds != null) {
+                completions.show(field, bounds.getMinX(), bounds.getMaxY() + 2);
+            }
         }
+    }
+
+    /** The field names offered now; empty when the list is closed. */
+    List<FilterField> offered() {
+        return completions.isShowing() ? offered : List.of();
+    }
+
+    private void highlight(int index) {
+        highlighted = index;
+        for (int i = 0; i < completionRows.getChildren().size(); i++) {
+            completionRows.getChildren().get(i).pseudoClassStateChanged(ACTIVE, i == index);
+        }
+    }
+
+    private void hideCompletions() {
+        completions.hide();
+        offered = List.of();
+        highlighted = -1;
     }
 
     private void insert(String name) {
