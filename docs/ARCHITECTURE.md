@@ -16,8 +16,8 @@ document must be changed first.
 | Build | Maven, single module, non-modular (classpath) app started from a plain `Launcher` main |
 | Storage | SQLite (`sqlite-jdbc`) in `%USERPROFILE%\.terrascope\terrascope.db`; override with `-Dterrascope.home=` |
 | Password hashing | Argon2id (Bouncy Castle) |
-| Packet capture | see §9 (decided by spike) |
-| Terminal | see §9 (decided by spike) |
+| Packet capture | Npcap through pcap4j for the driver only; own dissectors, filter and pcap I/O (§9) |
+| Terminal | JediTerm widget in a `SwingNode` over a pty4j ConPTY running Windows PowerShell (§9) |
 | Scanning | built-in pure-Java engine + optional engine driving the locally installed `nmap.exe` |
 | Tests | JUnit 5 |
 
@@ -30,19 +30,19 @@ owner edits only files inside its own packages (plus its own tests and resources
 
 | Package | Purpose | Owner |
 |---|---|---|
-| `com.terrascope` | `Launcher`, `App` | foundation |
+| `com.terrascope` | `Launcher`, `App`, `Wiring` (§10) | foundation |
 | `core` | `AppContext`, `AppPaths`, `EventBus`, `Events`, `Fx`, `Threads` | foundation |
-| `model.*` | immutable records shared by everyone | foundation |
+| `model.*` | immutable records shared by everyone (`account`, `scan`, `capture`, `inventory`, `insights`, `net`, `topology`) | foundation |
 | `service` | service **interfaces** — the contracts | foundation |
-| `demo` | in-memory fake services + believable sample data | foundation |
-| `dev` | `SnapshotHarness` and other developer tools | foundation |
+| `demo` | in-memory sample services + believable sample data (`-Dterrascope.demo=true`) | foundation |
+| `dev` | `SnapshotHarness`, `Shots` and the kit gallery | foundation |
 | `ui.kit` | shared controls, icons, theme loading | foundation |
 | `ui.shell` | main window, sidebar, navigation, status bar, toasts | foundation |
-| `data`, `auth`, `insights` | SQLite, accounts, recorder, insights | **accounts-data** |
-| `scan` | built-in engine, nmap engine, specs, probes, findings | **scan-engine** |
-| `capture` | capture, dissectors, display filter, statistics, pcap I/O | **capture-engine** |
+| `data`, `auth`, `insights` | SQLite and migrations, accounts and settings, recorder, history, inventory, export, insights | **accounts-data** |
+| `scan` (+ `builtin`, `nmap`, `spec`, `probe`, `findings`, `names`, `os`, `net`, `data`, `job`) | built-in engine, nmap engine, target/port specs, service probes, findings, network information | **scan-engine** |
+| `capture` (+ `npcap`, `dissect`, `filter`, `store`, `analysis`, `pcap`) | live capture over Npcap, own dissectors, display filter, packet store, statistics and streams, pcap I/O | **capture-engine** |
 | `terminal` | embedded PowerShell | **terminal** |
-| `fx3d` | 3D scenes | **fx3d** |
+| `fx3d` (+ `kit`, `hero`, `topology`, `radar`, `traffic`, `map`) | the four 3D scenes and their 2D fallbacks | **fx3d** |
 | `ui.auth`, `ui.dashboard`, `ui.account` | sign-in, dashboard, account & settings | **ui-home** |
 | `ui.scan` | scanner screen | **ui-scan** |
 | `ui.capture` | capture screen | **ui-capture** |
@@ -52,9 +52,13 @@ Resources mirror packages: `src/main/resources/com/terrascope/<package>/…`. Th
 `src/main/resources/com/terrascope/ui/kit/theme.css` (foundation). A screen may ship its own
 stylesheet next to its classes and must only use the `-ts-*` tokens, never raw hex.
 
-### Stubs make the merge trivial
+Tests mirror the packages under `src/test/java`; `com.terrascope.integration` (tests only) drives
+the real `Wiring.production()` context end to end (§7).
 
-The foundation creates **every class that is referenced across module boundaries** in its final
+### Stubs made the merge trivial
+
+All modules and screens are built and merged; no stub is left. During the parallel work the
+foundation created **every class that is referenced across module boundaries** in its final
 location, as a compiling stub:
 
 - the four module factories (§10): `data.DataModule`, `scan.ScanModule`, `capture.CaptureModule`,
@@ -65,11 +69,11 @@ location, as a compiling stub:
   `ui.account.AccountView`, plus `ui.auth.SignInView` and `ui.auth.AuthorizedUseNotice`;
 - the four 3D scenes `fx3d.HeroScene`, `TopologyScene`, `ScanProgressScene`, `TrafficScene`.
 
-`Wiring` and the shell reference those classes directly. Owners **replace the stub bodies** and
-keep the class name, the public constructor and the public methods the foundation declared (adding
+`Wiring` and the shell reference those classes directly. Owners replaced the stub bodies and
+kept the class name, the public constructor and the public methods the foundation declared (adding
 is fine). Nobody edits wiring; branches merge without conflicts.
 
-Until the engines are merged, screens are developed and verified on `Wiring.demo()`.
+Screens were developed and verified on `Wiring.demo()` and run unchanged on the real engines.
 
 If an owner needs a change outside its packages (a new model field, a new dependency, a new
 token) it does not make it. It works around it locally and reports it as an *integration request*.
@@ -148,11 +152,26 @@ everything on request.
 
 ## 7. Verification
 
-- `dev.SnapshotHarness` renders any screen to a PNG with the demo services, without a human.
+- `dev.SnapshotHarness` renders any registered shot to a PNG with the demo services, without
+  showing a window. Screens register shots in `ui.<pkg>.ScreenShots` (found automatically).
   Every UI owner proves its screens with snapshots and looks at them.
-- Engines are tested against listeners they start on `127.0.0.1` and against recorded fixtures
-  (pcap bytes, nmap XML). Tests never touch other machines.
+- Engines are tested against listeners they start on `127.0.0.1`, live capture on the Npcap
+  loopback adapter only, and recorded fixtures (pcap bytes, nmap XML). Tests never touch other
+  machines.
+- `integration.ProductionFlowTest` runs the real `Wiring.production()` context on a temporary
+  home: account, two built-in scans of 127.0.0.1 with history, previous scan and diff, inventory,
+  insights, a live loopback capture (skipped without Npcap), sign-out attribution, export and a
+  clean close.
 - `-Dterrascope.demo=true` runs the whole app on the demo services.
+
+Testing (Git Bash; `tools/mvn.ps1` takes the same arguments in PowerShell):
+
+| Command | What it does |
+|---|---|
+| `tools/mvn.sh -o -q test` | the default suite, about 1,650 tests, about 3 minutes; tests that need Npcap skip themselves without it |
+| `tools/mvn.sh -o -q test -Dterrascope.it=true` | also the slow ones: windows that are shown (terminal on screen, 3D frame rate), nmap end to end against 127.0.0.1, the Argon2 cost timing |
+| `tools/mvn.sh -o -q test -Dtest=ProductionFlowTest` | one class |
+| `tools/snap.sh list` / `tools/snap.sh <shot\|group\|all> [scale]` | write `.snapshots/<shot>@<scale>x.png`; exit code 2 when a shot failed or came out blank |
 
 ## 8. Conventions
 
@@ -171,13 +190,13 @@ evidence, the traps and the reusable code are in `.spikes/<name>/FINDINGS.md` (n
 
 | Area | Decision | Must know |
 |---|---|---|
-| Launch | classpath app, `--enable-native-access=javafx.graphics,ALL-UNNAMED` | JNA (pcap4j, pty4j), sqlite-jdbc and the terminal's FFM call need it |
+| Launch | classpath app started from `Launcher`, `--enable-native-access=ALL-UNNAMED`; `mvn package` also builds `target/terrascope-0.1.0-all.jar` (shaded, manifest `Enable-Native-Access: ALL-UNNAMED`) | JNA (pcap4j, pty4j), sqlite-jdbc and the FFM calls (terminal job object, ICMP echo) need it; JavaFX warns "Unsupported JavaFX configuration" on the classpath, which is expected |
 | Capture | pcap4j 1.8.2 over Npcap, JNA pinned to 5.19.1 | add `System32\Npcap` to the JNA search path for `wpcap` and `Packet` before the first pcap4j call; a missing driver is a `LinkageError`, not an `Exception`; stop order is `breakLoop` → join → `getStats` → `close` |
-| Capture storage | raw bytes in slabs plus index arrays, never retained pcap4j `Packet` objects (2.5 kB each) | capture thread only enqueues; bounded queue ≥ 65,536 with a drop counter; dissector thread batches; UI gets one hand-over per batch |
-| Dissection | TerraScope's own decoders for every protocol; pcap4j is used only for the driver and pcapng import | the own decoders allocate almost nothing, never throw on hostile input (fuzzed) and give exact byte offsets |
-| Capture files | own pure-Java classic-pcap reader and writer (keeps original length, nanosecond magic) | `PcapDumper` loses original length; files open without Npcap |
-| Terminal | JediTerm 3.76 Swing widget in a `SwingNode` + pty4j 0.13.13 ConPTY | four mandatory fixes: key-event normalisation, `SetConsoleCtrlHandler(NULL, FALSE)` before spawning, fixed preferred size wrapper, `dispose()` on tab close and in `Application.stop()` |
-| Scanning | virtual-thread connect scanner with semaphore, pacing and retries | on Windows a refused connect cannot be told from a timeout below about 2.1 s: report `CLOSED_FILTERED` |
+| Capture storage | raw bytes in a memory-mapped working file under `<home>\captures` (`DELETE_ON_CLOSE`), per-packet primitive columns in memory (`capture.store`); never retained pcap4j `Packet` objects (2.5 kB each) | capture thread only enqueues; bounded queue of 131,072 packets / 128 MB with a drop counter; one writer thread dissects and appends; UI gets one hand-over per batch |
+| Dissection | TerraScope's own decoders for every protocol (`capture.dissect`: Ethernet, loopback, ARP, IPv4/6, ICMP/v6, IGMP, TCP with conversations, UDP, DNS, DHCP, NTP, HTTP, TLS, QUIC, SSH); pcap4j is used only inside `capture.npcap` for the driver and pcapng import | the own decoders allocate almost nothing, never throw on hostile input (fuzzed) and give exact byte offsets |
+| Capture files | own pure-Java classic-pcap reader and writer (`capture.pcap`, keeps original length, nanosecond magic) | `PcapDumper` loses original length; `.pcap` files open without Npcap, `.pcapng` needs it |
+| Terminal | JediTerm 3.76 Swing widget in a `SwingNode` + pty4j 0.13.13 ConPTY; the shell and everything it starts live in a kill-on-close Windows job object | four mandatory fixes: key-event normalisation, `SetConsoleCtrlHandler(NULL, FALSE)` before spawning, fixed preferred size wrapper, `dispose()` on tab close and in `Application.stop()`. Command lines are read from the screen after the shell has echoed them, never from the keystrokes, so secure prompts are never recorded |
+| Scanning | virtual-thread connect scanner with a semaphore, pacing and retries | on Windows a refused connect can arrive late: silence under about 2.1 s is reported `CLOSED_FILTERED`, a refusal `CLOSED` |
 | Nmap engine | argument list built by the app, user options through a default-deny allow-list, StAX streaming parser | `-sS`, `-O`, `-sU` need administrator rights; nmap data files are read in place for top ports and MAC vendors |
 | 3D | `SubScene` in a resizable host pane, one `AnimationTimer` per scene behind an `AnimationGate` | alpha only in textures; translucent group last; animate `radius`, never `Scale`, on lit shapes; hard cap 600 nodes and 40 labels; check `SCENE3D` and fall back to a 2D canvas |
 | Snapshots | window-less `Scene`, `resize` + `applyCss` + `layout` twice, PNG through `PixelReader` | a decorated `Stage` steals the foreground even off-screen: snapshots never show a stage |
@@ -187,13 +206,24 @@ evidence, the traps and the reusable code are in `.spikes/<name>/FINDINGS.md` (n
 ## 10. Module factories
 
 `com.terrascope.Wiring` builds the `AppContext` from four factories. Each factory belongs to its
-module's owner; its signature is fixed.
+module's owner; its signature is fixed. Every factory returns its module object, an
+`AutoCloseable` whose accessors hand out the services; classes behind it are package-private.
 
-| Factory | Returns |
-|---|---|
-| `data.DataModule.create(AppPaths, EventBus)` | accounts, settings, history, inventory, insights, and the recorder that stores what the bus announces |
-| `scan.ScanModule.create(EventBus, AccountService, SettingsService)` | scan service and network information |
-| `capture.CaptureModule.create(AppPaths, EventBus, AccountService, SettingsService)` | capture service |
-| `terminal.TerminalModule.create(EventBus, SettingsService)` | terminal service |
+| Factory | Returns | Accessors |
+|---|---|---|
+| `data.DataModule.create(AppPaths, EventBus)` | `DataModule`: opens and migrates the database, starts the recorder that stores what the bus announces | `accounts()`, `settings()`, `history()`, `inventory()`, `insights()` |
+| `scan.ScanModule.create(EventBus, AccountService, SettingsService)` | `ScanModule`: built-in and nmap engines | `scans()`, `network()` |
+| `capture.CaptureModule.create(AppPaths, EventBus, AccountService, SettingsService)` | `CaptureModule`: Npcap is loaded on first use; working files of an earlier run are deleted | `captures()` |
+| `terminal.TerminalModule.create(EventBus, SettingsService)` | `TerminalModule` | `terminals()` |
 
-`Wiring.demo()` builds the same context from the in-memory services in `demo`.
+`Wiring.production()` creates them in that order on `AppPaths.fromSystem()` and registers them
+for closing; `AppContext.close()` closes them newest first, so the data module closes last and
+still stores the engines' final events. When a factory throws, what was created is closed again
+and the exception reaches `App`, which shows "TerraScope could not start" with "Use sample data".
+`Wiring.demo()` / `demoSignedIn()` build the same context from the in-memory services in `demo`;
+`Wiring.fromSystem()` picks by `-Dterrascope.demo`.
+
+Launch properties (read by `Launcher`/`App`/`AppPaths`): `terrascope.demo=true` sample data;
+`terrascope.demo.signedIn=true` with it, the sample user is signed in; `terrascope.home=<folder>`
+data folder (default `%USERPROFILE%\.terrascope`); `terrascope.exitAfter=<seconds>` closes the
+window by itself (scripts, smoke runs). There is no hook that signs in to a real account.

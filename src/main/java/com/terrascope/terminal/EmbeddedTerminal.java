@@ -66,10 +66,19 @@ final class EmbeddedTerminal implements TerminalSession {
     static final int START_FAILED = -1;
 
     /**
-     * The shell needs a moment to display what was typed just before Enter: long enough for
-     * that, short enough that the line is read before the user has typed the next one.
+     * How often a submitted line is looked at until the shell has displayed it. The shell
+     * displays what was typed before Enter, then moves the cursor on: once the cursor has left
+     * the line, the line is complete and is read. A fixed wait instead lost the commands sent
+     * with {@code sendText} whenever the shell took longer than the wait to echo them.
      */
-    private static final Duration TIME_TO_ECHO = Duration.ofMillis(150);
+    private static final Duration ECHO_CHECK = Duration.ofMillis(20);
+
+    /** A line the shell has not moved on from after this long is read as it stands. */
+    private static final Duration LONGEST_ECHO = Duration.ofSeconds(5);
+
+    /** A submitted line and when it is read at the latest, in {@link System#nanoTime()}. */
+    private record Echoing(SubmittedLine line, long readBy) {
+    }
 
     private static final Dimension SMALLEST = new Dimension(1, 1);
     private static final Dimension PREFERRED = new Dimension(640, 400);
@@ -94,7 +103,8 @@ final class EmbeddedTerminal implements TerminalSession {
     private final Object lock = new Object();
     private Phase phase = Phase.STARTING;
     private final List<String> typedEarly = new ArrayList<>();
-    private final Queue<SubmittedLine> echoing = new ArrayDeque<>();
+    private final Queue<Echoing> echoing = new ArrayDeque<>();
+    private boolean echoWatched;
     private ShellProcess shell;
     private TerminalWidget widget;
     private OptionalInt exitCode = OptionalInt.empty();
@@ -335,19 +345,43 @@ final class EmbeddedTerminal implements TerminalSession {
                 if (phase != Phase.RUNNING) {
                     return;
                 }
-                echoing.add(line);
+                echoing.add(new Echoing(line, System.nanoTime() + LONGEST_ECHO.toNanos()));
+                if (echoWatched) {
+                    return;
+                }
+                echoWatched = true;
             }
-            Threads.timer().schedule(() -> Threads.io().execute(this::publishOldestLine),
-                    TIME_TO_ECHO.toMillis(), TimeUnit.MILLISECONDS);
+            watchEcho();
         });
     }
 
-    private void publishOldestLine() {
+    private void watchEcho() {
+        Threads.timer().schedule(() -> Threads.io().execute(this::publishEchoedLines),
+                ECHO_CHECK.toMillis(), TimeUnit.MILLISECONDS);
+    }
+
+    /**
+     * Publishes the submitted lines the shell has moved on from, oldest first, and keeps watching
+     * while some are left. A line the shell is still displaying holds back the lines after it. A
+     * line with a later one behind it is complete too: the tap only submits a line once the shell
+     * has shown a new prompt.
+     */
+    private void publishEchoedLines() {
+        boolean again;
         synchronized (lock) {
-            SubmittedLine line = echoing.poll();
-            if (line != null) {
-                publish(line);
+            TerminalScreen shows = screen.get();
+            Optional<ScreenLine> cursor = shows == null ? Optional.empty() : shows.lineAtCursor();
+            long now = System.nanoTime();
+            for (Echoing next = echoing.peek(); next != null && (echoing.size() > 1
+                    || next.line().shellMovedOn(cursor) || now - next.readBy() >= 0); next = echoing.peek()) {
+                echoing.poll();
+                publish(next.line());
             }
+            again = phase == Phase.RUNNING && !echoing.isEmpty();
+            echoWatched = again;
+        }
+        if (again) {
+            watchEcho();
         }
     }
 
@@ -361,8 +395,8 @@ final class EmbeddedTerminal implements TerminalSession {
 
     private void closed() {
         synchronized (lock) {
-            for (SubmittedLine line = echoing.poll(); line != null; line = echoing.poll()) {
-                publish(line);
+            for (Echoing next = echoing.poll(); next != null; next = echoing.poll()) {
+                publish(next.line());
             }
             events.publish(new TerminalClosed(id, clock.instant(), commandCount));
         }

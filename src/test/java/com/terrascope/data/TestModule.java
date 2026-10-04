@@ -109,8 +109,15 @@ public final class TestModule implements AutoCloseable {
         return module.accounts().register(username, "", password());
     }
 
+    /**
+     * Signs in and waits until the recorder has stored the sign-in. Without the wait a settings
+     * change made right after it can reach the database first, and the sign-in is then judged by
+     * the changed settings.
+     */
     public Session signIn(String username) throws AccountException {
-        return module.accounts().signIn(username, password());
+        Session session = module.accounts().signIn(username, password());
+        settle();
+        return session;
     }
 
     public Session registerAndSignIn(String username) throws AccountException {
