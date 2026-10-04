@@ -125,6 +125,15 @@ public final class Palette {
     private Palette() {
     }
 
+    /** Ink of a Wi-Fi band: viz-1, viz-2 and viz-5 (channel chart, signal map). */
+    public static Color ink(com.terrascope.model.wifi.WifiBand band) {
+        return switch (band) {
+            case GHZ_2_4 -> VIZ_1;
+            case GHZ_5 -> VIZ_2;
+            case GHZ_6 -> VIZ_5;
+        };
+    }
+
     /** Ink of a protocol family (B5): bars, glyphs, traffic pulses in 2D. */
     public static Color ink(ProtocolFamily family) {
         return switch (family) {

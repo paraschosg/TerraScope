@@ -98,6 +98,20 @@ public final class ScenePalette {
         };
     }
 
+    /** Wi-Fi bands on the signal map: the first, second and fifth categorical colours (DESIGN B5). */
+    public static final Color BAND_2_4 = Color.web("#A85A38");
+    public static final Color BAND_5 = Color.web("#5C85A3");
+    public static final Color BAND_6 = Color.web("#1F6B69");
+
+    /** The colour of a Wi-Fi band; the same colour the channel chart uses. */
+    public static Color of(com.terrascope.model.wifi.WifiBand band) {
+        return switch (band) {
+            case GHZ_2_4 -> BAND_2_4;
+            case GHZ_5 -> BAND_5;
+            case GHZ_6 -> BAND_6;
+        };
+    }
+
     /** The same colour with another opacity. */
     public static Color withAlpha(Color color, double alpha) {
         return Color.color(color.getRed(), color.getGreen(), color.getBlue(), Math.clamp(alpha, 0.0, 1.0));

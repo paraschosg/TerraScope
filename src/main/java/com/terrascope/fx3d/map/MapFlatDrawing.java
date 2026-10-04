@@ -106,10 +106,14 @@ public final class MapFlatDrawing {
         } else if (node.dimmed()) {
             painter.ring(x, y, Math.max(node.radius() * scale, SMALLEST_NODE_PIXELS / MapNode.DIMMED)
                     * MapWorld3D.DIMMED_RING_REACH, HAIRLINE, ScenePalette.HOST_OFFLINE);
+        } else if (node.marker() == MapNode.Marker.RING) {
+            painter.ring(x, y, radius * MapWorld3D.MARKER_RING_REACH, STATUS_RING, MapWorld3D.colourOf(node));
         }
         Color colour = MapWorld3D.colourOf(node);
         if (node.role() == NodeRole.THIS_COMPUTER) {
             painter.square(x, y, radius, colour);
+        } else if (node.marker() == MapNode.Marker.TRIANGLE) {
+            painter.triangle(x, y, radius * 1.25, colour);
         } else {
             painter.disc(x, y, radius, colour);
         }

@@ -25,6 +25,11 @@ public interface Painter {
     /** An upright square around a centre. */
     void square(double x, double y, double half, Color fill);
 
+    /** An upright triangle around a centre, {@code half} from the centre to each side's end. */
+    default void triangle(double x, double y, double half, Color fill) {
+        disc(x, y, half, fill);
+    }
+
     void line(double x0, double y0, double x1, double y1, double width, Color stroke);
 
     /** The rounded box of a label with its text. */
