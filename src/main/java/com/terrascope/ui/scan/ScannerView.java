@@ -459,6 +459,12 @@ public final class ScannerView implements View, CommandTarget {
                 return;
             }
             ScanPlan plan = result.value();
+            // Started before the typing pause ran out: the sentence must describe this scan, not the last one.
+            form.stop();
+            planSeq++;
+            form.showPlan(ScanWords.planSentence(form.profile().getValue(), request, plan), plan.warnings(),
+                    plan.commandLine());
+            setPlanWarnings(plan.warnings());
             if (plan.needsPublicConfirmation() && !request.publicTargetsConfirmed()) {
                 setStarting(false);
                 confirmPublic(plan.publicTargets(), () -> launch(request.withPublicTargetsConfirmed()));

@@ -284,7 +284,12 @@ public final class DashboardView implements View {
         }, this::showMap, problem -> map.showError(problem, this::reloadMap));
     }
 
-    private void failed(Problem problem) {
+    /** The cards could not be read: the strip must not keep numbers the error says are unknown. */
+    void failed(Problem problem) {
+        for (StatTile tile : tiles) {
+            tile.setValue("–");
+            tile.setDelta("Not available");
+        }
         body.showError(problem, this::reloadCards);
     }
 
@@ -453,8 +458,12 @@ public final class DashboardView implements View {
             card.setMaxHeight(Double.MAX_VALUE);
             cards.add(card, i % 3, i / 3);
         }
+        // The third column is as wide as the map card wants; long activity lines must not widen it
+        // (they are cut with an ellipsis), else the map card and the card below it stop lining up.
         activity.setMaxWidth(Double.MAX_VALUE);
         activity.setMinWidth(0);
+        activity.setPrefWidth(0);
+        map.setMaxWidth(Double.MAX_VALUE);
     }
 
     private static Label emptyLine(String text) {
@@ -529,8 +538,8 @@ public final class DashboardView implements View {
             Label name = new Label(bar.family().label(), Glyph.family(bar.family()));
             name.getStyleClass().add("ts-body");
             name.setGraphicTextGap(8);
-            name.setMinWidth(96);
-            name.setPrefWidth(96);
+            name.setMinWidth(88);
+            name.setPrefWidth(88);
             BarTrack track = new BarTrack(bar);
             HBox.setHgrow(track, Priority.ALWAYS);
             Label percent = mono(Formats.percent(bar.share()));
@@ -539,7 +548,7 @@ public final class DashboardView implements View {
             percent.setAlignment(Pos.CENTER_RIGHT);
             Label amount = mono(value);
             amount.getStyleClass().addAll("ts-dash-num", "ts-secondary");
-            amount.setMinWidth(72);
+            amount.setMinWidth(56);
             amount.setAlignment(Pos.CENTER_RIGHT);
             getChildren().addAll(name, track, percent, amount);
             setSpacing(8);

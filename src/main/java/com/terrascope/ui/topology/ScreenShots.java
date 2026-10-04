@@ -51,7 +51,7 @@ public final class ScreenShots {
             public void prepare(ShotContext c) {
                 waitLoaded(c);
                 c.fx(() -> {
-                    view(c).scene().setLabelMode(com.terrascope.fx3d.TopologyScene.LabelMode.ALL);
+                    view(c).labelsControl().setValue(com.terrascope.fx3d.TopologyScene.LabelMode.ALL);
                     view(c).selectNode(MapModel.YOU);
                     return null;
                 });
@@ -84,8 +84,18 @@ public final class ScreenShots {
             public void prepare(ShotContext c) throws Exception {
                 waitLoaded(c);
                 c.startSampleCapture();
-                c.advance(Duration.ofSeconds(3));
-                c.pause(Duration.ofMillis(300));
+                // Off screen the map gets no frames: its clock moves with sample time so pulses fly.
+                double sceneTime = 0;
+                for (int step = 0; step < 30; step++) {
+                    c.advance(Duration.ofMillis(100));
+                    sceneTime += 0.1;
+                    double at = sceneTime;
+                    c.fx(() -> {
+                        view(c).scene().advanceTo(at);
+                        return null;
+                    });
+                }
+                c.pause(Duration.ofMillis(1100));
             }
         });
         Shots.register("topology-small", 1100, 700, new Shot() {

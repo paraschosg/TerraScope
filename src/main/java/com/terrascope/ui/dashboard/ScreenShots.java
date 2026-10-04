@@ -25,9 +25,9 @@ public final class ScreenShots {
         Shots.register("dashboard-7-days", 1440, 900, new DashboardShot(v -> v.period().setValue(Period.LAST_7_DAYS)));
         Shots.register("dashboard-small", 1100, 700, new DashboardShot(null));
         Shots.register("dashboard-loading", 1440, 900, new DashboardShot(v -> v.body().showLoading("Loading your dashboard")));
-        Shots.register("dashboard-error", 1440, 900, new DashboardShot(v -> v.body().showError(
+        Shots.register("dashboard-error", 1440, 900, new DashboardShot(v -> v.failed(
                 Problem.of(new AccountException(AccountException.Kind.STORAGE,
-                        "Your records could not be read.", "Close TerraScope and open it again.")), () -> { })));
+                        "Your records could not be read.", "Close TerraScope and open it again.")))));
         Shots.register("dashboard-first-run", 1440, 900, new Shot() {
             private MainShell shell;
 

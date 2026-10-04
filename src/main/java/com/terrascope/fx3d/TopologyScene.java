@@ -224,8 +224,12 @@ public final class TopologyScene implements Scene3D {
         renderer.dispose();
     }
 
-    /** Brings the scene to a moment, as its timer would; for tests and snapshots. */
-    void advanceTo(double seconds) {
+    /**
+     * Brings the scene to a moment and draws it, as its timer would: pulses fly and the beacon grows
+     * with scene time. For tests and snapshots, whose scene gets no frames because it is not in a
+     * showing window; a moment earlier than the scene time draws the present again.
+     */
+    public void advanceTo(double seconds) {
         if (!inactive()) {
             clock.advanceTo(seconds);
         }

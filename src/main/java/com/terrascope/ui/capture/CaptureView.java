@@ -277,7 +277,8 @@ public final class CaptureView implements View, CommandTarget {
         connection.setMinWidth(140);
         Tips.install(connection, "Connection to capture on");
         toolbarFilter.getStyleClass().add("ts-mono");
-        toolbarFilter.setPromptText("Capture filter, e.g. tcp port 443");
+        toolbarFilter.setPromptText("Capture filter");
+        Tips.install(toolbarFilter, "Capture filter, for example tcp port 443. Only matching packets are kept.");
         toolbarFilter.setAccessibleText("Capture filter");
         toolbarFilter.setPrefWidth(240);
         toolbarFilter.setMinWidth(120);

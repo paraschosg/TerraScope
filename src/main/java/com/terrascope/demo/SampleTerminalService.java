@@ -108,7 +108,7 @@ final class SampleTerminalService implements TerminalService, AutoCloseable {
             if (area == null) {
                 area = new TextArea();
                 area.setEditable(false);
-                area.setWrapText(false);
+                area.setWrapText(true); // a console wraps long lines instead of scrolling sideways
                 area.setFocusTraversable(true);
                 area.getStyleClass().add("ts-terminal");
                 area.setStyle("-fx-font-family: 'Consolas'; -fx-font-size: " + settings.current().terminalFontSize()

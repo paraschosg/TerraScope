@@ -36,7 +36,7 @@ public final class ScreenShots {
             }
         });
         Shots.register("history-search", 1440, 900, plain(view -> view.search("nas")));
-        Shots.register("history-no-match", 1440, 900, plain(view -> view.search("brother")));
+        Shots.register("history-no-match", 1440, 900, plain(view -> view.search("canon")));
         Shots.register("history-scans", 1440, 900, plain(view -> view.showKind(HistoryView.Kind.SCANS)));
         Shots.register("history-scan", 1440, 900, new Shot() {
             public Node build(ShotContext c) {

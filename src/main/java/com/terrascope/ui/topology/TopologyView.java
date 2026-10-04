@@ -801,6 +801,11 @@ public final class TopologyView implements View, CommandTarget {
         return scene;
     }
 
+    /** The Labels control of the toolbar; it drives the map. */
+    SegmentedControl<LabelMode> labelsControl() {
+        return labels;
+    }
+
     /** Selects a node as a click on the map would, and moves the camera to it. */
     void selectNode(String id) {
         select(id, true);

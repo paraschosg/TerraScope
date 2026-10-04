@@ -46,7 +46,9 @@ final class BuiltInShots {
         Shots.register("shell-capturing", 1100, 700, new Shot() {
             @Override
             public Node build(ShotContext c) {
-                return c.shell(ViewIds.CAPTURE).node();
+                // A capture started behind the screens shows on the status bar; the Capture screen only
+                // shows captures it started itself, so the dashboard is in front.
+                return c.shell(ViewIds.DASHBOARD).node();
             }
 
             @Override
@@ -73,7 +75,7 @@ final class BuiltInShots {
             return root;
         });
         Shots.register("dialog", 1440, 900, c -> {
-            MainShell shell = c.shell(ViewIds.SCANNER);
+            MainShell shell = c.shell(ViewIds.DASHBOARD);
             DialogBox box = new DialogBox("Scan a public address?")
                     .text("203.0.113.10 is on the public internet, not on your local network. "
                             + "Continue only if this address is yours or you have permission to test it.");
@@ -92,6 +94,6 @@ final class BuiltInShots {
             return shell.node();
         });
         Shots.register("startup-problem", 1100, 700, c -> App.startupProblem(
-                new UnsupportedOperationException("The terminal module is not built yet"), () -> { }, () -> { }));
+                new IllegalStateException("The database is locked by another program"), () -> { }, () -> { }));
     }
 }
