@@ -1,0 +1,52 @@
+/* Terminal (DESIGN §F6). Tokens only. */
+.ts-terminal-view { -fx-background-color: -ts-bg; }
+
+.ts-term-tabbar {
+  -fx-min-height: 37; -fx-pref-height: 37; -fx-max-height: 37;
+  -fx-padding: 0 8 0 8; -fx-spacing: 4;
+  -fx-background-color: -ts-bg;
+  -fx-border-color: -ts-border; -fx-border-width: 0 0 1 0;
+}
+.ts-term-strip { -fx-spacing: 0; }
+.ts-term-tab {
+  -fx-min-height: 36; -fx-pref-height: 36; -fx-max-height: 36;
+  -fx-padding: 0 4 0 12; -fx-spacing: 4; -fx-cursor: hand;
+  -fx-background-color: transparent;
+}
+.ts-term-tab .ts-term-tab-label { -fx-font-family: "Segoe UI"; -fx-font-size: 13px; -fx-text-fill: -ts-text-secondary; }
+.ts-term-tab:hover .ts-term-tab-label { -fx-text-fill: -ts-text; }
+.ts-term-tab.ts-selected { -fx-background-color: -ts-accent-mark, -ts-bg; -fx-background-insets: 0, 0 0 2 0; }
+.ts-term-tab.ts-selected .ts-term-tab-label { -fx-font-family: "Segoe UI Semibold"; -fx-text-fill: -ts-text; }
+.ts-term-tab:focus-visible {
+  -fx-background-color: -ts-focus, -ts-bg; -fx-background-insets: 2, 4; -fx-background-radius: 4, 2;
+}
+.ts-term-tab.ts-selected:focus-visible {
+  -fx-background-color: -ts-accent-mark, -ts-bg, -ts-focus, -ts-bg;
+  -fx-background-insets: 0, 0 0 2 0, 2 2 4 2, 4 4 6 4; -fx-background-radius: 0, 0, 4, 2;
+}
+.ts-term-tab > .button.ts-icon-only.ts-term-tab-close {
+  -fx-min-width: 24; -fx-pref-width: 24; -fx-max-width: 24;
+  -fx-min-height: 24; -fx-pref-height: 24; -fx-max-height: 24; -fx-padding: 0;
+}
+.ts-term-tab > .button.ts-icon-only.ts-term-tab-close .ikonli-font-icon { -fx-icon-size: 16; }
+
+.ts-term-recording { -fx-font-family: "Segoe UI"; -fx-font-size: 12px; -fx-text-fill: -ts-text-secondary; -fx-graphic-text-gap: 6; -fx-padding: 0 8 0 0; }
+.ts-term-recording .ikonli-font-icon { -fx-icon-size: 16; -fx-icon-color: -ts-icon; }
+
+.ts-term-area { -fx-background-color: -ts-term-bg; }
+.ts-term-page { -fx-background-color: -ts-term-bg; }
+.ts-term-host { -fx-background-color: -ts-term-bg; -fx-padding: 12; }
+.ts-term-host > .text-area.ts-terminal .content { -fx-padding: 0; }
+.ts-term-notice-banner { -fx-background-radius: 0; -fx-border-radius: 0; }
+
+.ts-quick-scroll { -fx-background-color: -ts-surface; -fx-background-insets: 0; -fx-padding: 0; }
+.ts-quick-scroll > .viewport { -fx-background-color: -ts-surface; }
+.ts-quick { -fx-padding: 16 8 16 8; }
+.ts-quick > .ts-quick-note { -fx-padding: 0 8 0 8; -fx-text-fill: -ts-text-secondary; -fx-graphic-text-gap: 8; }
+.ts-quick-group > .ts-label { -fx-padding: 0 8 4 8; }
+.button.ts-btn-ghost.ts-quick-command {
+  -fx-min-height: 44; -fx-pref-height: -1; -fx-max-height: -1;
+  -fx-padding: 6 8 6 8; -fx-alignment: center-left;
+}
+.ts-quick-title { -fx-font-family: "Segoe UI"; -fx-font-size: 13px; -fx-text-fill: -ts-text; }
+.ts-quick-line { -fx-text-fill: -ts-text-secondary; }

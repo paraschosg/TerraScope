@@ -1,0 +1,22 @@
+/* Topology (DESIGN §F5). Tokens only. */
+.ts-topology { -fx-background-color: -ts-bg; }
+.ts-topology-map { -fx-background-color: -ts-bg; }
+
+.ts-topology-list { -fx-background-color: -ts-surface; }
+.ts-topology-list-header {
+  -fx-min-height: 36; -fx-pref-height: 36; -fx-padding: 0 16 0 16;
+  -fx-border-color: -ts-border; -fx-border-width: 0 0 1 0;
+}
+.ts-topology-list > .list-view { -fx-padding: 0; }
+.ts-topology-list > .list-view .list-cell { -fx-padding: 0 12 0 16; }
+.ts-topology-device-name { -fx-font-family: "Segoe UI"; -fx-font-size: 13px; -fx-text-fill: -ts-text; }
+.ts-topology-device-address { -fx-text-fill: -ts-text-secondary; }
+.ts-topology-device-status { -fx-font-family: "Segoe UI"; -fx-font-size: 12px; -fx-text-fill: -ts-text-secondary; }
+.list-view .list-cell:selected .ts-topology-device-name { -fx-font-family: "Segoe UI Semibold"; }
+
+.ts-topology-detail-scroll { -fx-background-color: -ts-surface; -fx-background-insets: 0; -fx-padding: 0; }
+.ts-topology-detail-scroll > .viewport { -fx-background-color: -ts-surface; }
+.ts-topology-detail { -fx-padding: 16; }
+.ts-topology-detail .hyperlink { -fx-padding: 0; }
+
+.ts-glyph.ts-topology-gateway-mark { -fx-background-color: -ts-viz-3; }
