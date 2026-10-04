@@ -158,6 +158,9 @@ final class ChannelCongestion {
         int own = picture.ownChannels().getFirst();
         String others = picture.sharing() == 0 ? "with no other network nearby"
                 : "shared with " + picture.sharing() + (picture.sharing() == 1 ? " other network" : " other networks");
+        if (picture.sharing() == 0) {
+            return "Your network is on channel " + own + ", " + others + ".";
+        }
         if (picture.ownChannels().contains(picture.quietest())) {
             return "Your network is on channel " + own + ", " + others + ". That is the least crowded channel here.";
         }
