@@ -122,12 +122,17 @@ public final class TopologyScene implements Scene3D {
         map.select(laidOut.shownId(nodeId));
     }
 
-    /** Selects a node and moves the camera to it. Does not call the handler. */
+    /**
+     * Selects a node and moves the camera to it: a glide while the scene plays on screen with full
+     * motion, else at once (a scene off screen or in a snapshot gets no frame to glide with). Does
+     * not call the handler.
+     */
     public void focusOn(String nodeId) {
         if (inactive()) {
             return;
         }
         map.focusOn(laidOut.shownId(nodeId));
+        finishMoveWithoutFrames();
     }
 
     /** One step closer, the same as one notch of the mouse wheel. */
@@ -144,10 +149,11 @@ public final class TopologyScene implements Scene3D {
         }
     }
 
-    /** Returns the camera to the overview. */
+    /** Returns the camera to the overview; at once when the scene gets no frames (see {@link #focusOn}). */
     public void resetView() {
         if (!inactive()) {
             map.resetView();
+            finishMoveWithoutFrames();
         }
     }
 
@@ -218,8 +224,12 @@ public final class TopologyScene implements Scene3D {
         renderer.dispose();
     }
 
-    /** Brings the scene to a moment, as its timer would; for tests and snapshots. */
-    void advanceTo(double seconds) {
+    /**
+     * Brings the scene to a moment and draws it, as its timer would: pulses fly and the beacon grows
+     * with scene time. For tests and snapshots, whose scene gets no frames because it is not in a
+     * showing window; a moment earlier than the scene time draws the present again.
+     */
+    public void advanceTo(double seconds) {
         if (!inactive()) {
             clock.advanceTo(seconds);
         }
@@ -240,6 +250,13 @@ public final class TopologyScene implements Scene3D {
     private boolean inactive() {
         Fx.requireFxThread();
         return disposed;
+    }
+
+    /** A camera glide only ends through frames; without a running timer it would stay where it began. */
+    private void finishMoveWithoutFrames() {
+        if (!clock.running()) {
+            map.finishCameraMove();
+        }
     }
 
     private void applyReach() {

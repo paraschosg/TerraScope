@@ -55,7 +55,15 @@ class AccountsTest {
         assertTrue(session.user().authorizedUseAcknowledged());
         assertEquals(1, fixture.events(SignedIn.class).size());
         assertFalse(fixture.services.history().scans("", 10, 0).isEmpty());
+        assertEquals(fixture.services.history().scans("", 100_000, 0).size(), fixture.services.history().countScans());
+        assertEquals(fixture.services.history().captures(100_000, 0).size(),
+                fixture.services.history().countCaptures());
+        assertEquals(fixture.services.inventory().devices("").size(), fixture.services.inventory().countDevices());
+        assertTrue(fixture.services.inventory().countDevices() > 0);
         accounts.signOut();
+        assertEquals(0, fixture.services.history().countScans());
+        assertEquals(0, fixture.services.history().countCaptures());
+        assertEquals(0, fixture.services.inventory().countDevices());
         assertEquals(1, fixture.events(SignedOut.class).size());
         assertTrue(accounts.current().isEmpty());
     }

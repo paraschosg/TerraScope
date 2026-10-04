@@ -430,7 +430,7 @@ final class PacketTable {
             reasons.setVisible(problem);
             reasons.setManaged(problem);
             reasons.setText(problems);
-            String text = CaptureText.infoWithPlainNotes(s);
+            String text = s.info();
             info.setText(text);
             setGraphic(box);
         }

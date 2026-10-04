@@ -1,6 +1,5 @@
 package com.terrascope.ui.capture;
 
-import com.terrascope.core.AppContext;
 import com.terrascope.dev.Shot;
 import com.terrascope.dev.ShotContext;
 import com.terrascope.dev.Shots;
@@ -18,14 +17,12 @@ import com.terrascope.service.CaptureListener;
 import com.terrascope.service.CaptureService;
 import com.terrascope.service.CaptureSession;
 import com.terrascope.ui.shell.MainShell;
-import com.terrascope.ui.shell.Screen;
-import com.terrascope.ui.shell.UiContext;
+import com.terrascope.ui.history.ShotSupport;
 import com.terrascope.ui.shell.ViewIds;
 import javafx.scene.Node;
 
 import java.nio.file.Path;
 import java.time.Duration;
-import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 import java.util.function.Consumer;
@@ -136,7 +133,8 @@ public final class ScreenShots {
         Shots.register("capture-no-driver", 1440, 900, new Shot() {
             @Override
             public Node build(ShotContext c) {
-                return c.shell(ViewIds.CAPTURE, withoutDriver(c.app())).node();
+                // The whole shell runs on the driverless service, so the status bar agrees with the screen.
+                return ShotSupport.shell(c, ViewIds.CAPTURE, b -> b.captures(new NoDriver(c.app().captures()))).node();
             }
 
             @Override
@@ -212,23 +210,6 @@ public final class ScreenShots {
     }
 
     // Driver missing ------------------------------------------------------------------------------
-
-    private static List<Screen> withoutDriver(AppContext app) {
-        AppContext copy = AppContext.builder(app.paths(), app.events()).demo(app.demo())
-                .accounts(app.accounts()).settings(app.settings()).scans(app.scans()).network(app.network())
-                .captures(new NoDriver(app.captures())).history(app.history()).inventory(app.inventory())
-                .insights(app.insights()).terminals(app.terminals()).build();
-        List<Screen> screens = new ArrayList<>();
-        for (Screen screen : Screen.ALL) {
-            if (screen.id().equals(ViewIds.CAPTURE)) {
-                screens.add(new Screen(screen.id(), screen.label(), screen.icon(),
-                        ui -> new CaptureView(new UiContext(copy, ui.navigator(), ui.toasts(), ui.dialogs()))));
-            } else {
-                screens.add(screen);
-            }
-        }
-        return screens;
-    }
 
     /** The sample capture service as it is on a computer without Npcap: files open, live capture does not. */
     private record NoDriver(CaptureService files) implements CaptureService {

@@ -89,6 +89,11 @@ final class SampleInventory implements InventoryService {
         }
     }
 
+    @Override
+    public long countDevices() {
+        return stored().count();
+    }
+
     private Stream<AccountRecords.StoredDevice> stored() {
         return accounts.currentRecords().map(AccountRecords::devices).orElse(List.of()).stream();
     }

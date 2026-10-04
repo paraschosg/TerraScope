@@ -36,7 +36,6 @@ public final class ShotSupport {
      * shot is done. The context it builds is not closed: it shares the sample services.
      */
     public static MainShell shell(ShotContext c, String viewId, UnaryOperator<AppContext.Builder> change) {
-        Now.use(c.clock());
         AppContext app = c.app();
         AppContext.Builder builder = AppContext.builder(app.paths(), app.events())
                 .demo(app.demo())
@@ -88,6 +87,10 @@ public final class ShotSupport {
             }
 
             public void forget(long deviceId) {
+            }
+
+            public long countDevices() {
+                return 0;
             }
         };
     }
@@ -146,7 +149,6 @@ public final class ShotSupport {
 
     /** The ordinary shell, reading "now" from sample time. */
     public static MainShell shell(ShotContext c, String viewId) {
-        Now.use(c.clock());
         last = c.shell(viewId);
         return last;
     }

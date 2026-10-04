@@ -133,6 +133,16 @@ final class SampleHistory implements HistoryService {
         }
     }
 
+    @Override
+    public long countScans() {
+        return accounts.currentRecords().map(records -> (long) records.scans().size()).orElse(0L);
+    }
+
+    @Override
+    public long countCaptures() {
+        return accounts.currentRecords().map(records -> (long) records.captures().size()).orElse(0L);
+    }
+
     // Internals --------------------------------------------------------------------------------
 
     private List<AccountRecords.StoredScan> scansNewestFirst() {

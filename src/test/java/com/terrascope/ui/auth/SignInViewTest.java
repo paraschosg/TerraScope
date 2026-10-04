@@ -92,6 +92,29 @@ class SignInViewTest {
     }
 
     @Test
+    void emptyPasswordFieldsAreDrawnLikeTheOtherInputs() {
+        app = HomeTestSupport.sample(home, false);
+        open(HomeTestSupport.freshInstall(app));
+        HomeTestSupport.waitFor(app, () -> view.mode() == SignInView.Mode.CREATE);
+        FxToolkit.run(() -> {
+            javafx.scene.Scene scene = view.node().getScene();
+            com.terrascope.ui.kit.Theme.apply(scene);
+            scene.getRoot().applyCss();
+            scene.getRoot().layout();
+            var username = view.usernameControl();
+            for (var input : List.of(view.passwordInput(), view.confirmInput())) {
+                var field = input.control();
+                assertTrue(field.getText().isEmpty());
+                assertTrue(field.isVisible() && field.getWidth() >= username.getWidth() - 1,
+                        "empty password field is shown at full width: " + field.getWidth());
+                assertEquals(username.getHeight(), field.getHeight(), 0.5);
+                assertEquals(username.getBackground().getFills(), field.getBackground().getFills(),
+                        "same border and fill as the user name field");
+            }
+        });
+    }
+
+    @Test
     void existingAccountsStayOnSignIn() {
         app = HomeTestSupport.sample(home, false);
         open(app);

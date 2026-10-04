@@ -184,6 +184,7 @@ background   #EEEBE5 #F8E6E6 #EEF2E6 #FAF1DA #EAF0F3 #F3E9EF #E6F4F3 #FFFFFF   (
   /* row-local, redefined per row */
   -ts-row-bg:-ts-surface; -ts-row-fg:-ts-text; -ts-row-ink:-ts-viz-8; -ts-row-veil:transparent;
   -ts-term-bg:-ts-n0;
+  -ts-gateway:#5B4636;          /* map gateway and group hubs, = the 3D gateway (G) */
   /* Modena remap */
   -fx-base:-ts-n50; -fx-background:-ts-n25;
   -fx-control-inner-background:-ts-n0; -fx-control-inner-background-alt:-ts-n0;

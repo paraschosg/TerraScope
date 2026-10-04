@@ -19,4 +19,4 @@
 .ts-topology-detail { -fx-padding: 16; }
 .ts-topology-detail .hyperlink { -fx-padding: 0; }
 
-.ts-glyph.ts-topology-gateway-mark { -fx-background-color: -ts-viz-3; }
+.ts-glyph.ts-topology-gateway-mark { -fx-background-color: -ts-gateway; }

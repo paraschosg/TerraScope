@@ -44,6 +44,15 @@ final class StoredInventoryService implements InventoryService {
     }
 
     @Override
+    public long countDevices() {
+        OptionalLong user = SignedInAccount.id(accounts);
+        if (user.isEmpty()) {
+            return 0;
+        }
+        return database.read(connection -> devices.count(connection, user.getAsLong()));
+    }
+
+    @Override
     public Optional<Device> device(long deviceId) {
         OptionalLong user = SignedInAccount.id(accounts);
         if (user.isEmpty()) {

@@ -131,6 +131,12 @@ class MainShellTest {
     }
 
     @Test
+    void screensReadTheShellsClock() {
+        start(false);
+        assertSame(clock, FxToolkit.call(() -> shell.ui().clock()));
+    }
+
+    @Test
     void aFailingConstructorShowsAnErrorStateAndTheShellKeepsWorking() {
         start(true);
         assertTrue(FxToolkit.call(() -> shell.failed(ViewIds.DASHBOARD)));

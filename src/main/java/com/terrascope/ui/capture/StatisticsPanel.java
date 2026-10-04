@@ -369,14 +369,17 @@ final class StatisticsPanel {
         protocols.setShowRoot(true);
         protocols.setFixedCellSize(26);
         protocols.setAccessibleText("Protocol hierarchy");
-        protocols.setColumnResizePolicy(TreeTableView.CONSTRAINED_RESIZE_POLICY_LAST_COLUMN);
+        // The names are what gets cut; the two numbers keep their width and the name takes the rest.
+        protocols.setColumnResizePolicy(TreeTableView.CONSTRAINED_RESIZE_POLICY_ALL_COLUMNS);
         TreeTableColumn<ProtocolNode, String> name = new TreeTableColumn<>("PROTOCOL");
         name.setCellValueFactory(f -> new ReadOnlyObjectWrapper<>(f.getValue().getValue().name()));
         name.setPrefWidth(150);
         TreeTableColumn<ProtocolNode, String> packets = new TreeTableColumn<>("PACKETS");
         packets.setCellValueFactory(f -> new ReadOnlyObjectWrapper<>(Formats.count(f.getValue().getValue().packets())));
         packets.getStyleClass().addAll("ts-mono", "ts-numeric");
-        packets.setPrefWidth(Tables.columnWidth("Packets", 8));
+        packets.setPrefWidth(Tables.columnWidth("Packets", 7));
+        packets.setMinWidth(packets.getPrefWidth());
+        packets.setMaxWidth(packets.getPrefWidth());
         TreeTableColumn<ProtocolNode, String> share = new TreeTableColumn<>("SHARE");
         share.setCellValueFactory(f -> {
             TreeItem<ProtocolNode> top = protocols.getRoot();
@@ -385,7 +388,9 @@ final class StatisticsPanel {
             return new ReadOnlyObjectWrapper<>(total == 0 ? "" : Formats.percent((double) count / total));
         });
         share.getStyleClass().addAll("ts-mono", "ts-numeric");
-        share.setPrefWidth(Tables.columnWidth("Share", 6));
+        share.setPrefWidth(Tables.columnWidth("Share", 5));
+        share.setMinWidth(share.getPrefWidth());
+        share.setMaxWidth(share.getPrefWidth());
         for (TreeTableColumn<ProtocolNode, String> column : List.of(name, packets, share)) {
             column.setSortable(false);
             column.setReorderable(false);

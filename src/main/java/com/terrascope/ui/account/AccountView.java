@@ -73,7 +73,6 @@ public final class AccountView implements View {
 
     static final double CATEGORIES_WIDTH = 232;
     static final double FORM_MAX_WIDTH = 640;
-    static final int COUNT_LIMIT = 1_000_000;
 
     static final String PRIVACY_INTRO = "Your account remembers what the tools find, so the dashboard, the map and "
             + "your history can show it. It all stays on this computer. You can switch any part off, export "
@@ -538,7 +537,7 @@ public final class AccountView implements View {
         if (!displayName.isFocused()) {
             displayName.setText(user.displayName());
         }
-        ZoneId zone = ZoneId.systemDefault();
+        ZoneId zone = ui.clock().getZone();
         String since = "Account created " + Formats.date(user.createdAt(), zone) + " on this computer.";
         if (user.lastSignInAt() != null) {
             since += " Signed in " + Formats.dateTime(user.lastSignInAt(), zone) + ".";
@@ -681,9 +680,9 @@ public final class AccountView implements View {
             countsBox.getChildren().setAll(new LoadingIndicator("Counting what is recorded"));
         }
         work.run(() -> new AccountWords.Counts(
-                history.scans("", COUNT_LIMIT, 0).size(),
-                inventory.devices("").size(),
-                history.captures(COUNT_LIMIT, 0).size()), loaded -> {
+                history.countScans(),
+                inventory.countDevices(),
+                history.countCaptures()), loaded -> {
             counts = loaded;
             countsStale = false;
             countsText.setText("Recorded for your account: " + AccountWords.recorded(loaded) + ".");

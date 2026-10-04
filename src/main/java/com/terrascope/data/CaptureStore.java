@@ -86,6 +86,11 @@ public final class CaptureStore {
         }
     }
 
+    /** How many capture summaries the account has. */
+    public long count(Connection connection, long userId) throws SQLException {
+        return Rows.countOf(connection, "captures", userId);
+    }
+
     /** Newest first; summaries that cannot be read any more are left out. */
     public List<CaptureRecord> list(Connection connection, long userId, int limit, int offset) throws SQLException {
         if (limit <= 0) {

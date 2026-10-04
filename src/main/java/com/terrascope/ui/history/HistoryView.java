@@ -410,7 +410,7 @@ public final class HistoryView implements View, CommandTarget {
     private void buildScanTable() {
         scanTable.setAccessibleText("Scans");
         scanTable.getColumns().setAll(List.of(
-                Tables.text("Started", s -> Formats.dateTime(s.startedAt(), Now.zone()), 150),
+                Tables.text("Started", s -> Formats.dateTime(s.startedAt(), ui.clock().getZone()), 150),
                 highlighted("Targets", ScanRecord::targets, 0, 220),
                 Tables.text("Profile", ScanRecord::profileName, 110),
                 Tables.text("Engine", s -> s.engine() == null ? "" : s.engine().label(), 90),
@@ -425,7 +425,7 @@ public final class HistoryView implements View, CommandTarget {
     private void buildCaptureTable() {
         captureTable.setAccessibleText("Captures");
         captureTable.getColumns().setAll(List.of(
-                Tables.text("Started", c -> Formats.dateTime(c.summary().startedAt(), Now.zone()), 150),
+                Tables.text("Started", c -> Formats.dateTime(c.summary().startedAt(), ui.clock().getZone()), 150),
                 highlighted("Source", c -> c.summary().sourceName(), 0, 200),
                 highlighted("Filter", c -> blankToDash(c.summary().captureFilter()), 18, 0),
                 Tables.number("Packets", c -> c.summary().packets(), 10),
@@ -442,7 +442,7 @@ public final class HistoryView implements View, CommandTarget {
                 highlighted("Address", Device::address, 15, 0),
                 highlighted("MAC", d -> d.mac() == null ? "—" : Formats.mac(d.mac()), 17, 0),
                 highlighted("Vendor", d -> d.vendor() == null ? "—" : d.vendor(), 0, 180),
-                Tables.text("Seen", d -> Formats.seen(d.lastSeen(), Now.instant(), Now.zone()), 90),
+                Tables.text("Seen", d -> Formats.seen(d.lastSeen(), ui.clock().instant(), ui.clock().getZone()), 90),
                 Tables.graphic("Status", d -> d, d -> StateMark.label(DeviceStatus.mark(d), DeviceStatus.word(d)), 120)));
         follow(deviceTable);
     }
@@ -671,7 +671,7 @@ public final class HistoryView implements View, CommandTarget {
         }
         content.getChildren().addAll(
                 Blocks.field("Targets", result.request().targets(), true),
-                Blocks.pair(Blocks.field("Started", Formats.dateTime(result.startedAt(), Now.zone()), false),
+                Blocks.pair(Blocks.field("Started", Formats.dateTime(result.startedAt(), ui.clock().getZone()), false),
                         Blocks.field("Took", Formats.duration(result.duration()), false)),
                 Blocks.pair(Blocks.field("Profile", record != null ? record.profileName() : result.request().profileId(), false),
                         Blocks.field("Engine", result.engineVersion(), false)),
@@ -759,7 +759,7 @@ public final class HistoryView implements View, CommandTarget {
             return Blocks.section("Changes", Blocks.sentence(
                     "There is no earlier completed scan of the same targets and ports to compare with.", true));
         }
-        String since = Formats.dateTime(previous.startedAt(), Now.zone());
+        String since = Formats.dateTime(previous.startedAt(), ui.clock().getZone());
         VBox section = Blocks.section("Changes since " + since);
         if (diff.unchanged()) {
             section.getChildren().add(Blocks.sentence("Nothing changed since the scan of " + since + ".", true));
@@ -795,7 +795,7 @@ public final class HistoryView implements View, CommandTarget {
     private void confirmDeleteScan(long scanId, ScanResult result) {
         DialogBox box = new DialogBox("Delete this scan?")
                 .text("The scan of " + result.request().targets() + " from "
-                        + Formats.dateTime(result.startedAt(), Now.zone())
+                        + Formats.dateTime(result.startedAt(), ui.clock().getZone())
                         + " is removed from your history. The devices it found stay. This cannot be undone.");
         box.cancel("Cancel");
         box.confirmDanger("Delete scan", () -> work.run(() -> ui.app().history().deleteScan(scanId), () -> {
@@ -836,7 +836,7 @@ public final class HistoryView implements View, CommandTarget {
         content.getChildren().addAll(state,
                 Blocks.pair(Blocks.field(s.live() ? "Connection" : "File", s.sourceName(), false),
                         Blocks.field("Capture filter", blankToDash(s.captureFilter()), true)),
-                Blocks.pair(Blocks.field("Started", Formats.dateTime(s.startedAt(), Now.zone()), false),
+                Blocks.pair(Blocks.field("Started", Formats.dateTime(s.startedAt(), ui.clock().getZone()), false),
                         Blocks.field("Duration", Formats.duration(s.duration()), false)),
                 Blocks.pair(Blocks.field("Packets", Formats.count(s.packets()), true),
                         Blocks.field("Size", Formats.bytes(s.bytes()), true)));
@@ -906,7 +906,7 @@ public final class HistoryView implements View, CommandTarget {
         CaptureSummary s = record.summary();
         DialogBox box = new DialogBox("Delete this capture record?")
                 .text("The summary of the capture on " + s.sourceName() + " from "
-                        + Formats.dateTime(s.startedAt(), Now.zone()) + " is removed from your history."
+                        + Formats.dateTime(s.startedAt(), ui.clock().getZone()) + " is removed from your history."
                         + (s.savedFile() != null ? " The file you saved stays where it is." : "")
                         + " This cannot be undone.");
         box.cancel("Cancel");
@@ -943,8 +943,8 @@ public final class HistoryView implements View, CommandTarget {
                         Blocks.field("Vendor", device.vendor(), false)),
                 Blocks.pair(Blocks.field("Hostname", device.hostname(), false),
                         Blocks.field("System", device.osFamily(), false)),
-                Blocks.pair(Blocks.field("First seen", Formats.dateTime(device.firstSeen(), Now.zone()), false),
-                        Blocks.field("Last seen", Formats.dateTime(device.lastSeen(), Now.zone()), false)),
+                Blocks.pair(Blocks.field("First seen", Formats.dateTime(device.firstSeen(), ui.clock().getZone()), false),
+                        Blocks.field("Last seen", Formats.dateTime(device.lastSeen(), ui.clock().getZone()), false)),
                 Blocks.field("Open ports", device.openPorts().isEmpty() ? "None found in the latest scan"
                         : String.join(", ", device.openPorts().stream().map(String::valueOf).toList()), !device.openPorts().isEmpty()));
 
@@ -1001,10 +1001,10 @@ public final class HistoryView implements View, CommandTarget {
             timeline.getChildren().add(Blocks.sentence("No scan recorded this device yet.", true));
             return;
         }
-        Instant now = Now.instant();
+        Instant now = ui.clock().instant();
         for (DeviceSighting sighting : sightings) {
-            Label when = new Label(Formats.seen(sighting.at(), now, Now.zone()).equals("now") ? "now"
-                    : Formats.dateTime(sighting.at(), Now.zone()));
+            Label when = new Label(Formats.seen(sighting.at(), now, ui.clock().getZone()).equals("now") ? "now"
+                    : Formats.dateTime(sighting.at(), ui.clock().getZone()));
             when.setMinWidth(0);
             Label ports = new Label(Formats.plural(sighting.openPorts().size(), "open port", "open ports"));
             ports.getStyleClass().add("ts-secondary");
@@ -1014,7 +1014,7 @@ public final class HistoryView implements View, CommandTarget {
             if (sighting.scanId() > 0) {
                 Hyperlink scan = new Hyperlink("Scan");
                 long id = sighting.scanId();
-                scan.setAccessibleText("Open the scan of " + Formats.dateTime(sighting.at(), Now.zone()));
+                scan.setAccessibleText("Open the scan of " + Formats.dateTime(sighting.at(), ui.clock().getZone()));
                 scan.setOnAction(e -> accept(new NavRequest.ShowScan(id)));
                 scan.setMinWidth(Region.USE_PREF_SIZE);
                 line.getChildren().add(scan);

@@ -94,6 +94,10 @@ public final class Palette {
 
     // B7. Terminal --------------------------------------------------------------------------------
     public static final Color TERMINAL_BACKGROUND = N0;
+
+    // Map ------------------------------------------------------------------------------------------
+    /** The gateway and group hubs on the map: the diffuse colour of the 3D gateway (DESIGN §G). */
+    public static final Color GATEWAY = Color.web("#5B4636");
     public static final Color TERMINAL_TEXT = N800;
     public static final Color TERMINAL_CURSOR = ACCENT_MARK;
     public static final Color TERMINAL_SELECTION = ACCENT_MUTED;
@@ -217,6 +221,7 @@ public final class Palette {
         map.put("-ts-proto-problem-bg", PROTO_PROBLEM_BG);
         map.put("-ts-proto-problem-fg", PROTO_PROBLEM_FG);
         map.put("-ts-term-bg", TERMINAL_BACKGROUND);
+        map.put("-ts-gateway", GATEWAY);
         return Map.copyOf(map);
     }
 }

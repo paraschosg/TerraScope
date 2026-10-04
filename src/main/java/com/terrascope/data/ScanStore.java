@@ -92,6 +92,11 @@ public final class ScanStore {
         return OptionalLong.of(scanId);
     }
 
+    /** How many scans the account has. */
+    public long count(Connection connection, long userId) throws SQLException {
+        return Rows.countOf(connection, "scans", userId);
+    }
+
     /**
      * Newest first.
      *

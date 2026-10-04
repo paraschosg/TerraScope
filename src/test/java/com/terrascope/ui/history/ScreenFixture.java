@@ -38,7 +38,6 @@ public final class ScreenFixture implements AutoCloseable {
         app = services.context(new AppPaths(home));
         app.events().subscribe(AppEvent.class, events::add);
         Clock clock = Clock.fixed(SampleTime.REFERENCE, ZoneOffset.UTC);
-        Now.use(clock);
         shell = FxToolkit.call(() -> new MainShell(app, clock, List.of()));
         ui = shell.ui();
     }
@@ -65,6 +64,5 @@ public final class ScreenFixture implements AutoCloseable {
     public void close() {
         FxToolkit.run(shell::dispose);
         app.close();
-        Now.reset();
     }
 }

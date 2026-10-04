@@ -109,6 +109,31 @@ class SceneBehaviourTest {
     }
 
     @Test
+    void focusOnBringsTheCameraToTheNodeEvenWithoutFrames() {
+        FxToolkit.run(() -> {
+            TopologyScene scene = new TopologyScene(Fx3dShots.setup(RenderMode.SPATIAL));
+            scene.setGraph(SampleGraphs.network(40, 1, 1));
+            scene.play();
+            assertFalse(scene.clock().running(), "no window, so no frames");
+            var node = scene.map().picture().node("host-7").orElseThrow();
+
+            scene.focusOn("host-7");
+
+            var pose = scene.map().camera().pose();
+            assertEquals(node.x(), pose.pivotX(), 1e-6);
+            assertEquals(node.z(), pose.pivotZ(), 1e-6);
+            assertEquals(pose, scene.map().camera().destination(), "nothing left to glide");
+            assertEquals("host-7", scene.map().selectedId());
+            assertFalse(scene.map().overview());
+
+            scene.resetView();
+            assertTrue(scene.map().overview());
+            assertEquals(0, scene.map().camera().pose().pivotX(), 1e-6);
+            scene.dispose();
+        });
+    }
+
+    @Test
     void compactCardHasOnlyTheGatewayLabelNoInteractionAndNoTimer() {
         FxToolkit.run(() -> {
             TopologyScene scene = new TopologyScene(Fx3dShots.setup(RenderMode.SPATIAL));

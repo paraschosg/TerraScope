@@ -65,6 +65,7 @@ final class StartPage {
     private final VBox header;
     private final Label listLabel = new Label("CONNECTION");
     private final ScrollPane root;
+    private final StackPane centre;
     private final Map<String, double[]> history = new HashMap<>();
     private final Map<String, Double> rates = new HashMap<>();
 
@@ -101,8 +102,9 @@ final class StartPage {
         column = new VBox(16, header, pending, listBox, filterForm, buttons);
         column.getStyleClass().add("ts-capture-start-column");
         column.setMaxWidth(720);
+        column.setMaxHeight(Region.USE_PREF_SIZE);
         column.setFillWidth(true);
-        StackPane centre = new StackPane(column);
+        centre = new StackPane(column);
         centre.setAlignment(Pos.TOP_CENTER);
         centre.getStyleClass().add("ts-capture-start");
         root = new ScrollPane(centre);
@@ -195,6 +197,8 @@ final class StartPage {
         header.setManaged(available);
         listLabel.setVisible(available);
         listLabel.setManaged(available);
+        // Alone, the Npcap empty state sits in the middle like every other empty state.
+        centre.setAlignment(available ? Pos.TOP_CENTER : Pos.CENTER);
     }
 
     /** A display filter that waits for the next capture (from "Filter capture" elsewhere); null hides it. */
@@ -292,7 +296,7 @@ final class StartPage {
             } else if (pps == null) {
                 StateMark.update(state, StateMark.Kind.IDLE, "Checking");
                 rate.setText("");
-            } else if (pps > 0) {
+            } else if (Math.round(pps) > 0) { // the word agrees with the rounded rate beside it
                 StateMark.update(state, StateMark.Kind.ON, "Active");
                 rate.setText(Formats.packetRate(pps));
             } else {

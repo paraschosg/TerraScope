@@ -33,6 +33,12 @@ class PaletteTest {
     }
 
     @Test
+    void theGatewayMarkMatchesTheGatewayIn3d() throws IOException {
+        assertEquals(Palette.hex(com.terrascope.fx3d.kit.ScenePalette.GATEWAY), Palette.hex(Palette.GATEWAY));
+        assertEquals("#5B4636", resolve(rootTokens(css()), "-ts-gateway").toUpperCase(java.util.Locale.ROOT));
+    }
+
+    @Test
     void noRawHexOutsideTheTokenBlock() throws IOException {
         String css = stripComments(css());
         int start = css.indexOf(".root {");

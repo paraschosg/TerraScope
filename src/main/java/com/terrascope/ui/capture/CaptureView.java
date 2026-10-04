@@ -66,7 +66,6 @@ import javafx.util.Duration;
 
 import java.io.File;
 import java.nio.file.Path;
-import java.time.ZoneId;
 import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
 import java.util.List;
@@ -109,7 +108,7 @@ public final class CaptureView implements View, CommandTarget {
 
     private final FilterBar filterBar;
     private final PacketTable packets = new PacketTable();
-    private final DetailPane detail = new DetailPane(ZoneId.systemDefault());
+    private final DetailPane detail;
     private final StatisticsPanel statistics;
     private final Drawer drawer;
 
@@ -141,6 +140,7 @@ public final class CaptureView implements View, CommandTarget {
 
     public CaptureView(UiContext ui) {
         this.ui = ui;
+        this.detail = new DetailPane(ui.clock().getZone());
         this.captures = ui.app().captures();
         this.work = new UiWork.Scope(ui.toasts());
         this.filterBar = new FilterBar(captures::checkDisplayFilter, captures::displayFilterFields);
@@ -277,7 +277,8 @@ public final class CaptureView implements View, CommandTarget {
         connection.setMinWidth(140);
         Tips.install(connection, "Connection to capture on");
         toolbarFilter.getStyleClass().add("ts-mono");
-        toolbarFilter.setPromptText("Capture filter, e.g. tcp port 443");
+        toolbarFilter.setPromptText("Capture filter");
+        Tips.install(toolbarFilter, "Capture filter, for example tcp port 443. Only matching packets are kept.");
         toolbarFilter.setAccessibleText("Capture filter");
         toolbarFilter.setPrefWidth(240);
         toolbarFilter.setMinWidth(120);
@@ -633,7 +634,7 @@ public final class CaptureView implements View, CommandTarget {
         FileChooser chooser = new FileChooser();
         chooser.setTitle("Save capture as");
         chooser.getExtensionFilters().add(new FileChooser.ExtensionFilter("Capture files (*.pcap)", "*.pcap"));
-        chooser.setInitialFileName("capture-" + FILE_STAMP.format(live.session.startedAt().atZone(ZoneId.systemDefault()))
+        chooser.setInitialFileName("capture-" + FILE_STAMP.format(live.session.startedAt().atZone(ui.clock().getZone()))
                 + ".pcap");
         File file = chooser.showSaveDialog(window());
         if (file == null) {

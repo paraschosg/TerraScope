@@ -39,6 +39,7 @@ public final class Banner extends HBox {
         VBox words = new VBox(2, this.title, this.text);
         HBox.setHgrow(words, Priority.ALWAYS);
         words.setMinWidth(0);
+        words.setAlignment(javafx.geometry.Pos.CENTER_LEFT);
         trailing.setAlignment(javafx.geometry.Pos.CENTER_RIGHT);
         getChildren().addAll(icon, words, trailing);
         setAccessibleRole(AccessibleRole.TEXT);
