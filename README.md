@@ -8,9 +8,11 @@ TerraScope is a Windows desktop app for looking at networks you are responsible 
 - a **packet analyser** (like Wireshark): live capture through Npcap, a packet list with display
   filters, a protocol tree and hex view, statistics and "follow stream"; it opens and saves
   `.pcap` files;
+- a **nearby networks** survey: the Wi-Fi networks this computer can hear, with their security,
+  signal, band and channel, how crowded each channel is, and a 3D signal map. It only listens;
 - an **embedded PowerShell** terminal in tabs, with quick commands;
 - **local accounts** that remember what the tools found (history, device inventory, dashboard);
-- **3D views**: the network map, the scan radar, the traffic view and the sign-in globe.
+- **3D views**: the network map, the scan radar, the traffic view, the signal map and the sign-in globe.
 
 The interface is light: white, warm greys and earthy colours. Java 25 and JavaFX 25, built with
 Maven. How it is put together is in [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md); how it looks
@@ -25,6 +27,7 @@ Rendered by the snapshot tool from the built-in sample data (no real network).
 | ![Dashboard](docs/screenshots/dashboard.png) Dashboard | ![Scanner](docs/screenshots/scanner.png) Scanner, finished scan |
 | ![Capture](docs/screenshots/capture.png) Capture, live | ![Topology](docs/screenshots/topology.png) Topology map |
 | ![Terminal](docs/screenshots/terminal.png) Terminal | ![Sign in](docs/screenshots/sign-in.png) Sign in |
+| ![Nearby networks](docs/screenshots/nearby.png) Nearby networks | |
 
 ## Requirements
 
@@ -78,11 +81,36 @@ Useful options for `java` (put them before `-jar`):
 JavaFX prints `WARNING: Unsupported JavaFX configuration: classes were loaded from 'unnamed module'`
 when started from the class path or the jar. It is harmless.
 
+## Nearby networks
+
+*Nearby networks* (sidebar, after Topology) lists the Wi-Fi networks this computer's Wi-Fi adapter
+can hear: name (or "Hidden network"), security (Open, WEP, WPA, WPA2, WPA2/WPA3, WPA3, Enterprise),
+signal in % and dBm, band, channel and channel width, the access points of each network and their
+makers, the Wi-Fi generation and, when the access point announces it, how many devices use it and
+how busy its channel is. A chart shows how crowded each channel of a band is, where your own
+network sits and which channel is least crowded; a 3D signal map shows the networks around this
+computer by signal strength. Weak protection (open, WEP, WPA/TKIP) comes with plain advice.
+
+**What it does not do.** It is a passive survey. TerraScope reads the list of networks Windows
+already keeps from the beacons access points broadcast. It never connects to these networks, never
+sends anything addressed to them and never probes devices or ports of a network this computer is
+not part of; it does not capture their traffic or try passwords. *Rescan* asks Windows to refresh
+its list, the same thing the Wi-Fi menu of Windows does (on some adapters that includes the
+standard broadcast "who is there" request every Wi-Fi device sends while looking for networks).
+Auto-refresh every 10 seconds is off by default.
+
+It uses the Windows Native Wifi API (`wlanapi.dll`) and falls back to `netsh wlan` when the API is
+not available; both work without administrator rights and whatever the language of Windows.
+Without a Wi-Fi adapter, with Wi-Fi switched off or with the WLAN service stopped the screen says
+so and what to do. Recent Windows 11 versions may hide nearby networks from apps without location
+access: allow it in *Settings > Privacy & security > Location* ("Let desktop apps access your
+location") and rescan.
+
 ## Sample-data mode
 
 With `-Dterrascope.demo=true` (or the "TerraScope (sample data)" run configuration) every screen
-runs on in-memory sample services: a believable home network, scan history, captures with real
-decoded packets and a scripted stand-in for the terminal (no PowerShell is started). Nothing is
+runs on in-memory sample services: a believable home network, a dozen Wi-Fi networks nearby, scan
+history, captures with real decoded packets and a scripted stand-in for the terminal (no PowerShell is started). Nothing is
 sent on the network and nothing is stored, except files you export or save yourself. It is meant
 for looking around and for screenshots. The title bar says "sample data".
 
@@ -99,6 +127,7 @@ What an account records, and the switch for each (*Account & Settings > Privacy 
 | Scans: targets, devices found, open ports, services and findings | on |
 | Device inventory: one entry per device seen (address, MAC, vendor, name, open ports, first and last seen) | on |
 | Capture summaries: counts, protocol mix, top talkers and duration of each capture | on |
+| Nearby Wi-Fi networks: name, access point address, signal, channel and security of the networks heard, at most one survey per minute | on |
 | Tool usage: which tool you used, when and for how long; terminal sessions with their number of commands | on |
 | Terminal commands: the text of the commands you run | **off**, because commands can contain passwords |
 
@@ -123,6 +152,7 @@ account.
   Its defaults are polite (limited speed and concurrency, a cap on the number of addresses per
   scan). User-supplied Nmap options go through an allow-list; options that write files, read
   target lists or load scripts from paths are refused.
+- The Wi-Fi survey only listens. It does not connect to, send to or probe the networks it lists.
 
 ## Where the data is
 
@@ -151,11 +181,12 @@ src/main/java/com/terrascope/
   core, model, service     event bus and paths, shared records, service interfaces
   data, auth, insights     database, accounts, recorder, history, inventory, dashboard numbers
   scan                     built-in and Nmap engines, target and port specs, probes, findings
+  wifi                     passive Wi-Fi survey (Native Wifi API, netsh fallback)
   capture                  Npcap capture, protocol dissectors, display filter, statistics, pcap files
   terminal                 embedded PowerShell (JediTerm + ConPTY)
   fx3d                     3D scenes
-  ui                       the screens (auth, dashboard, scan, capture, topology, terminal, history,
-                           account), the shell and the shared UI kit
+  ui                       the screens (auth, dashboard, scan, capture, topology, nearby, terminal,
+                           history, account), the shell and the shared UI kit
   demo, dev                sample-data services; snapshot tool
 src/main/resources/        theme, screen stylesheets, database migrations
 src/test/java/             tests, mirroring the packages; integration/ runs the real app without UI

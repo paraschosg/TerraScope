@@ -32,7 +32,7 @@ owner edits only files inside its own packages (plus its own tests and resources
 |---|---|---|
 | `com.terrascope` | `Launcher`, `App`, `Wiring` (§10) | foundation |
 | `core` | `AppContext`, `AppPaths`, `EventBus`, `Events`, `Fx`, `Threads` | foundation |
-| `model.*` | immutable records shared by everyone (`account`, `scan`, `capture`, `inventory`, `insights`, `net`, `topology`) | foundation |
+| `model.*` | immutable records shared by everyone (`account`, `scan`, `capture`, `inventory`, `insights`, `net`, `topology`, `wifi`) | foundation |
 | `service` | service **interfaces** — the contracts | foundation |
 | `demo` | in-memory sample services + believable sample data (`-Dterrascope.demo=true`) | foundation |
 | `dev` | `SnapshotHarness`, `Shots` and the kit gallery | foundation |
@@ -42,11 +42,13 @@ owner edits only files inside its own packages (plus its own tests and resources
 | `scan` (+ `builtin`, `nmap`, `spec`, `probe`, `findings`, `names`, `os`, `net`, `data`, `job`) | built-in engine, nmap engine, target/port specs, service probes, findings, network information | **scan-engine** |
 | `capture` (+ `npcap`, `dissect`, `filter`, `store`, `analysis`, `pcap`) | live capture over Npcap, own dissectors, display filter, packet store, statistics and streams, pcap I/O | **capture-engine** |
 | `terminal` | embedded PowerShell | **terminal** |
-| `fx3d` (+ `kit`, `hero`, `topology`, `radar`, `traffic`, `map`) | the four 3D scenes and their 2D fallbacks | **fx3d** |
+| `wifi` | passive Wi-Fi survey: Native Wifi API through FFM, `netsh` fallback, information elements | **nearby** |
+| `fx3d` (+ `kit`, `hero`, `topology`, `radar`, `traffic`, `map`, `signal`) | the five 3D scenes and their 2D fallbacks | **fx3d** |
 | `ui.auth`, `ui.dashboard`, `ui.account` | sign-in, dashboard, account & settings | **ui-home** |
 | `ui.scan` | scanner screen | **ui-scan** |
 | `ui.capture` | capture screen | **ui-capture** |
 | `ui.topology`, `ui.history`, `ui.terminal` | topology, history & devices, terminal screen | **ui-explore** |
+| `ui.nearby` | nearby networks screen | **nearby** |
 
 Resources mirror packages: `src/main/resources/com/terrascope/<package>/…`. The global theme is
 `src/main/resources/com/terrascope/ui/kit/theme.css` (foundation). A screen may ship its own
@@ -130,6 +132,7 @@ can be added later without touching the UI.
 | Device inventory built from scans | on | `recordDevices` |
 | Capture **summaries** (counts, protocol mix, talkers) | on | `recordCaptureSummaries` |
 | Tool usage (which tool, when, how long) | on | `recordUsage` |
+| Wi-Fi surveys: per radio heard the name, BSSID, signal, band, channel and protection; at most one per minute | on | `recordWifi` |
 | Terminal command text | **off** (commands can contain secrets) | `recordTerminalCommands` |
 | Packet payloads | never automatically | — |
 
@@ -149,6 +152,11 @@ everything on request.
 - No probing technique that attempts logins, exploits, or denial of service. Banner reading and
   protocol handshakes only.
 - SQL uses prepared statements only. File exports go only where the user chose.
+- The Wi-Fi survey is passive: it reads the list of networks the adapter hears (beacons). It never
+  connects to a network, never sends anything addressed to one, and never probes devices or ports
+  of a network this computer is not part of. A rescan asks Windows to refresh its list, which on
+  some adapters sends the standard broadcast probe request every Wi-Fi device sends while it looks
+  for networks.
 
 ## 7. Verification
 
@@ -201,11 +209,12 @@ evidence, the traps and the reusable code are in `.spikes/<name>/FINDINGS.md` (n
 | 3D | `SubScene` in a resizable host pane, one `AnimationTimer` per scene behind an `AnimationGate` | alpha only in textures; translucent group last; animate `radius`, never `Scale`, on lit shapes; hard cap 600 nodes and 40 labels; check `SCENE3D` and fall back to a 2D canvas |
 | Snapshots | window-less `Scene`, `resize` + `applyCss` + `layout` twice, PNG through `PixelReader` | a decorated `Stage` steals the foreground even off-screen: snapshots never show a stage |
 | Fonts | Segoe UI, Segoe UI Semibold, Segoe UI Semilight, Consolas — addressed by family name | `FontWeight` does not select Semibold or Light; Cascadia and Segoe UI Variable are not installed |
+| Wi-Fi survey | Native Wifi API through `java.lang.foreign`: `WlanOpenHandle`, `WlanEnumInterfaces`, `WlanScan` + ACM scan-complete notification (an upcall stub; at most 4 s), `WlanGetNetworkBssList` (RSN/WPA, BSS Load, HT/VHT/HE/EHT elements parsed by TerraScope), `WlanGetAvailableNetworkList`, `WlanQueryInterface`. Fallback: `netsh wlan show networks mode=bssid`, read by structure in the OEM code page | `netsh` is localised (Greek on the target machine): fields are recognised by indentation, order and value shape, never by label. `ERROR_ACCESS_DENIED` means Windows withholds results because location access is off for desktop apps |
 | Icons | Ikonli 12.4.0 with the Feather pack | an invalid icon literal throws at construction: a test instantiates every literal used |
 
 ## 10. Module factories
 
-`com.terrascope.Wiring` builds the `AppContext` from four factories. Each factory belongs to its
+`com.terrascope.Wiring` builds the `AppContext` from five factories. Each factory belongs to its
 module's owner; its signature is fixed. Every factory returns its module object, an
 `AutoCloseable` whose accessors hand out the services; classes behind it are package-private.
 
@@ -215,8 +224,9 @@ module's owner; its signature is fixed. Every factory returns its module object,
 | `scan.ScanModule.create(EventBus, AccountService, SettingsService)` | `ScanModule`: built-in and nmap engines | `scans()`, `network()` |
 | `capture.CaptureModule.create(AppPaths, EventBus, AccountService, SettingsService)` | `CaptureModule`: Npcap is loaded on first use; working files of an earlier run are deleted | `captures()` |
 | `terminal.TerminalModule.create(EventBus, SettingsService)` | `TerminalModule` | `terminals()` |
+| `wifi.WifiModule.create(EventBus, NetworkInfoService)` | `WifiModule`: Native Wifi API (`wlanapi.dll` through FFM), `netsh` when it cannot be loaded or fails; never throws | `wireless()` |
 
-`Wiring.production()` creates them in that order on `AppPaths.fromSystem()` and registers them
+`Wiring.production()` creates them in that order (Wi-Fi last) on `AppPaths.fromSystem()` and registers them
 for closing; `AppContext.close()` closes them newest first, so the data module closes last and
 still stores the engines' final events. When a factory throws, what was created is closed again
 and the exception reaches `App`, which shows "TerraScope could not start" with "Use sample data".
