@@ -1,0 +1,49 @@
+/* Account & Settings (DESIGN F8). Tokens only. */
+
+.ts-account { -fx-background-color: -ts-bg; }
+
+/* Categories: 232 wide, navigation selection */
+.list-view.ts-account-categories {
+  -fx-background-color: -ts-border, -ts-bg;
+  -fx-background-insets: 0, 0 1 0 0;
+  -fx-padding: 16 9 16 8;
+  -ts-focus-gap: -ts-bg;
+}
+.list-view.ts-account-categories:focused { -fx-background-color: -ts-border, -ts-bg; -fx-background-insets: 0, 0 1 0 0; }
+.list-view.ts-account-categories:focus-visible {
+  -fx-background-color: -ts-border, -ts-focus, -ts-bg;
+  -fx-background-insets: 0, 0 1 0 0, 2 3 2 2;
+}
+.list-view.ts-account-categories .list-cell {
+  -fx-background-color: -ts-bg; -fx-background-insets: 0; -fx-background-radius: 4;
+  -fx-cell-size: 36; -fx-padding: 0 12 0 12; -fx-text-fill: -ts-text;
+  -fx-font-family: "Segoe UI"; -fx-font-size: 13px;
+}
+.list-view.ts-account-categories .list-cell:empty { -fx-background-color: -ts-bg; }
+.list-view.ts-account-categories .list-cell:hover { -fx-background-color: -ts-hover; }
+.list-view.ts-account-categories .list-cell:empty:hover { -fx-background-color: -ts-bg; }
+.list-view.ts-account-categories .list-cell:selected {
+  -fx-background-color: -ts-accent-mark, -ts-accent-subtle;
+  -fx-background-insets: 0, 0 0 0 3;
+  -fx-background-radius: 4, 0 4 4 0;
+  -fx-text-fill: -ts-text; -fx-font-family: "Segoe UI Semibold";
+}
+
+/* Form column: max 640, padding 32 */
+.ts-account-scroll, .ts-account-scroll > .viewport { -fx-background-color: -ts-bg; -fx-background-insets: 0; -fx-padding: 0; }
+.ts-account-form-host { -fx-padding: 32; -fx-background-color: -ts-bg; }
+.ts-account-pane { -fx-spacing: 16; }
+.ts-account-pane > .ts-rule { -fx-padding: 0; }
+.ts-account-section { -fx-spacing: 8; }
+
+.ts-saved-note { -fx-text-fill: -ts-success; -fx-graphic-text-gap: 6; -fx-font-family: "Segoe UI Semibold"; }
+.ts-saved-note .ikonli-font-icon { -fx-icon-color: -ts-success; -fx-icon-size: 16; }
+
+.ts-account-switches { -fx-spacing: 0; }
+.ts-account-switch-row {
+  -fx-padding: 12 0 12 0;
+  -fx-border-color: transparent transparent -ts-border transparent;
+  -fx-border-width: 0 0 1 0;
+}
+.ts-account-note { -fx-graphic-text-gap: 8; }
+.ts-account-note .ikonli-font-icon { -fx-icon-color: -ts-icon; }

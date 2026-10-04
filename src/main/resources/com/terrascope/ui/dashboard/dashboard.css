@@ -1,0 +1,42 @@
+/* Dashboard (DESIGN F2). Tokens only. */
+
+.ts-dashboard, .ts-dashboard > .viewport { -fx-background-color: -ts-bg; -fx-background-insets: 0; -fx-padding: 0; }
+.ts-dashboard-content { -fx-padding: 24; -fx-background-color: -ts-bg; }
+
+.ts-dash-top { -fx-min-height: 316; }
+.ts-dash-bottom { -fx-min-height: 252; }
+.ts-dash-start { -fx-min-height: 360; }
+
+.ts-dash-map {
+  -fx-background-color: -ts-bg;
+  -fx-background-radius: 4;
+}
+
+/* List rows inside cards */
+.ts-dash-item { -fx-padding: 2 8 2 8; -fx-min-height: 32; -fx-spacing: 8; }
+.button.ts-dash-link {
+  -ts-btn-fill: transparent; -ts-btn-border: transparent;
+  -fx-background-radius: 4, 4;
+  -fx-min-height: 32; -fx-pref-height: -1; -fx-max-height: -1;
+  -fx-padding: 2 8 2 8;
+  -fx-alignment: center-left;
+}
+.button.ts-dash-link:hover { -ts-btn-fill: -ts-hover; }
+.button.ts-dash-link:armed { -ts-btn-fill: -ts-pressed; }
+.button.ts-dash-link:focus-visible {
+  -fx-background-color: -ts-focus, -ts-focus-gap, -ts-btn-fill;
+  -fx-background-insets: 0, 2, 4;
+  -fx-background-radius: 4, 3, 2;
+}
+
+/* Protocol bars: 12 thick, radius 2, family ink */
+.ts-dash-bar-row { -fx-min-height: 24; }
+.ts-dash-bar { -fx-background-radius: 2; -fx-background-color: -ts-viz-8; }
+.ts-dash-bar.ts-family-web     { -fx-background-color: -ts-viz-1; }
+.ts-dash-bar.ts-family-udp     { -fx-background-color: -ts-viz-2; }
+.ts-dash-bar.ts-family-link    { -fx-background-color: -ts-viz-3; }
+.ts-dash-bar.ts-family-tcp     { -fx-background-color: -ts-viz-4; }
+.ts-dash-bar.ts-family-control { -fx-background-color: -ts-viz-5; }
+.ts-dash-bar.ts-family-secure  { -fx-background-color: -ts-viz-6; }
+.ts-dash-bar.ts-family-names   { -fx-background-color: -ts-viz-7; }
+.ts-dash-bar.ts-family-other   { -fx-background-color: -ts-viz-8; }
