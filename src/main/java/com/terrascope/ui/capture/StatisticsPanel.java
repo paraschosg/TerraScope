@@ -335,9 +335,10 @@ final class StatisticsPanel {
 
     private Node trafficPage() {
         sceneHolder.getStyleClass().add("ts-scene-holder");
-        sceneHolder.setMinSize(SCENE_WIDTH, SCENE_HEIGHT);
+        sceneHolder.setMinSize(0, SCENE_HEIGHT);
         sceneHolder.setPrefSize(SCENE_WIDTH, SCENE_HEIGHT);
-        sceneHolder.setMaxSize(SCENE_WIDTH, SCENE_HEIGHT);
+        sceneHolder.setMaxSize(Double.MAX_VALUE, SCENE_HEIGHT);
+        ioGraph.setMinWidth(0);
         sceneNote.getStyleClass().add("ts-caption");
         sceneNote.setWrapText(true);
         sceneNote.setMinHeight(Region.USE_PREF_SIZE);
@@ -458,7 +459,7 @@ final class StatisticsPanel {
     }
 
     private static void fixHeight(TableView<?> table, int rows) {
-        double height = 28 + rows * 26 + 2;
+        double height = 28 + rows * 26 + 6;
         table.setMinHeight(height);
         table.setPrefHeight(height);
         table.setMaxHeight(height);

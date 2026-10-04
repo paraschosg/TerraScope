@@ -75,7 +75,7 @@
 
 /* Statistics drawer */
 .ts-statistics-scroll, .ts-statistics-scroll > .viewport { -fx-background-color:-ts-surface; -fx-background-insets:0; -fx-padding:0; }
-.ts-statistics-page { -fx-padding:0 16 8 0; }
+.ts-statistics-page { -fx-padding:0 8 8 0; }
 .ts-scene-holder { -fx-background-color:-ts-border, -ts-bg; -fx-background-insets:0, 1; }
 .ts-statistics .ts-legend { -fx-max-width:Infinity; }
 
@@ -92,3 +92,6 @@
 .ts-stream .ts-stream-who { -fx-font-family:"Segoe UI Semibold"; -fx-font-size:12px; }
 .ts-glyph.ts-stream-mark-a { -fx-background-color:-ts-accent; }
 .ts-glyph.ts-stream-mark-b { -fx-background-color:-ts-info; }
+
+/* Four segments must fit the 328 px drawer body */
+.ts-statistics > .ts-segmented > .toggle-button { -fx-padding:0 9 0 9; }

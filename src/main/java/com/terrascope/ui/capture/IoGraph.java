@@ -31,6 +31,8 @@ final class IoGraph extends Pane {
         getStyleClass().add("ts-io-graph");
         setMinHeight(96);
         setPrefHeight(120);
+        setMinWidth(0);
+        setPrefWidth(300);
         widthProperty().addListener((obs, was, now) -> draw());
         heightProperty().addListener((obs, was, now) -> draw());
         setAccessibleText("Packets over time: no data");
@@ -39,6 +41,11 @@ final class IoGraph extends Pane {
     void show(List<IoBucket> data) {
         buckets = List.copyOf(data);
         draw();
+    }
+
+    @Override
+    protected double computePrefWidth(double height) {
+        return 300;
     }
 
     @Override
