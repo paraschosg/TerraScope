@@ -92,7 +92,8 @@ public final class CaptureView implements View, CommandTarget {
     private final StartPage start = new StartPage();
     private final VBox workspace;
 
-    private final ComboBox<CaptureInterface> connection = Choices.combo(List.of(), CaptureInterface::name, null);
+    private final ComboBox<CaptureInterface> connection = Choices.combo(List.of(),
+            i -> i.up() || i.loopback() ? i.name() : i.name() + " (not connected)", null);
     private final TextField toolbarFilter = new TextField();
     private final Button startStop = Buttons.withIcon(Buttons.primary("Start capture"), Icon.PLAY);
     private final Button open = Buttons.withIcon(Buttons.secondary("Open capture…"), Icon.FOLDER);
@@ -513,7 +514,42 @@ public final class CaptureView implements View, CommandTarget {
             return;
         }
         String filter = toolbarFilter.getText() == null ? "" : toolbarFilter.getText().trim();
+        if (!adapter.up() && !adapter.loopback()) {
+            confirmDisconnected(adapter, chosen -> confirmReplace(() -> startOn(chosen, filter)));
+            return;
+        }
         confirmReplace(() -> startOn(adapter, filter));
+    }
+
+    /**
+     * Nothing arrives on an adapter that is not connected. Offers the connected adapter that
+     * carries the default route instead, and still allows the disconnected one.
+     */
+    private void confirmDisconnected(CaptureInterface adapter, java.util.function.Consumer<CaptureInterface> start) {
+        Optional<CaptureInterface> connected = connectedAlternative();
+        DialogBox box = new DialogBox(adapter.name() + " is not connected");
+        box.text(connected
+                .map(other -> "Nothing will arrive on " + adapter.name() + " while it is disconnected. "
+                        + other.name() + " carries this computer's network connection.")
+                .orElse("Nothing will arrive on " + adapter.name() + " while it is disconnected."));
+        box.cancel("Cancel");
+        if (connected.isPresent()) {
+            box.secondary("Capture on " + adapter.name() + " anyway", () -> start.accept(adapter));
+            box.confirm("Capture on " + connected.get().name(), () -> {
+                connection.setValue(connected.get());
+                start.accept(connected.get());
+            });
+        } else {
+            box.confirm("Capture anyway", () -> start.accept(adapter));
+        }
+        box.show(ui.dialogs(), true);
+    }
+
+    /** The connected adapter carrying the default route, else any connected non-loopback adapter. */
+    private Optional<CaptureInterface> connectedAlternative() {
+        List<CaptureInterface> items = connection.getItems();
+        return items.stream().filter(i -> i.up() && i.carriesDefaultRoute()).findFirst()
+                .or(() -> items.stream().filter(i -> i.up() && !i.loopback()).findFirst());
     }
 
     private void startOn(CaptureInterface adapter, String filter) {
@@ -930,8 +966,7 @@ public final class CaptureView implements View, CommandTarget {
         } else if (live.running()) {
             placeholder = new LoadingIndicator(live.live ? "Waiting for packets on " + live.source : "Reading " + live.source);
         } else {
-            placeholder = new EmptyState(Icon.PACKAGE, "This capture has no packets",
-                    live.live ? "Nothing arrived on " + live.source + " while it ran." : "The file holds no packets.");
+            placeholder = emptyCapture(live);
         }
         Object kind = placeholder.getClass();
         Node existing = packets.table().getPlaceholder();
@@ -939,6 +974,27 @@ public final class CaptureView implements View, CommandTarget {
                 || (existing instanceof EmptyState e && placeholder instanceof EmptyState p && !e.headline().equals(p.headline()))) {
             packets.setPlaceholder(placeholder);
         }
+    }
+
+    private EmptyState emptyCapture(Live live) {
+        if (!live.live) {
+            return new EmptyState(Icon.PACKAGE, "This capture has no packets", "The file holds no packets.");
+        }
+        boolean disconnected = live.adapter != null && !live.adapter.up() && !live.adapter.loopback();
+        if (!disconnected) {
+            return new EmptyState(Icon.PACKAGE, "This capture has no packets",
+                    "Nothing arrived on " + live.source + " while it ran.");
+        }
+        Optional<CaptureInterface> connected = connectedAlternative();
+        EmptyState state = new EmptyState(Icon.WIFI_OFF, "This capture has no packets",
+                live.source + " is not connected, so nothing could arrive."
+                        + connected.map(other -> " " + other.name() + " carries this computer's network connection.")
+                        .orElse(""));
+        connected.ifPresent(other -> state.setPrimaryAction("Capture on " + other.name(), () -> {
+            connection.setValue(other);
+            requestStart();
+        }));
+        return state;
     }
 
     private void applyLive() {

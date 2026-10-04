@@ -169,6 +169,19 @@ class CaptureViewTest {
     }
 
     @Test
+    void aDisconnectedConnectionAsksBeforeCapturing() {
+        FxToolkit.run(() -> view.startPage().list().getItems().stream()
+                .filter(i -> i.name().equals("Ethernet")).findFirst()
+                .ifPresent(i -> view.startPage().list().getSelectionModel().select(i)));
+        assertFalse(fx(() -> view.startPage().list().getSelectionModel().getSelectedItem().up()),
+                "the sample Ethernet adapter is not connected");
+        FxToolkit.run(() -> view.startStopButton().fire());
+        assertTrue(fx(() -> shell.dialogs().isOpen()), "a disconnected adapter asks first");
+        assertFalse(fx(view::hasSession), "nothing starts before the answer");
+        FxToolkit.run(() -> shell.dialogs().closeAll());
+    }
+
+    @Test
     void shortcutsStartStopAndFocusTheFilter() {
         assertFalse(fx(() -> view.handle(Command.FOCUS_DISPLAY_FILTER)), "no filter before a capture");
         assertTrue(fx(() -> view.handle(Command.TOGGLE_CAPTURE)));
