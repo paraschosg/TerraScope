@@ -69,7 +69,7 @@ class MapModelTest {
         assertTrue(model.graph().links().contains(new TopoLink(MapModel.YOU, "device:1")));
         assertTrue(model.graph().links().contains(new TopoLink("device:3", "device:1")));
         assertTrue(model.graph().nodes().stream().noneMatch(n -> n.role() == NodeRole.GROUP), "one subnet, no hubs");
-        assertEquals(4, model.groupDevices("192.168.1.0/24").size() + 0, "every host but you and the gateway");
+        assertEquals(3, model.groupDevices("192.168.1.0/24").size(), "every host but you and the gateway");
     }
 
     @Test

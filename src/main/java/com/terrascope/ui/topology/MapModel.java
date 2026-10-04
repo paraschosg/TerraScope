@@ -201,7 +201,8 @@ final class MapModel {
             return nodeId.substring(GROUP_PREFIX.length());
         }
         if (nodeId.startsWith(AGGREGATE_PREFIX)) {
-            return nodeId.substring(AGGREGATE_PREFIX.length()).trim();
+            String rest = nodeId.substring(AGGREGATE_PREFIX.length());
+            return rest.startsWith(" ") ? "" : rest;
         }
         return "";
     }
