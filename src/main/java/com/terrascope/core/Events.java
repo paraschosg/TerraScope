@@ -10,6 +10,7 @@ import com.terrascope.model.inventory.Device;
 import com.terrascope.model.scan.Host;
 import com.terrascope.model.scan.ScanRequest;
 import com.terrascope.model.scan.ScanResult;
+import com.terrascope.model.web.WebFinding;
 import com.terrascope.model.wifi.WifiSurvey;
 
 import java.nio.file.Path;
@@ -140,15 +141,18 @@ public final class Events {
     }
 
     /**
-     * A web review finished. The recorder stores the session when {@code recordWebScans} is on.
+     * A web review finished (a spider run ended, or a proxy session stopped). The recorder stores
+     * the session and its findings when {@code recordWebScans} is on. The findings carry only
+     * redacted evidence.
      *
-     * @param exchanges in-scope exchanges observed
-     * @param findings  findings reported
+     * @param exchanges count of in-scope exchanges observed
+     * @param findings  the findings reported, with redacted evidence
      */
-    public record WebReviewFinished(String jobId, List<String> origins, boolean spider, int exchanges, int findings,
-                                    Instant at) implements AppEvent {
+    public record WebReviewFinished(String jobId, List<String> origins, boolean spider, int exchanges,
+                                    List<WebFinding> findings, Instant at) implements AppEvent {
         public WebReviewFinished {
             origins = List.copyOf(origins);
+            findings = List.copyOf(findings);
         }
     }
 

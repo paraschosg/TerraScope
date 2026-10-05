@@ -243,8 +243,8 @@ public final class SampleWebReviewService implements WebReviewService {
                     Duration.ofMillis(done * 120L), "Done");
             progress = finalProgress;
             listener.onFinished(finalProgress);
-            events.publish(new Events.WebReviewFinished(id, scope.includedOrigins(), true, done, found,
-                    time.now()));
+            events.publish(new Events.WebReviewFinished(id, scope.includedOrigins(), true, done,
+                    List.copyOf(findings), time.now()));
             result.complete(finalProgress);
         }
 

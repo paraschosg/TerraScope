@@ -59,6 +59,8 @@ public final class WebReviewEngine implements WebReviewService, AutoCloseable {
     private volatile CertificateAuthority ca;
     private volatile InterceptingProxy proxy;
     private volatile ProxyStatus proxyStatus = ProxyStatus.stopped();
+    private volatile String proxyJobId = "";
+    private volatile List<String> proxyOrigins = List.of();
     private volatile Spider spider;
     private volatile Availability availability;
 
@@ -110,9 +112,10 @@ public final class WebReviewEngine implements WebReviewService, AutoCloseable {
             this.proxy = started;
             this.proxyStatus = new ProxyStatus(true, "127.0.0.1", port, authority.caSubject(),
                     authority.caCertificatePath(), false);
+            this.proxyJobId = java.util.UUID.randomUUID().toString();
+            this.proxyOrigins = scope.includedOrigins();
             events.publish(new Events.ProxyStarted("127.0.0.1", port, clock.instant()));
-            events.publish(new Events.WebReviewStarted(java.util.UUID.randomUUID().toString(),
-                    scope.includedOrigins(), false, clock.instant()));
+            events.publish(new Events.WebReviewStarted(proxyJobId, scope.includedOrigins(), false, clock.instant()));
             return proxyStatus;
         } catch (WebReviewException e) {
             throw e;
@@ -130,6 +133,11 @@ public final class WebReviewEngine implements WebReviewService, AutoCloseable {
             proxy = null;
             proxyStatus = ProxyStatus.stopped();
             events.publish(new Events.ProxyStopped(clock.instant()));
+            if (!proxyJobId.isEmpty()) {
+                events.publish(new Events.WebReviewFinished(proxyJobId, proxyOrigins, false,
+                        exchanges.size(), List.copyOf(findings), clock.instant()));
+                proxyJobId = "";
+            }
         }
     }
 
@@ -156,7 +164,7 @@ public final class WebReviewEngine implements WebReviewService, AutoCloseable {
         events.publish(new Events.WebReviewStarted(started.id(), scope.includedOrigins(), true, clock.instant()));
         started.result().whenComplete((progress, error) ->
                 events.publish(new Events.WebReviewFinished(started.id(), scope.includedOrigins(), true,
-                        exchanges.size(), findings.size(), clock.instant())));
+                        exchanges.size(), List.copyOf(findings), clock.instant())));
         started.start(executor);
         return started;
     }

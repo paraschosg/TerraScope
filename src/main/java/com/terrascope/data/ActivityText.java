@@ -127,6 +127,28 @@ public final class ActivityText {
         return "Looked at nearby Wi-Fi: " + count + (count == 1 ? " network" : " networks");
     }
 
+    /** "Reviewed example.test" for a web review. */
+    static String webReviewTitle(java.util.List<String> origins, boolean spider) {
+        String where = origins.isEmpty() ? "a site"
+                : origins.getFirst() + (origins.size() > 1 ? " +" + (origins.size() - 1) : "");
+        return (spider ? "Spidered " : "Reviewed ") + where;
+    }
+
+    /** "4 findings, 2 medium" for a web review. */
+    static String webReviewDetail(int exchanges, int findings, int high, int medium) {
+        if (findings == 0) {
+            return counted(exchanges, "request") + ", no findings";
+        }
+        StringBuilder sb = new StringBuilder(counted(findings, "finding"));
+        if (high > 0) {
+            sb.append(", ").append(high).append(" high");
+        }
+        if (medium > 0) {
+            sb.append(", ").append(medium).append(" medium");
+        }
+        return sb.toString();
+    }
+
     /** "3 on 5 GHz, 1 open" for a Wi-Fi survey. */
     static String wifiDetail(com.terrascope.model.wifi.WifiSurvey survey) {
         long fiveOrSix = survey.networks().stream().filter(n -> n.bands().stream()

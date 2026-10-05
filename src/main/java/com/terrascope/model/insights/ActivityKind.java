@@ -8,6 +8,7 @@ public enum ActivityKind {
     TERMINAL_COMMAND("Command"),
     NEW_DEVICE("New device"),
     WIFI("Nearby networks"),
+    WEB_REVIEW("Web review"),
     EXPORT("Export"),
     SETTINGS("Settings"),
     NOTICE("Notice");

@@ -136,6 +136,31 @@ public final class DataExport {
         }
         out.endArray();
 
+        out.name("webReviews").beginArray();
+        for (WebReviewStore.Stored review : records.webReviews().all(connection, userId)) {
+            out.beginObject();
+            out.name("startedAt").value(review.startedAt().toString());
+            out.name("finishedAt").value(review.finishedAt().toString());
+            out.name("origins").value(review.origins());
+            out.name("mode").value(review.spider() ? "spider" : "proxy");
+            out.name("exchanges").value(review.exchanges());
+            out.name("findings").beginArray();
+            for (WebReviewStore.StoredFinding finding : review.findingList()) {
+                out.beginObject();
+                out.name("severity").value(finding.severity());
+                out.name("confidence").value(finding.confidence());
+                out.name("code").value(finding.code());
+                out.name("name").value(finding.name());
+                out.name("cwe").value(finding.cweId());
+                out.name("url").value(finding.url());
+                out.name("evidence").value(finding.evidence());
+                out.endObject();
+            }
+            out.endArray();
+            out.endObject();
+        }
+        out.endArray();
+
         out.name("activity").beginArray();
         for (ActivityEntry entry : records.activity().recent(connection, userId, Integer.MAX_VALUE)) {
             json.write(entry, out);

@@ -21,6 +21,7 @@ import com.terrascope.core.Events.TerminalOpened;
 import com.terrascope.core.Events.TrafficTick;
 import com.terrascope.core.Events.ViewHidden;
 import com.terrascope.core.Events.ViewShown;
+import com.terrascope.core.Events.WebReviewFinished;
 import com.terrascope.core.Events.WifiSurveyed;
 import com.terrascope.core.Subscription;
 import com.terrascope.model.account.UserSettings;
@@ -146,6 +147,7 @@ final class Recorder implements AutoCloseable {
             case ViewHidden hidden -> onViewHidden(hidden);
             case Notified notified -> onNotified(notified);
             case WifiSurveyed surveyed -> onWifiSurveyed(surveyed);
+            case WebReviewFinished finished -> onWebReviewFinished(finished);
             default -> {
             }
         }
@@ -371,6 +373,28 @@ final class Recorder implements AutoCloseable {
                 announcements.add(new RecordsChanged(RecordKind.ACTIVITY));
             }
             return announcements;
+        });
+    }
+
+    private void onWebReviewFinished(WebReviewFinished event) {
+        if (signedIn.isEmpty() || event.at() == null) {
+            return;
+        }
+        long userId = signedIn.getAsLong();
+        store("a web review", userId, (connection, allowed) -> {
+            if (!allowed.recordWebScans()) {
+                return List.of();
+            }
+            int high = (int) event.findings().stream()
+                    .filter(f -> f.severity() == com.terrascope.model.scan.Severity.HIGH).count();
+            int medium = (int) event.findings().stream()
+                    .filter(f -> f.severity() == com.terrascope.model.scan.Severity.MEDIUM).count();
+            records.webReviews().insert(connection, userId, event.jobId(), event.at(), event.at(),
+                    event.origins(), event.spider(), event.exchanges(), event.findings());
+            records.activity().append(connection, userId, event.at(), ActivityKind.WEB_REVIEW,
+                    ActivityText.webReviewTitle(event.origins(), event.spider()),
+                    ActivityText.webReviewDetail(event.exchanges(), event.findings().size(), high, medium), null);
+            return List.of(new RecordsChanged(RecordKind.WEB_REVIEWS), new RecordsChanged(RecordKind.ACTIVITY));
         });
     }
 
