@@ -132,7 +132,10 @@ public record ScanScope(
         if (h.equals("localhost") || h.endsWith(".localhost") || h.equals("test") || h.endsWith(".test")) {
             return true;
         }
-        if (h.equals("::1") || h.startsWith("fe80:") || h.startsWith("fc") || h.startsWith("fd")) {
+        // IPv6 loopback, link-local (fe80::/10) and unique-local (fc00::/7); the colon guards
+        // against public hostnames that merely begin with "fc"/"fd".
+        if (h.equals("::1") || h.startsWith("fe80:")
+                || (h.contains(":") && (h.startsWith("fc") || h.startsWith("fd")))) {
             return true;
         }
         if (h.matches("\\d{1,3}(\\.\\d{1,3}){3}")) {

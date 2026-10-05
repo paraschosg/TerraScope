@@ -69,9 +69,12 @@ class ScanScopeTest {
         assertTrue(ScanScope.isLocalHost("172.16.4.4"));
         assertTrue(ScanScope.isLocalHost("169.254.1.1"));
         assertTrue(ScanScope.isLocalHost("::1"));
+        assertTrue(ScanScope.isLocalHost("fd00::1"));
         assertFalse(ScanScope.isLocalHost("example.com"));
         assertFalse(ScanScope.isLocalHost("8.8.8.8"));
         assertFalse(ScanScope.isLocalHost("172.32.0.1"));
+        assertFalse(ScanScope.isLocalHost("fcbank.com"), "a public host beginning with fc is not local");
+        assertFalse(ScanScope.isLocalHost("fd-cdn.example.com"));
     }
 
     @Test
