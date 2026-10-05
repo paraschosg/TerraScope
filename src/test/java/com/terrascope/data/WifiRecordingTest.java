@@ -132,8 +132,8 @@ class WifiRecordingTest {
     }
 
     @Test
-    void theSchemaIsVersionThree() {
-        assertEquals(3, Migrations.latestVersion());
-        assertEquals(3, data.number("SELECT MAX(version) FROM schema_version"));
+    void theSchemaIsCurrent() {
+        assertEquals(4, Migrations.latestVersion());
+        assertEquals(4, data.number("SELECT MAX(version) FROM schema_version"));
     }
 }

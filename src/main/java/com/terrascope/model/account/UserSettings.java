@@ -19,6 +19,8 @@ import com.terrascope.model.scan.ScanTiming;
  * @param terminalFontSize        in points, 9..24
  * @param recordWifi              keep names, signal and security of nearby Wi-Fi networks from
  *                                passive surveys
+ * @param recordWebScans          keep web targets reviewed, findings and redacted request/response
+ *                                evidence from the passive web review
  */
 public record UserSettings(
         boolean recordScans,
@@ -32,7 +34,8 @@ public record UserSettings(
         int maxPacketsPerCapture,
         String terminalShell,
         int terminalFontSize,
-        boolean recordWifi) {
+        boolean recordWifi,
+        boolean recordWebScans) {
 
     public static final int DEFAULT_MAX_PACKETS = 1_000_000;
 
@@ -44,18 +47,27 @@ public record UserSettings(
         terminalFontSize = Math.clamp(terminalFontSize, 9, 24);
     }
 
-    /** Without the Wi-Fi switch, which is then on (its default). */
+    /** Without the Wi-Fi and web-review switches, which are then on (their default). */
     public UserSettings(boolean recordScans, boolean recordDevices, boolean recordCaptureSummaries,
                         boolean recordUsage, boolean recordTerminalCommands, boolean reducedMotion, String nmapPath,
                         ScanTiming defaultTiming, int maxPacketsPerCapture, String terminalShell,
                         int terminalFontSize) {
         this(recordScans, recordDevices, recordCaptureSummaries, recordUsage, recordTerminalCommands, reducedMotion,
-                nmapPath, defaultTiming, maxPacketsPerCapture, terminalShell, terminalFontSize, true);
+                nmapPath, defaultTiming, maxPacketsPerCapture, terminalShell, terminalFontSize, true, true);
+    }
+
+    /** Without the web-review switch, which is then on (its default). */
+    public UserSettings(boolean recordScans, boolean recordDevices, boolean recordCaptureSummaries,
+                        boolean recordUsage, boolean recordTerminalCommands, boolean reducedMotion, String nmapPath,
+                        ScanTiming defaultTiming, int maxPacketsPerCapture, String terminalShell,
+                        int terminalFontSize, boolean recordWifi) {
+        this(recordScans, recordDevices, recordCaptureSummaries, recordUsage, recordTerminalCommands, reducedMotion,
+                nmapPath, defaultTiming, maxPacketsPerCapture, terminalShell, terminalFontSize, recordWifi, true);
     }
 
     public static UserSettings defaults() {
         return new UserSettings(true, true, true, true, false, false, "", ScanTiming.POLITE,
-                DEFAULT_MAX_PACKETS, "", 13, true);
+                DEFAULT_MAX_PACKETS, "", 13, true, true);
     }
 
     public Builder toBuilder() {
@@ -75,6 +87,7 @@ public record UserSettings(
         private String terminalShell;
         private int terminalFontSize;
         private boolean recordWifi;
+        private boolean recordWebScans;
 
         private Builder(UserSettings from) {
             this.recordScans = from.recordScans;
@@ -89,6 +102,7 @@ public record UserSettings(
             this.terminalShell = from.terminalShell;
             this.terminalFontSize = from.terminalFontSize;
             this.recordWifi = from.recordWifi;
+            this.recordWebScans = from.recordWebScans;
         }
 
         public Builder recordScans(boolean value) {
@@ -151,10 +165,15 @@ public record UserSettings(
             return this;
         }
 
+        public Builder recordWebScans(boolean value) {
+            this.recordWebScans = value;
+            return this;
+        }
+
         public UserSettings build() {
             return new UserSettings(recordScans, recordDevices, recordCaptureSummaries, recordUsage,
                     recordTerminalCommands, reducedMotion, nmapPath, defaultTiming, maxPacketsPerCapture,
-                    terminalShell, terminalFontSize, recordWifi);
+                    terminalShell, terminalFontSize, recordWifi, recordWebScans);
         }
     }
 }

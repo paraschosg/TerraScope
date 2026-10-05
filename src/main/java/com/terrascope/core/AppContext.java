@@ -10,6 +10,7 @@ import com.terrascope.service.NetworkInfoService;
 import com.terrascope.service.ScanService;
 import com.terrascope.service.SettingsService;
 import com.terrascope.service.TerminalService;
+import com.terrascope.service.WebReviewService;
 import com.terrascope.service.WirelessService;
 
 import java.lang.System.Logger.Level;
@@ -37,6 +38,7 @@ public final class AppContext implements AutoCloseable {
     private final InsightsService insights;
     private final TerminalService terminals;
     private final WirelessService wireless;
+    private final WebReviewService webReviews;
     private final List<AutoCloseable> resources;
 
     private AppContext(Builder builder) {
@@ -53,6 +55,7 @@ public final class AppContext implements AutoCloseable {
         this.insights = Objects.requireNonNull(builder.insights, "insights");
         this.terminals = Objects.requireNonNull(builder.terminals, "terminals");
         this.wireless = builder.wireless == null ? WirelessService.absent() : builder.wireless;
+        this.webReviews = builder.webReviews == null ? WebReviewService.absent() : builder.webReviews;
         this.resources = List.copyOf(builder.resources);
     }
 
@@ -114,6 +117,11 @@ public final class AppContext implements AutoCloseable {
         return wireless;
     }
 
+    /** The passive web review; never available when the context was built without one. */
+    public WebReviewService webReviews() {
+        return webReviews;
+    }
+
     /** The signed-in session, if any. */
     public Optional<Session> session() {
         return accounts.current();
@@ -146,6 +154,7 @@ public final class AppContext implements AutoCloseable {
         private InsightsService insights;
         private TerminalService terminals;
         private WirelessService wireless;
+        private WebReviewService webReviews;
         private final List<AutoCloseable> resources = new ArrayList<>();
 
         private Builder(AppPaths paths, EventBus events) {
@@ -206,6 +215,12 @@ public final class AppContext implements AutoCloseable {
         /** Optional: without it {@link AppContext#wireless()} is never available. */
         public Builder wireless(WirelessService value) {
             this.wireless = value;
+            return this;
+        }
+
+        /** Optional: without it {@link AppContext#webReviews()} is never available. */
+        public Builder webReviews(WebReviewService value) {
+            this.webReviews = value;
             return this;
         }
 

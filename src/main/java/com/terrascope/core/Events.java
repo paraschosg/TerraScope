@@ -121,6 +121,37 @@ public final class Events {
     public record WifiSurveyed(WifiSurvey survey) implements AppEvent {
     }
 
+    // Web review -------------------------------------------------------------------------------
+
+    /** The intercepting proxy began listening on {@code host:port}. */
+    public record ProxyStarted(String host, int port, Instant at) implements AppEvent {
+    }
+
+    /** The intercepting proxy stopped. */
+    public record ProxyStopped(Instant at) implements AppEvent {
+    }
+
+    /** A web review (proxy session or spider run) started against the named origins. */
+    public record WebReviewStarted(String jobId, List<String> origins, boolean spider, Instant at)
+            implements AppEvent {
+        public WebReviewStarted {
+            origins = List.copyOf(origins);
+        }
+    }
+
+    /**
+     * A web review finished. The recorder stores the session when {@code recordWebScans} is on.
+     *
+     * @param exchanges in-scope exchanges observed
+     * @param findings  findings reported
+     */
+    public record WebReviewFinished(String jobId, List<String> origins, boolean spider, int exchanges, int findings,
+                                    Instant at) implements AppEvent {
+        public WebReviewFinished {
+            origins = List.copyOf(origins);
+        }
+    }
+
     // Usage ------------------------------------------------------------------------------------
 
     public record ViewShown(String viewId, Instant at) implements AppEvent {
@@ -153,5 +184,5 @@ public final class Events {
     public record RecordsChanged(RecordKind kind) implements AppEvent {
     }
 
-    public enum RecordKind { SCANS, CAPTURES, DEVICES, WIFI, ACTIVITY, ALL }
+    public enum RecordKind { SCANS, CAPTURES, DEVICES, WIFI, WEB_REVIEWS, ACTIVITY, ALL }
 }
