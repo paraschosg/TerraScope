@@ -514,6 +514,42 @@ moving when nobody shares your channel. Auto-refresh is off by default and stops
 | Location blocked | Windows withholds the list of nearby networks. | Windows hides nearby networks from apps without location access. Open Settings › Privacy & security › Location, turn on Location services and "Let desktop apps access your location", then rescan. | Check again |
 | Nothing heard | No networks heard | Your Wi-Fi adapter is listening but heard no networks. If Windows hides nearby networks, allow location access in Settings › Privacy & security › Location, then rescan. | Rescan |
 
+**F10. Web check** — padding 0; a scope/target bar on top; the Sites tree 360 wide on the left; on the
+right the selected page's Request/Response/Alerts and the Alerts-by-risk list. A passive review: no
+attack payloads.
+
+```
+| Target [ http://localhost:3000            ] [Proxy only|*Spider*] [Start spider]   Export HTML  Export JSON |
+| /!\ Authorised use — Scope: http://localhost:3000. Only review sites you own or are authorised to test.     |
+| (i) Proxy listening on 127.0.0.1:8080. Point your browser here. Trust the local CA (…\web-ca\ca-cert.pem).  |
++---------------------------+--------------------------------------------------------------------------------+
+| Sites                     | Selected page   [ Request | *Response* | Alerts ]                              |
+| v demo-shop.test (/!\High)| HTTP 200 OK                                                                    |
+|     account   (o Medium)  | Content-Type: text/html; charset=utf-8                                         |
+|   v api       (o Medium)  | <html>…</html>                                                                 |
+|       orders  (o Medium)  +--------------------------------------------------------------------------------+
+|     login     (/!\High)   | Alerts by risk     1 high, 10 medium, 15 low, 6 info                           |
+|     products  (o Medium)  | [/!\ High]  Login form submits over http        demo-shop.test/login · CWE-319 |
+| v external.example.com    |   A form on this page submits to a plain-http URL … Remediation: use https.    |
+|     partner   off-scope   | [o Medium]  Content-Security-Policy header missing   demo-shop.test/ · CWE-693 |
++---------------------------+--------------------------------------------------------------------------------+
+```
+
+The Sites tree groups discovered URLs under their origin; each node carries a worst-severity chip
+(triangle High danger, half-disc Medium warning, disc Low info, ring Info neutral) and off-scope links
+are shown in secondary text marked "off-scope" — seen, never requested. The profile picks the
+intercepting proxy or the spider; the primary button starts or stops it (Stop halts within a second)
+and, while a spider runs, a progress bar shows pages fetched/queued and findings. The scope +
+authorised-use banner and the proxy/CA helper show only while a review runs. Alerts are grouped High →
+Info; each is a card with the severity chip, the URL and parameter, confidence, the CWE, a one-line
+description, the redacted evidence and the remediation. Report export writes the same, as HTML or JSON,
+to the exports folder. A non-local target is confirmed in a dialog that names the origin before the
+spider starts.
+
+| State | Headline | Body |
+|---|---|---|
+| First run | No alerts yet | Alerts from the passive checks appear here as pages are observed. (Sites empty; "Nothing observed yet. Start the proxy and browse, or run the spider.") |
+
 ## G. 3D moments
 
 All scenes reuse geometry the spike rendered on the target machine.
@@ -586,7 +622,7 @@ An icon stands alone only in toolbars, with tooltip and `accessibleText`. Glyphs
 
 | Use | Icons (`fth-` prefix) |
 |---|---|
-| Navigation | grid (Dashboard), crosshair (Scanner), activity (Capture), share-2 (Topology), wifi (Nearby networks), terminal, clock (History & Devices), settings (Account & Settings), chevrons-left, chevrons-right, user |
+| Navigation | grid (Dashboard), crosshair (Scanner), activity (Capture), share-2 (Topology), wifi (Nearby networks), globe (Web check), terminal, clock (History & Devices), settings (Account & Settings), chevrons-left, chevrons-right, user |
 | Actions | play, square (stop), refresh-cw, download, folder, save, filter, copy, edit-2, trash-2, plus, x, check, more-horizontal, sliders, corner-down-right (insert command), log-out, search |
 | Disclosure | chevron-right, chevron-down, arrow-right, arrow-up-right (sent), arrow-down-left (received), sidebar |
 | Status | check-circle, alert-triangle, alert-circle, info, lock, eye, eye-off, shield |
@@ -650,6 +686,7 @@ everything, or delete everything."
 | Device inventory (`recordDevices`) | On | One entry per device seen: address, MAC, vendor, name, open ports, first and last seen. |
 | Capture summaries (`recordCaptureSummaries`) | On | Counts, protocol mix, top talkers and duration of each capture. Never the packets themselves. |
 | Nearby Wi-Fi networks (`recordWifi`) | On | Names, signal and security of nearby Wi-Fi networks. Nothing is sent to them. |
+| Web reviews (`recordWebScans`) | On | Web targets you reviewed, the findings, and redacted request/response evidence. Nothing leaves this computer. |
 | Tool usage (`recordUsage`) | On | Which tool you used, when, and for how long. |
 | Terminal commands (`recordTerminalCommands`) | **Off** | The text of commands you run. Off by default because commands can contain passwords. |
 

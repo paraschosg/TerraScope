@@ -43,12 +43,14 @@ owner edits only files inside its own packages (plus its own tests and resources
 | `capture` (+ `npcap`, `dissect`, `filter`, `store`, `analysis`, `pcap`) | live capture over Npcap, own dissectors, display filter, packet store, statistics and streams, pcap I/O | **capture-engine** |
 | `terminal` | embedded PowerShell | **terminal** |
 | `wifi` | passive Wi-Fi survey: Native Wifi API through FFM, `netsh` fallback, information elements | **nearby** |
+| `web` (+ passive rules, intercepting proxy, spider, local CA) | passive web-application review: intercepting HTTP(S) proxy, scope-locked spider, passive checks, manual resender, report export | **web** |
 | `fx3d` (+ `kit`, `hero`, `topology`, `radar`, `traffic`, `map`, `signal`) | the five 3D scenes and their 2D fallbacks | **fx3d** |
 | `ui.auth`, `ui.dashboard`, `ui.account` | sign-in, dashboard, account & settings | **ui-home** |
 | `ui.scan` | scanner screen | **ui-scan** |
 | `ui.capture` | capture screen | **ui-capture** |
 | `ui.topology`, `ui.history`, `ui.terminal` | topology, history & devices, terminal screen | **ui-explore** |
 | `ui.nearby` | nearby networks screen | **nearby** |
+| `ui.web` | web check screen | **web** |
 
 Resources mirror packages: `src/main/resources/com/terrascope/<package>/…`. The global theme is
 `src/main/resources/com/terrascope/ui/kit/theme.css` (foundation). A screen may ship its own
@@ -133,6 +135,7 @@ can be added later without touching the UI.
 | Capture **summaries** (counts, protocol mix, talkers) | on | `recordCaptureSummaries` |
 | Tool usage (which tool, when, how long) | on | `recordUsage` |
 | Wi-Fi surveys: per radio heard the name, BSSID, signal, band, channel and protection; at most one per minute | on | `recordWifi` |
+| Web reviews: the origins reviewed, the findings and redacted request/response evidence (never credentials) | on | `recordWebScans` |
 | Terminal command text | **off** (commands can contain secrets) | `recordTerminalCommands` |
 | Packet payloads | never automatically | — |
 
@@ -157,6 +160,16 @@ everything on request.
   of a network this computer is not part of. A rescan asks Windows to refresh its list, which on
   some adapters sends the standard broadcast probe request every Wi-Fi device sends while it looks
   for networks.
+- The web check is passive and for sites the user owns or is authorised to test. It sends **no
+  attack payloads**; the spider follows ordinary links and forms and submits nothing crafted. A
+  session has an explicit scope: the spider **never** fetches a URL outside it — enforced at the
+  HTTP-client layer, off-scope links are recorded as seen but never requested — and the proxy
+  records and checks only in-scope exchanges. A non-local target is confirmed every time, by name,
+  like a public scan. Requests are rate-limited with bounded concurrency; a global Stop halts within
+  a second; page and depth caps bound a spider. The HTTPS-interception CA is generated locally
+  (Bouncy Castle), its private key stays in `%USERPROFILE%\.terrascope\web-ca`, and the UI explains
+  trusting and removing it. Stored evidence and reports redact Authorization/Cookie headers and
+  password fields by default.
 
 ## 7. Verification
 
@@ -211,6 +224,7 @@ evidence, the traps and the reusable code are in `.spikes/<name>/FINDINGS.md` (n
 | Fonts | Segoe UI, Segoe UI Semibold, Segoe UI Semilight, Consolas — addressed by family name | `FontWeight` does not select Semibold or Light; Cascadia and Segoe UI Variable are not installed |
 | Wi-Fi survey | Native Wifi API through `java.lang.foreign`: `WlanOpenHandle`, `WlanEnumInterfaces`, `WlanScan` + ACM scan-complete notification (an upcall stub; at most 4 s), `WlanGetNetworkBssList` (RSN/WPA, BSS Load, HT/VHT/HE/EHT elements parsed by TerraScope), `WlanGetAvailableNetworkList`, `WlanQueryInterface`. Fallback: `netsh wlan show networks mode=bssid`, read by structure in the OEM code page | `netsh` is localised (Greek on the target machine): fields are recognised by indentation, order and value shape, never by label. `ERROR_ACCESS_DENIED` means Windows withholds results because location access is off for desktop apps |
 | Icons | Ikonli 12.4.0 with the Feather pack | an invalid icon literal throws at construction: a test instantiates every literal used |
+| Web review | intercepting proxy on a loopback socket (CONNECT MITM with on-the-fly leaf certs), spider over the JDK `HttpClient`, passive rules over observed exchanges; no new dependency | the local CA signs leaf certs with Bouncy Castle's ASN.1 (`bcprov` only, no `bcpkix`); the leaf issuer uses the CA subject's exact encoding so PKIX chains; the spider double-checks `ScanScope.allows` before every fetch and never follows a redirect off scope; TLS is inspected with a trust-all handshake for reading only |
 
 ## 10. Module factories
 
@@ -225,8 +239,9 @@ module's owner; its signature is fixed. Every factory returns its module object,
 | `capture.CaptureModule.create(AppPaths, EventBus, AccountService, SettingsService)` | `CaptureModule`: Npcap is loaded on first use; working files of an earlier run are deleted | `captures()` |
 | `terminal.TerminalModule.create(EventBus, SettingsService)` | `TerminalModule` | `terminals()` |
 | `wifi.WifiModule.create(EventBus, NetworkInfoService)` | `WifiModule`: Native Wifi API (`wlanapi.dll` through FFM), `netsh` when it cannot be loaded or fails; never throws | `wireless()` |
+| `web.WebModule.create(AppPaths, EventBus, AccountService)` | `WebModule`: the passive web-review engine; the local CA is created lazily on first use | `webReviews()` |
 
-`Wiring.production()` creates them in that order (Wi-Fi last) on `AppPaths.fromSystem()` and registers them
+`Wiring.production()` creates them in that order (Wi-Fi then web last) on `AppPaths.fromSystem()` and registers them
 for closing; `AppContext.close()` closes them newest first, so the data module closes last and
 still stores the engines' final events. When a factory throws, what was created is closed again
 and the exception reaches `App`, which shows "TerraScope could not start" with "Use sample data".
