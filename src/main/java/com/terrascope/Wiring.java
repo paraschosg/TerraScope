@@ -9,6 +9,7 @@ import com.terrascope.demo.SampleServices;
 import com.terrascope.demo.SampleTime;
 import com.terrascope.scan.ScanModule;
 import com.terrascope.terminal.TerminalModule;
+import com.terrascope.web.WebModule;
 import com.terrascope.wifi.WifiModule;
 
 import java.util.ArrayList;
@@ -59,6 +60,8 @@ public final class Wiring {
             created.add(terminal);
             WifiModule wifi = WifiModule.create(events, scan.network());
             created.add(wifi);
+            WebModule web = WebModule.create(paths, events, data.accounts());
+            created.add(web);
             return AppContext.builder(paths, events)
                     .demo(false)
                     .accounts(data.accounts())
@@ -71,11 +74,13 @@ public final class Wiring {
                     .captures(capture.captures())
                     .terminals(terminal.terminals())
                     .wireless(wifi.wireless())
+                    .webReviews(web.webReviews())
                     .closeOnExit(data)
                     .closeOnExit(scan)
                     .closeOnExit(capture)
                     .closeOnExit(terminal)
                     .closeOnExit(wifi)
+                    .closeOnExit(web)
                     .build();
         } catch (RuntimeException | Error e) {
             for (int i = created.size() - 1; i >= 0; i--) {
