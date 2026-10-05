@@ -94,6 +94,9 @@ public final class AccountView implements View {
                 "Counts, protocol mix, top talkers and duration of each capture. Never the packets themselves."),
         WIFI("Nearby Wi-Fi networks",
                 "Names, signal and security of nearby Wi-Fi networks. Nothing is sent to them."),
+        WEB_REVIEWS("Web reviews",
+                "Web targets you reviewed, the findings, and redacted request/response evidence. "
+                        + "Nothing leaves this computer."),
         USAGE("Tool usage", "Which tool you used, when, and for how long."),
         TERMINAL_COMMANDS("Terminal commands",
                 "The text of commands you run. Off by default because commands can contain passwords.");
@@ -112,6 +115,7 @@ public final class AccountView implements View {
                 case DEVICES -> s.recordDevices();
                 case CAPTURE_SUMMARIES -> s.recordCaptureSummaries();
                 case WIFI -> s.recordWifi();
+                case WEB_REVIEWS -> s.recordWebScans();
                 case USAGE -> s.recordUsage();
                 case TERMINAL_COMMANDS -> s.recordTerminalCommands();
             };
@@ -123,6 +127,7 @@ public final class AccountView implements View {
                 case DEVICES -> b.recordDevices(on);
                 case CAPTURE_SUMMARIES -> b.recordCaptureSummaries(on);
                 case WIFI -> b.recordWifi(on);
+                case WEB_REVIEWS -> b.recordWebScans(on);
                 case USAGE -> b.recordUsage(on);
                 case TERMINAL_COMMANDS -> b.recordTerminalCommands(on);
             };

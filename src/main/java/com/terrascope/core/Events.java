@@ -10,6 +10,7 @@ import com.terrascope.model.inventory.Device;
 import com.terrascope.model.scan.Host;
 import com.terrascope.model.scan.ScanRequest;
 import com.terrascope.model.scan.ScanResult;
+import com.terrascope.model.web.WebFinding;
 import com.terrascope.model.wifi.WifiSurvey;
 
 import java.nio.file.Path;
@@ -121,6 +122,40 @@ public final class Events {
     public record WifiSurveyed(WifiSurvey survey) implements AppEvent {
     }
 
+    // Web review -------------------------------------------------------------------------------
+
+    /** The intercepting proxy began listening on {@code host:port}. */
+    public record ProxyStarted(String host, int port, Instant at) implements AppEvent {
+    }
+
+    /** The intercepting proxy stopped. */
+    public record ProxyStopped(Instant at) implements AppEvent {
+    }
+
+    /** A web review (proxy session or spider run) started against the named origins. */
+    public record WebReviewStarted(String jobId, List<String> origins, boolean spider, Instant at)
+            implements AppEvent {
+        public WebReviewStarted {
+            origins = List.copyOf(origins);
+        }
+    }
+
+    /**
+     * A web review finished (a spider run ended, or a proxy session stopped). The recorder stores
+     * the session and its findings when {@code recordWebScans} is on. The findings carry only
+     * redacted evidence.
+     *
+     * @param exchanges count of in-scope exchanges observed
+     * @param findings  the findings reported, with redacted evidence
+     */
+    public record WebReviewFinished(String jobId, List<String> origins, boolean spider, int exchanges,
+                                    List<WebFinding> findings, Instant at) implements AppEvent {
+        public WebReviewFinished {
+            origins = List.copyOf(origins);
+            findings = List.copyOf(findings);
+        }
+    }
+
     // Usage ------------------------------------------------------------------------------------
 
     public record ViewShown(String viewId, Instant at) implements AppEvent {
@@ -153,5 +188,5 @@ public final class Events {
     public record RecordsChanged(RecordKind kind) implements AppEvent {
     }
 
-    public enum RecordKind { SCANS, CAPTURES, DEVICES, WIFI, ACTIVITY, ALL }
+    public enum RecordKind { SCANS, CAPTURES, DEVICES, WIFI, WEB_REVIEWS, ACTIVITY, ALL }
 }

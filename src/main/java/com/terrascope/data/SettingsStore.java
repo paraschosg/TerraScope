@@ -17,7 +17,8 @@ public final class SettingsStore {
         try (PreparedStatement select = connection.prepareStatement("""
                 SELECT record_scans, record_devices, record_capture_summaries, record_usage,
                        record_terminal_commands, reduced_motion, nmap_path, default_timing,
-                       max_packets_per_capture, terminal_shell, terminal_font_size, record_wifi
+                       max_packets_per_capture, terminal_shell, terminal_font_size, record_wifi,
+                       record_web_scans
                 FROM settings WHERE user_id = ?""")) {
             select.setLong(1, userId);
             try (ResultSet row = select.executeQuery()) {
@@ -36,7 +37,8 @@ public final class SettingsStore {
                         row.getInt("max_packets_per_capture"),
                         row.getString("terminal_shell"),
                         row.getInt("terminal_font_size"),
-                        row.getBoolean("record_wifi")));
+                        row.getBoolean("record_wifi"),
+                        row.getBoolean("record_web_scans")));
             }
         }
     }
@@ -46,8 +48,8 @@ public final class SettingsStore {
                 INSERT INTO settings (user_id, record_scans, record_devices, record_capture_summaries,
                                       record_usage, record_terminal_commands, reduced_motion, nmap_path,
                                       default_timing, max_packets_per_capture, terminal_shell,
-                                      terminal_font_size, record_wifi)
-                VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+                                      terminal_font_size, record_wifi, record_web_scans)
+                VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
                 ON CONFLICT (user_id) DO UPDATE SET
                     record_scans = excluded.record_scans,
                     record_devices = excluded.record_devices,
@@ -60,7 +62,8 @@ public final class SettingsStore {
                     max_packets_per_capture = excluded.max_packets_per_capture,
                     terminal_shell = excluded.terminal_shell,
                     terminal_font_size = excluded.terminal_font_size,
-                    record_wifi = excluded.record_wifi""")) {
+                    record_wifi = excluded.record_wifi,
+                    record_web_scans = excluded.record_web_scans""")) {
             upsert.setLong(1, userId);
             upsert.setBoolean(2, settings.recordScans());
             upsert.setBoolean(3, settings.recordDevices());
@@ -74,6 +77,7 @@ public final class SettingsStore {
             upsert.setString(11, settings.terminalShell());
             upsert.setInt(12, settings.terminalFontSize());
             upsert.setBoolean(13, settings.recordWifi());
+            upsert.setBoolean(14, settings.recordWebScans());
             upsert.executeUpdate();
         }
     }

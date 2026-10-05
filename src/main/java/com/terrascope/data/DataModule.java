@@ -45,7 +45,7 @@ public final class DataModule implements AutoCloseable {
         UserStore users = new UserStore();
         SettingsStore settingsStore = new SettingsStore();
         Records records = new Records(new ScanStore(json), new DeviceStore(clock), new CaptureStore(json),
-                new ActivityStore(), new UsageStore(), new TerminalStore(), new WifiStore());
+                new ActivityStore(), new UsageStore(), new TerminalStore(), new WifiStore(), new WebReviewStore());
         CurrentAccount current = new CurrentAccount(events);
 
         this.accounts = new LocalAccountService(database, events, clock, hasher, LockoutPolicy.standard(), current,

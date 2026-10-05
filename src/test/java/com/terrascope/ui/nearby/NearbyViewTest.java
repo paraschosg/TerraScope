@@ -148,7 +148,7 @@ class NearbyViewTest {
     void theScreenIsInTheNavigationAfterTopology() {
         List<String> ids = Screen.ALL.stream().map(Screen::id).toList();
         assertEquals(ids.indexOf(ViewIds.TOPOLOGY) + 1, ids.indexOf(ViewIds.NEARBY));
-        assertEquals(8, ids.size());
+        assertEquals(9, ids.size());
     }
 
     private AppContext with(WirelessService wireless) {

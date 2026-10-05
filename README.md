@@ -106,6 +106,49 @@ so and what to do. Recent Windows 11 versions may hide nearby networks from apps
 access: allow it in *Settings > Privacy & security > Location* ("Let desktop apps access your
 location") and rescan.
 
+## Web check
+
+*Web check* (sidebar, after Nearby networks) is a **passive** web-application review, in the spirit
+of OWASP ZAP's passive scanner and spider, for sites **you own or are explicitly authorised to
+test**. It has two ways to see a site's traffic:
+
+- an **intercepting proxy** you point your browser at: TerraScope relays what you browse and runs
+  its checks on it;
+- a **spider** that maps the site by following ordinary links and forms within a scope you set.
+
+It then reports weaknesses with evidence and plain remediation, grouped by risk, and exports an
+HTML or JSON report. Passive checks include missing or weak security headers (CSP, HSTS,
+X-Content-Type-Options, X-Frame-Options, Referrer-Policy, Permissions-Policy), cookies without
+Secure/HttpOnly/SameSite, software-version disclosure, leaked error/stack traces, mixed content,
+forms posting over http, password-field autocomplete, sensitive responses that may be cached, CORS
+misconfiguration, private-IP or internal-path disclosure, missing or weak TLS and expired or
+self-signed certificates, and a missing charset.
+
+**What it does not do.** This tier is passive. It sends **no attack payloads**: it never injects,
+fuzzes or tries to exploit anything. The spider follows and fetches ordinary links and forms with
+normal requests and **submits nothing crafted**. It does not scan many hosts at once, flood a site
+or try to evade anything. Its defaults are polite (a few requests a second, little concurrency, a
+page and depth cap, an optional "respect robots.txt", and a Stop that halts within a second).
+
+**Scope lock.** A session has an explicit scope (the origins and URL patterns you include, and any
+you exclude). The spider **never** requests a URL outside that scope — this is enforced at the
+HTTP-client layer, not just in the UI; off-scope links are listed as "seen" but never fetched. The
+proxy relays whatever you browse so browsing works, but it records and checks only what is in scope.
+A non-local target (not localhost/`127.0.0.1`/`::1`/`*.localhost`/`*.test`/RFC1918/link-local) asks
+for confirmation every time, naming the origin.
+
+**HTTPS interception and the CA.** To review https through the proxy, TerraScope presents a
+certificate it signs on the fly from a **local certificate authority**. That CA is generated on this
+computer with Bouncy Castle and kept under `%USERPROFILE%\.terrascope\web-ca`; its **private key
+never leaves the machine**. For your browser to accept intercepted https you must trust the CA
+certificate (`web-ca\ca-cert.pem`) — the screen shows where it is and explains the risk: while the
+browser trusts it, TerraScope (and anything that could read that key) can read the https traffic you
+send through the proxy. Trust it only on a machine you control, and remove it when you are done.
+
+**Data stays local.** Nothing leaves this computer except the ordinary requests your browsing or the
+spider makes to in-scope targets. Obvious secrets — Authorization and Cookie/Set-Cookie headers, and
+password-like form fields — are redacted in stored evidence and in reports by default.
+
 ## Sample-data mode
 
 With `-Dterrascope.demo=true` (or the "TerraScope (sample data)" run configuration) every screen
@@ -128,6 +171,7 @@ What an account records, and the switch for each (*Account & Settings > Privacy 
 | Device inventory: one entry per device seen (address, MAC, vendor, name, open ports, first and last seen) | on |
 | Capture summaries: counts, protocol mix, top talkers and duration of each capture | on |
 | Nearby Wi-Fi networks: name, access point address, signal, channel and security of the networks heard, at most one survey per minute | on |
+| Web reviews: the web targets you reviewed, the findings, and redacted request/response evidence (nothing leaves this computer) | on |
 | Tool usage: which tool you used, when and for how long; terminal sessions with their number of commands | on |
 | Terminal commands: the text of the commands you run | **off**, because commands can contain passwords |
 
@@ -153,6 +197,9 @@ account.
   scan). User-supplied Nmap options go through an allow-list; options that write files, read
   target lists or load scripts from paths are refused.
 - The Wi-Fi survey only listens. It does not connect to, send to or probe the networks it lists.
+- The web check is passive and scope-locked: review only sites you own or are explicitly authorised
+  to test, it sends no attack payloads, the spider submits nothing crafted, and it never requests a
+  URL outside the scope you set. A non-local target is confirmed every time, by name.
 
 ## Where the data is
 
@@ -163,6 +210,7 @@ account.
 | `terrascope.db` | accounts, settings and everything the accounts recorded |
 | `captures\` | working files of running captures; deleted when a capture is closed and at the next start |
 | `native\` | the terminal's native helpers, unpacked on first use |
+| `web-ca\` | the local web-review certificate authority (`ca-cert.pem` and its private key); remove it to untrust it |
 
 Exports and saved capture files go where you choose. To start from scratch, close TerraScope and
 delete the folder.
