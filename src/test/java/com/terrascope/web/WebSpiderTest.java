@@ -140,6 +140,22 @@ class WebSpiderTest {
         assertTrue(containsSeenOffScope(root), "off-scope link should be recorded as seen but not requested");
     }
 
+    @Test
+    void stopHaltsQuickly() throws Exception {
+        String origin = "http://127.0.0.1:" + site.getAddress().getPort();
+        ScanScope scope = ScanScope.ofOrigin(origin);
+        Spider spider = new Spider(scope, new SpiderOptions(1.0, 1, false), new WebReviewListener() { },
+                client, new SiteTreeBuilder(), e -> { }, f -> { });
+        spider.start(executor);
+        Thread.sleep(150);
+        long t0 = System.nanoTime();
+        spider.stop();
+        spider.result().get(5, TimeUnit.SECONDS);
+        long haltMs = (System.nanoTime() - t0) / 1_000_000L;
+        assertFalse(spider.running(), "spider is stopped");
+        assertTrue(haltMs < 2000, "stop should halt within about a second, took " + haltMs + "ms");
+    }
+
     private static boolean containsSeenOffScope(SiteNode node) {
         if (node.url().contains("/secret") && !node.requested()) {
             return true;
