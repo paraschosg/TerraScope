@@ -7,6 +7,7 @@ import com.terrascope.service.HistoryService;
 import com.terrascope.service.InsightsService;
 import com.terrascope.service.InventoryService;
 import com.terrascope.service.NetworkInfoService;
+import com.terrascope.service.ProcessService;
 import com.terrascope.service.ScanService;
 import com.terrascope.service.SettingsService;
 import com.terrascope.service.SystemInfoService;
@@ -41,6 +42,7 @@ public final class AppContext implements AutoCloseable {
     private final WirelessService wireless;
     private final WebReviewService webReviews;
     private final SystemInfoService systemInfo;
+    private final ProcessService processes;
     private final List<AutoCloseable> resources;
 
     private AppContext(Builder builder) {
@@ -59,6 +61,7 @@ public final class AppContext implements AutoCloseable {
         this.wireless = builder.wireless == null ? WirelessService.absent() : builder.wireless;
         this.webReviews = builder.webReviews == null ? WebReviewService.absent() : builder.webReviews;
         this.systemInfo = builder.systemInfo == null ? SystemInfoService.absent() : builder.systemInfo;
+        this.processes = builder.processes == null ? ProcessService.absent() : builder.processes;
         this.resources = List.copyOf(builder.resources);
     }
 
@@ -130,6 +133,11 @@ public final class AppContext implements AutoCloseable {
         return systemInfo;
     }
 
+    /** Processes and performance; never available when the context was built without it. */
+    public ProcessService processes() {
+        return processes;
+    }
+
     /** The signed-in session, if any. */
     public Optional<Session> session() {
         return accounts.current();
@@ -164,6 +172,7 @@ public final class AppContext implements AutoCloseable {
         private WirelessService wireless;
         private WebReviewService webReviews;
         private SystemInfoService systemInfo;
+        private ProcessService processes;
         private final List<AutoCloseable> resources = new ArrayList<>();
 
         private Builder(AppPaths paths, EventBus events) {
@@ -236,6 +245,12 @@ public final class AppContext implements AutoCloseable {
         /** Optional: without it {@link AppContext#systemInfo()} reports nothing. */
         public Builder systemInfo(SystemInfoService value) {
             this.systemInfo = value;
+            return this;
+        }
+
+        /** Optional: without it {@link AppContext#processes()} is never available. */
+        public Builder processes(ProcessService value) {
+            this.processes = value;
             return this;
         }
 

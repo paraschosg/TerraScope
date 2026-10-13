@@ -15,6 +15,9 @@ TerraScope is a Windows desktop app for looking at networks you are responsible 
 - a **system** view: everything about this computer (Windows, hardware, memory modules, disks and
   volumes, graphics and displays, network adapters, security state, battery) with live processor,
   memory and storage use, a search across every fact, and copy or export as text or JSON;
+- a **processes** view, a better Task Manager: every process with its processor, memory, I/O, GPU and
+  network use, live performance charts, and an analysis that points out what stands out (load that
+  lasts, memory that keeps growing, programs in temporary folders, programs open to the network);
 - an **embedded PowerShell** terminal in tabs, with quick commands;
 - **local accounts** that remember what the tools found (history, device inventory, dashboard);
 - **3D views**: the network map, the scan radar, the traffic view, the signal map and the sign-in globe.
@@ -33,6 +36,7 @@ Rendered by the snapshot tool from the built-in sample data (no real network).
 | ![Capture](docs/screenshots/capture.png) Capture, live | ![Topology](docs/screenshots/topology.png) Topology map |
 | ![Terminal](docs/screenshots/terminal.png) Terminal | ![Sign in](docs/screenshots/sign-in.png) Sign in |
 | ![Nearby networks](docs/screenshots/nearby.png) Nearby networks | ![System](docs/screenshots/system.png) System |
+| ![Processes](docs/screenshots/processes.png) Processes | ![Performance](docs/screenshots/performance.png) Processes, performance |
 
 ## Requirements
 
@@ -190,6 +194,46 @@ takes a few seconds; if Windows Management Instrumentation does not answer withi
 screen says so and shows what Java can tell instead (name, Windows version, processors, memory,
 drives, network interfaces).
 
+## Processes
+
+*Processes* (sidebar, after System) is a Task Manager that also explains what it sees. It reads
+Windows directly, the same counters Task Manager uses, about once a second while the screen is open.
+
+**Processes tab.** Every process with its CPU share, memory (private working set, as Task Manager
+shows it), I/O per second, GPU, network connections and open ports, threads, handles and user,
+sorted by any column. Search by name, path, user or PID; *Group by program* folds all copies of one
+program (a browser's 20 processes) into one row. Select a process for its details: start time,
+processor time, working set and committed memory, parent, the program file with its company,
+product and version, a **signature check** (Authenticode: signed by whom, not signed, or tampered),
+*Show in Explorer*, and every network connection and listening port it has.
+
+**Analysis.** A card above the list says what stands out, with a *Show* link to the process:
+
+| Finding | When |
+|---|---|
+| The processor is nearly full | over 90 % for 15 seconds, with the busiest programs |
+| A program uses a large share of the processor | 25 % or more for 15 seconds (or one core fully busy) |
+| Memory is nearly full / Windows has promised nearly all the memory it can | memory over 85 %, commit over 90 % |
+| A program keeps using more memory (possible leak) | its private memory rose steadily by 100 MB and 20 % or more over at least 2 minutes |
+| A program holds an unusual number of handles | 10 000 or more |
+| A program runs from a temporary, download, public or Recycle Bin folder | always (check its signature) |
+| A program accepts connections from other computers | it listens on every network and is not part of Windows |
+| The disks are busy nearly all the time / a program reads and writes a lot | over 90 % active / 50 MB/s, for 15 seconds |
+| Many copies of one program run | 40 or more |
+
+Load findings need 15 seconds and growth 2 minutes of watching, so a short burst never raises one.
+
+**Performance tab.** The last 60 seconds of the processor (and each logical processor), memory
+(in use, cache, committed), disk (read, write, active time), network (received, sent) and GPU
+(the busiest engine), with hover read-outs.
+
+**Ending a process.** *End process* asks first, then ends the process at once (unsaved work in it
+is lost). TerraScope refuses to end Windows' own critical processes (System, csrss, wininit,
+winlogon, services, lsass, dwm and similar) and itself, and checks the start time so a process id
+Windows has reused is never ended by mistake. Processes of other users or of Windows need TerraScope
+to run as administrator. *Pause* stops updating so the numbers hold still. Nothing on this screen is
+stored or sent anywhere.
+
 ## Sample-data mode
 
 With `-Dterrascope.demo=true` (or the "TerraScope (sample data)" run configuration) every screen
@@ -274,10 +318,11 @@ src/main/java/com/terrascope/
   capture                  Npcap capture, protocol dissectors, display filter, statistics, pcap files
   web                      passive web review (intercepting proxy, scope-locked spider, local CA)
   system                   facts about this computer (read-only CIM through PowerShell, the JVM)
+  processes                processes and performance (native Windows calls), analysis
   terminal                 embedded PowerShell (JediTerm + ConPTY)
   fx3d                     3D scenes
   ui                       the screens (auth, dashboard, scan, capture, topology, nearby, web,
-                           system, terminal, history, account), the shell and the shared UI kit
+                           system, processes, terminal, history, account), the shell and the shared UI kit
   demo, dev                sample-data services; snapshot tool
 src/main/resources/        theme, screen stylesheets, database migrations
 src/test/java/             tests, mirroring the packages; integration/ runs the real app without UI

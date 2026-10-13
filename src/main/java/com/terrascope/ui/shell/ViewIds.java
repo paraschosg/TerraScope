@@ -10,6 +10,7 @@ public final class ViewIds {
     public static final String NEARBY = "nearby";
     public static final String WEB = "web";
     public static final String SYSTEM = "system";
+    public static final String PROCESSES = "processes";
     public static final String TERMINAL = "terminal";
     public static final String HISTORY = "history";
     public static final String ACCOUNT = "account";

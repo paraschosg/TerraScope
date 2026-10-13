@@ -142,7 +142,7 @@ class SystemViewTest {
     void theScreenIsInTheSidebar() {
         Screen system = Screen.ALL.stream().filter(s -> s.id().equals(ViewIds.SYSTEM)).findFirst().orElseThrow();
         assertEquals("System", system.label());
-        assertEquals(10, Screen.ALL.size());
-        assertEquals(ViewIds.ACCOUNT, Screen.ALL.getLast().id(), "Account & Settings stays last (Ctrl+0)");
+        assertEquals(11, Screen.ALL.size());
+        assertEquals(ViewIds.ACCOUNT, Screen.ALL.getLast().id(), "Account & Settings stays last");
     }
 }

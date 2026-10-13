@@ -54,6 +54,7 @@ public final class SampleServices implements AutoCloseable {
     private final SampleWireless wireless;
     private final SampleWebReviewService webReviews;
     private final SampleSystemInfo systemInfo;
+    private final SampleProcesses processes;
 
     private SampleServices(SampleTime time, EventBus events) {
         this.time = Objects.requireNonNull(time);
@@ -75,6 +76,7 @@ public final class SampleServices implements AutoCloseable {
         this.wireless = new SampleWireless(events, time);
         this.webReviews = new SampleWebReviewService(events, time);
         this.systemInfo = new SampleSystemInfo(time);
+        this.processes = new SampleProcesses(time);
     }
 
     /** Builds the sample services on {@code events}; nobody is signed in. */
@@ -112,6 +114,7 @@ public final class SampleServices implements AutoCloseable {
                 .wireless(wireless)
                 .webReviews(webReviews)
                 .systemInfo(systemInfo)
+                .processes(processes)
                 .closeOnExit(this)
                 .build();
     }

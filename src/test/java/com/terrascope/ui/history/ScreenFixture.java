@@ -27,13 +27,16 @@ public final class ScreenFixture implements AutoCloseable {
 
     public final List<AppEvent> events = Collections.synchronizedList(new ArrayList<>());
     public final AppContext app;
+    /** The manual sample time: nothing moves until a test advances it. */
+    public final SampleTime time;
     public final UiContext ui;
     private final MainShell shell;
 
     public ScreenFixture(Path home) {
         FxToolkit.start();
         Motion.setAnimationsEnabled(false);
-        SampleServices services = SampleServices.create(SampleTime.manual(SampleTime.REFERENCE), new EventBus());
+        time = SampleTime.manual(SampleTime.REFERENCE);
+        SampleServices services = SampleServices.create(time, new EventBus());
         services.signInSampleUser();
         app = services.context(new AppPaths(home));
         app.events().subscribe(AppEvent.class, events::add);

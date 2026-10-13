@@ -329,7 +329,7 @@ Window default 1440 x 900, minimum 1100 x 700, native title bar.
 | Top bar `ts-topbar` | h 48; bg | screen title `ts-title`; account button (menu: Account & Settings, Sign out) |
 | Status bar `ts-statusbar` | h 28; sunken | `ts-caption`. Left: activity as mark + words, engine, capture driver. Right: "Recording: scans, devices, summaries" |
 
-Shortcuts: `Ctrl+1..9` and `Ctrl+0` screens (in navigation order, Account & Settings last as `Ctrl+0`), `Ctrl+B` sidebar, `Ctrl+Enter` start scan, `Ctrl+E` start or stop capture,
+Shortcuts: `Ctrl+1..9` and `Ctrl+0` for the first ten screens in navigation order (Account & Settings, last, is in the account menu), `Ctrl+B` sidebar, `Ctrl+Enter` start scan, `Ctrl+E` start or stop capture,
 `Ctrl+/` display filter, `Esc` close.
 
 ```
@@ -584,6 +584,39 @@ Export write them as "(hidden)" while it is off. The meters are 8 high, `-ts-n70
 | Partial | (warning note) | "Windows Management Instrumentation did not answer within 30 seconds, so hardware details are missing. What the Java runtime knows is shown instead." |
 | Search finds nothing | Nothing matches "…" | Try another word, such as the name of a device, a model number or an address. Hidden serial numbers and IDs are not searched. |
 
+**F12. Processes** — padding 0; a toolbar with [Processes | Performance], search, *Group by program*,
+the summary, Pause and End process (danger); the Analysis card (two findings, *Show all n*); the
+process table (dense, sorted by CPU) with a 360-wide detail drawer on selection.
+
+```
+| [*Processes*|Performance] [Search name, path, user or PID] Group by program [off]   69 processes · processor 24 % · memory 43 %  Pause  (x End process) |
+| Analysis · 4 findings                                                                                    Show all 4 |
+| /!\ Visual Studio Code keeps using more memory: +288 MB in 3 minutes                                            Show |
+| NAME                       PID   USER    CPU    MEMORY      I/O     GPU  NETWORK    THREADS  HANDLES |
+| Google Chrome  chrome.exe  6100  alex   4.1 %   275 MB  57.5 KB/s   0 %  14              52    2 210 |
+```
+
+Numbers are mono, right-aligned; CPU below 10 % has one decimal. A finding is a warning (triangle,
+`-ts-warning`) or information (i, `-ts-info`), always with its words. The drawer: name, file name and
+PID; six figures; Process (started, processor time, working set, committed, user, parent by name);
+Program file (path, company, product, version, signature after *Check signature*, *Show in Explorer*);
+Network (each connection on two lines: endpoints mono, then "TCP · Listening · every network");
+Analysis about this process; End process. A group row's drawer lists its processes by CPU instead.
+
+Performance: the resources 260 wide on the left (name, value, 22-high sparkline; selected like a nav
+item); on the right the title, a legend for two series, a 60-second chart (2 px lines, three grid
+lines, y axis on the right, crosshair + tooltip on hover), the figures in three columns, and for the
+processor one small chart per logical processor. One series: `-ts-viz-1`. Two series: in (read,
+received) `#3D7BB0` (`Palette.CHART_IN`, the nearest step of viz-2's hue that passes the chart
+palette checks) and out (write, sent) `-ts-viz-1`.
+
+| State | Headline | Body |
+|---|---|---|
+| Starting | Reading the processes | — |
+| Not available | Processes cannot be read | The Windows functions that list processes are not available on this computer. |
+| Nothing stands out | (Analysis card) | Nothing stands out right now. TerraScope keeps watching processor, memory, disk and network use while this screen is open. |
+| End | End Google Chrome? | It stops at once. Anything unsaved in it is lost, and it does not get a chance to tidy up. Close it normally if you can. [Cancel] [End process] |
+
 ## G. 3D moments
 
 All scenes reuse geometry the spike rendered on the target machine.
@@ -656,7 +689,7 @@ An icon stands alone only in toolbars, with tooltip and `accessibleText`. Glyphs
 
 | Use | Icons (`fth-` prefix) |
 |---|---|
-| Navigation | grid (Dashboard), crosshair (Scanner), activity (Capture), share-2 (Topology), wifi (Nearby networks), globe (Web check), monitor (System), terminal, clock (History & Devices), settings (Account & Settings), chevrons-left, chevrons-right, user |
+| Navigation | grid (Dashboard), crosshair (Scanner), activity (Capture), share-2 (Topology), wifi (Nearby networks), globe (Web check), monitor (System), cpu (Processes), terminal, clock (History & Devices), settings (Account & Settings), chevrons-left, chevrons-right, user |
 | Actions | play, square (stop), refresh-cw, download, folder, save, filter, copy, edit-2, trash-2, plus, x, check, more-horizontal, sliders, corner-down-right (insert command), log-out, search |
 | Disclosure | chevron-right, chevron-down, arrow-right, arrow-up-right (sent), arrow-down-left (received), sidebar |
 | Status | check-circle, alert-triangle, alert-circle, info, lock, eye, eye-off, shield |

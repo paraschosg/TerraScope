@@ -77,6 +77,14 @@ public final class Palette {
     public static final Color VIZ_7 = Color.web("#AD851F");
     public static final Color VIZ_8 = Color.web("#8C867C");
 
+    /**
+     * The "in" series of a two-series line chart (disk read, network received), with {@link #VIZ_1}
+     * for "out". VIZ_2 is too grey for a line on white (chroma 0.065); this is the nearest step of
+     * its hue that passes the chart-palette checks (lightness, chroma, colour-blind and normal-vision
+     * separation from VIZ_1, contrast on the surface).
+     */
+    public static final Color CHART_IN = Color.web("#3D7BB0");
+
     /** The categorical colours in assignment order; the last one is always "Other". */
     public static final List<Color> CATEGORICAL = List.of(VIZ_1, VIZ_2, VIZ_3, VIZ_4, VIZ_5, VIZ_6, VIZ_7, VIZ_8);
 

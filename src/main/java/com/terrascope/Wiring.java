@@ -7,6 +7,7 @@ import com.terrascope.core.EventBus;
 import com.terrascope.data.DataModule;
 import com.terrascope.demo.SampleServices;
 import com.terrascope.demo.SampleTime;
+import com.terrascope.processes.ProcessModule;
 import com.terrascope.scan.ScanModule;
 import com.terrascope.system.SystemModule;
 import com.terrascope.terminal.TerminalModule;
@@ -65,6 +66,8 @@ public final class Wiring {
             created.add(web);
             SystemModule system = SystemModule.create(paths);
             created.add(system);
+            ProcessModule processes = ProcessModule.create();
+            created.add(processes);
             return AppContext.builder(paths, events)
                     .demo(false)
                     .accounts(data.accounts())
@@ -79,6 +82,7 @@ public final class Wiring {
                     .wireless(wifi.wireless())
                     .webReviews(web.webReviews())
                     .systemInfo(system.systemInfo())
+                    .processes(processes.processes())
                     .closeOnExit(data)
                     .closeOnExit(scan)
                     .closeOnExit(capture)
@@ -86,6 +90,7 @@ public final class Wiring {
                     .closeOnExit(wifi)
                     .closeOnExit(web)
                     .closeOnExit(system)
+                    .closeOnExit(processes)
                     .build();
         } catch (RuntimeException | Error e) {
             for (int i = created.size() - 1; i >= 0; i--) {

@@ -32,7 +32,7 @@ owner edits only files inside its own packages (plus its own tests and resources
 |---|---|---|
 | `com.terrascope` | `Launcher`, `App`, `Wiring` (§10) | foundation |
 | `core` | `AppContext`, `AppPaths`, `EventBus`, `Events`, `Fx`, `Threads` | foundation |
-| `model.*` | immutable records shared by everyone (`account`, `scan`, `capture`, `inventory`, `insights`, `net`, `topology`, `wifi`, `web`, `system`) | foundation |
+| `model.*` | immutable records shared by everyone (`account`, `scan`, `capture`, `inventory`, `insights`, `net`, `topology`, `wifi`, `web`, `system`, `process`) | foundation |
 | `service` | service **interfaces** — the contracts | foundation |
 | `demo` | in-memory sample services + believable sample data (`-Dterrascope.demo=true`) | foundation |
 | `dev` | `SnapshotHarness`, `Shots` and the kit gallery | foundation |
@@ -45,6 +45,7 @@ owner edits only files inside its own packages (plus its own tests and resources
 | `wifi` | passive Wi-Fi survey: Native Wifi API through FFM, `netsh` fallback, information elements | **nearby** |
 | `web` (+ passive rules, intercepting proxy, spider, local CA) | passive web-application review: intercepting HTTP(S) proxy, scope-locked spider, passive checks, manual resender, report export | **web** |
 | `system` | facts about this computer: one read-only PowerShell/CIM script, the JVM, `GetTickCount64` through FFM | **system** |
+| `processes` | processes and performance: `NtQuerySystemInformation`, `GetSystemTimes`, `K32GetPerformanceInfo`, PDH counters, TCP/UDP owner tables, version resources (FFM); the analyzer | **processes** |
 | `fx3d` (+ `kit`, `hero`, `topology`, `radar`, `traffic`, `map`, `signal`) | the five 3D scenes and their 2D fallbacks | **fx3d** |
 | `ui.auth`, `ui.dashboard`, `ui.account` | sign-in, dashboard, account & settings | **ui-home** |
 | `ui.scan` | scanner screen | **ui-scan** |
@@ -53,6 +54,7 @@ owner edits only files inside its own packages (plus its own tests and resources
 | `ui.nearby` | nearby networks screen | **nearby** |
 | `ui.web` | web check screen | **web** |
 | `ui.system` | system screen | **system** |
+| `ui.processes` | processes screen | **processes** |
 
 Resources mirror packages: `src/main/resources/com/terrascope/<package>/…`. The global theme is
 `src/main/resources/com/terrascope/ui/kit/theme.css` (foundation). A screen may ship its own
@@ -177,6 +179,9 @@ everything on request.
   rights and with a 30-second limit; nothing is sent on the network and nothing is stored. Serial numbers,
   the system UUID, the Windows product ID and the registered owner are marked sensitive: the screen masks
   them, and copies and exports write "(hidden)", until the user switches them on.
+- Process monitoring only reads, except *End process*, which the user confirms in a dialog. The
+  service refuses Windows' critical processes and TerraScope itself, and matches the process id with
+  its start time so a reused id is never ended. Sampling runs only while the screen is shown.
 
 ## 7. Verification
 
@@ -235,7 +240,7 @@ evidence, the traps and the reusable code are in `.spikes/<name>/FINDINGS.md` (n
 
 ## 10. Module factories
 
-`com.terrascope.Wiring` builds the `AppContext` from seven factories. Each factory belongs to its
+`com.terrascope.Wiring` builds the `AppContext` from eight factories. Each factory belongs to its
 module's owner; its signature is fixed. Every factory returns its module object, an
 `AutoCloseable` whose accessors hand out the services; classes behind it are package-private.
 
@@ -247,9 +252,10 @@ module's owner; its signature is fixed. Every factory returns its module object,
 | `terminal.TerminalModule.create(EventBus, SettingsService)` | `TerminalModule` | `terminals()` |
 | `wifi.WifiModule.create(EventBus, NetworkInfoService)` | `WifiModule`: Native Wifi API (`wlanapi.dll` through FFM), `netsh` when it cannot be loaded or fails; never throws | `wireless()` |
 | `web.WebModule.create(AppPaths, EventBus, AccountService)` | `WebModule`: the passive web-review engine; the local CA is created lazily on first use | `webReviews()` |
+| `processes.ProcessModule.create()` | `ProcessModule`: native Windows calls through FFM; unavailable (never throws) when they cannot be bound | `processes()` |
 | `system.SystemModule.create(AppPaths)` | `SystemModule`: CIM through PowerShell plus the JVM; when the script fails the report says so and shows what Java knows; never throws | `systemInfo()` |
 
-`Wiring.production()` creates them in that order (Wi-Fi, web, then system last) on `AppPaths.fromSystem()` and registers them
+`Wiring.production()` creates them in that order (Wi-Fi, web, system, then processes last) on `AppPaths.fromSystem()` and registers them
 for closing; `AppContext.close()` closes them newest first, so the data module closes last and
 still stores the engines' final events. When a factory throws, what was created is closed again
 and the exception reaches `App`, which shows "TerraScope could not start" with "Use sample data".

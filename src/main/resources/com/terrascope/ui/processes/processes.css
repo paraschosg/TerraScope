@@ -1,0 +1,43 @@
+/* Processes. Tokens only. */
+.ts-processes { -fx-background-color: -ts-bg; }
+
+.ts-processes-analysis-host { -fx-padding: 16 16 12 16; }
+.ts-processes-analysis { -fx-max-height: 280; }
+.ts-processes-finding { -fx-padding: 2 0 2 0; }
+.ts-processes-warning { -fx-icon-color: -ts-warning; }
+.ts-processes-info { -fx-icon-color: -ts-info; }
+
+.ts-processes-table { -fx-border-color: -ts-border; -fx-border-width: 1 0 0 0; }
+.ts-chip.ts-processes-self { -fx-font-size: 11px; -fx-padding: 0 6 0 6; }
+
+.ts-processes-detail-scroll, .ts-processes-detail-scroll > .viewport { -fx-background-color: -ts-surface; -fx-background-insets: 0; -fx-padding: 0; }
+.ts-processes-detail { -fx-padding: 16; }
+.ts-processes-connections .ts-mono { -fx-font-size: 12px; }
+
+.ts-processes-performance { -fx-background-color: -ts-bg; }
+.ts-processes-resources {
+  -fx-padding: 16 9 16 8;
+  -fx-background-color: -ts-border, -ts-bg;
+  -fx-background-insets: 0, 0 1 0 0;
+}
+.toggle-button.ts-processes-resource {
+  -fx-background-color: -ts-bg; -fx-background-radius: 4; -fx-background-insets: 0;
+  -fx-border-width: 0; -fx-padding: 8 12 8 14; -fx-alignment: center-left;
+  -fx-min-height: 72; -fx-pref-height: 72; -fx-max-height: 72;
+}
+.toggle-button.ts-processes-resource:hover { -fx-background-color: -ts-hover; }
+.toggle-button.ts-processes-resource:selected {
+  -fx-background-color: -ts-accent-mark, -ts-accent-subtle;
+  -fx-background-insets: 0, 0 0 0 3;
+  -fx-background-radius: 4, 0 4 4 0;
+}
+.toggle-button.ts-processes-resource:disabled { -fx-opacity: 0.55; }
+.ts-processes-performance-scroll, .ts-processes-performance-scroll > .viewport { -fx-background-color: -ts-bg; -fx-background-insets: 0; -fx-padding: 0; }
+.ts-processes-performance-detail { -fx-padding: 16 24 24 24; }
+.ts-processes-chart { -fx-background-color: -ts-surface; -fx-background-radius: 4; -fx-border-color: -ts-border; -fx-border-radius: 4; }
+.ts-processes-core { -fx-padding: 8; -fx-background-color: -ts-surface; -fx-background-radius: 4; -fx-border-color: -ts-border; -fx-border-radius: 4; }
+.ts-processes-chart-tip {
+  -fx-background-color: -ts-surface; -fx-border-color: -ts-border-strong; -fx-border-radius: 4; -fx-background-radius: 4;
+  -fx-padding: 6 8 6 8; -fx-font-family: "Segoe UI"; -fx-font-size: 12px; -fx-text-fill: -ts-text;
+  -fx-effect: dropshadow(gaussian, rgba(33,31,27,0.12), 8, 0, 0, 2);
+}
