@@ -61,7 +61,7 @@ import java.util.Objects;
  * time actually shown) are published for each. A screen whose constructor, {@code node()} or
  * {@code onShown} throws is replaced by an error state with "Try again"; the shell keeps working.
  *
- * <p>Shortcuts: Ctrl+1..8 screens, Ctrl+B sidebar, Ctrl+Enter / Ctrl+E / Ctrl+/ / Ctrl+Shift+P /
+ * <p>Shortcuts: Ctrl+1..9 screens, Ctrl+B sidebar, Ctrl+Enter / Ctrl+E / Ctrl+/ / Ctrl+Shift+P /
  * Esc as {@link Command}s for screens that implement {@link CommandTarget}. While a dialog is
  * open only the dialog takes keys.
  *
@@ -106,7 +106,7 @@ public final class MainShell implements Navigator {
     private boolean started;
     private boolean disposed;
 
-    /** The shell with the eight screens of {@link Screen#ALL}. */
+    /** The shell with the nine screens of {@link Screen#ALL}. */
     public MainShell(AppContext app, Clock clock) {
         this(app, clock, Screen.ALL);
     }

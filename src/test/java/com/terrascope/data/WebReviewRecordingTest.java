@@ -59,7 +59,7 @@ class WebReviewRecordingTest {
         assertEquals(1, data.rows("web_reviews", user));
         assertEquals(2, data.rows("web_findings", user));
         assertEquals(List.of("form-posts-over-http", "missing-csp"),
-                data.column("SELECT code FROM web_findings WHERE user_id = ? ORDER BY code DESC", user));
+                data.column("SELECT code FROM web_findings WHERE user_id = ? ORDER BY code", user));
         assertTrue(data.changedKinds().contains(RecordKind.WEB_REVIEWS));
 
         // evidence stored is already redacted; no raw credential kept

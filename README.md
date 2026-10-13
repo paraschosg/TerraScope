@@ -10,6 +10,8 @@ TerraScope is a Windows desktop app for looking at networks you are responsible 
   `.pcap` files;
 - a **nearby networks** survey: the Wi-Fi networks this computer can hear, with their security,
   signal, band and channel, how crowded each channel is, and a 3D signal map. It only listens;
+- a **web check**: a passive, scope-locked review of web applications you own (an intercepting
+  proxy and a spider, with findings and an HTML/JSON report). It sends no attack payloads;
 - an **embedded PowerShell** terminal in tabs, with quick commands;
 - **local accounts** that remember what the tools found (history, device inventory, dashboard);
 - **3D views**: the network map, the scan radar, the traffic view, the signal map and the sign-in globe.
@@ -231,10 +233,11 @@ src/main/java/com/terrascope/
   scan                     built-in and Nmap engines, target and port specs, probes, findings
   wifi                     passive Wi-Fi survey (Native Wifi API, netsh fallback)
   capture                  Npcap capture, protocol dissectors, display filter, statistics, pcap files
+  web                      passive web review (intercepting proxy, scope-locked spider, local CA)
   terminal                 embedded PowerShell (JediTerm + ConPTY)
   fx3d                     3D scenes
-  ui                       the screens (auth, dashboard, scan, capture, topology, nearby, terminal,
-                           history, account), the shell and the shared UI kit
+  ui                       the screens (auth, dashboard, scan, capture, topology, nearby, web,
+                           terminal, history, account), the shell and the shared UI kit
   demo, dev                sample-data services; snapshot tool
 src/main/resources/        theme, screen stylesheets, database migrations
 src/test/java/             tests, mirroring the packages; integration/ runs the real app without UI

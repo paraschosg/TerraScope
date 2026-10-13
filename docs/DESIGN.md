@@ -329,7 +329,7 @@ Window default 1440 x 900, minimum 1100 x 700, native title bar.
 | Top bar `ts-topbar` | h 48; bg | screen title `ts-title`; account button (menu: Account & Settings, Sign out) |
 | Status bar `ts-statusbar` | h 28; sunken | `ts-caption`. Left: activity as mark + words, engine, capture driver. Right: "Recording: scans, devices, summaries" |
 
-Shortcuts: `Ctrl+1..8` screens (in navigation order, Account & Settings last), `Ctrl+B` sidebar, `Ctrl+Enter` start scan, `Ctrl+E` start or stop capture,
+Shortcuts: `Ctrl+1..9` screens (in navigation order, Account & Settings last), `Ctrl+B` sidebar, `Ctrl+Enter` start scan, `Ctrl+E` start or stop capture,
 `Ctrl+/` display filter, `Esc` close.
 
 ```
