@@ -16,7 +16,12 @@ export JAVA_HOME
 
 MVN="$(command -v mvn || true)"
 if [ -z "$MVN" ]; then
-  for candidate in "/c/Program Files/JetBrains/"*/plugins/maven-plugin/lib/maven3/bin/mvn.cmd; do
+  # IntelliJ's bundled Maven: machine-wide, per-user, or under JetBrains Toolbox.
+  LOCAL="$(cygpath -u "${LOCALAPPDATA:-$HOME/AppData/Local}" 2>/dev/null || echo "$HOME/AppData/Local")"
+  for candidate in "/c/Program Files/JetBrains/"*/plugins/maven-plugin/lib/maven3/bin/mvn.cmd \
+                   "$LOCAL/Programs/"IntelliJ*/plugins/maven-plugin/lib/maven3/bin/mvn.cmd \
+                   "$LOCAL/JetBrains/Toolbox/apps/"*/*/IntelliJ*/plugins/maven-plugin/lib/maven3/bin/mvn.cmd \
+                   "$LOCAL/JetBrains/Toolbox/apps/"*IDEA*/plugins/maven-plugin/lib/maven3/bin/mvn.cmd; do
     if [ -f "$candidate" ]; then MVN="$candidate"; fi
   done
 fi

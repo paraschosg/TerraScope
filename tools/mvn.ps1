@@ -14,7 +14,13 @@ if (-not $env:JAVA_HOME -or -not (Test-Path "$env:JAVA_HOME\bin\java.exe")) {
 
 $mvn = (Get-Command mvn -ErrorAction SilentlyContinue).Source
 if (-not $mvn) {
-    $mvn = Get-ChildItem "C:\Program Files\JetBrains" -Directory -ErrorAction SilentlyContinue |
+    # IntelliJ's bundled Maven: machine-wide, per-user, or under JetBrains Toolbox.
+    $ides = @(
+        Get-ChildItem "C:\Program Files\JetBrains" -Directory -ErrorAction SilentlyContinue
+        Get-ChildItem "$env:LOCALAPPDATA\Programs" -Directory -Filter "IntelliJ*" -ErrorAction SilentlyContinue
+        Get-ChildItem "$env:LOCALAPPDATA\JetBrains\Toolbox\apps" -Directory -Recurse -Depth 3 -Filter "IntelliJ*" -ErrorAction SilentlyContinue
+    )
+    $mvn = $ides |
         ForEach-Object { Join-Path $_.FullName "plugins\maven-plugin\lib\maven3\bin\mvn.cmd" } |
         Where-Object { Test-Path $_ } |
         Select-Object -Last 1

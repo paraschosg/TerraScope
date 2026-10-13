@@ -242,6 +242,30 @@ history, captures with real decoded packets and a scripted stand-in for the term
 sent on the network and nothing is stored, except files you export or save yourself. It is meant
 for looking around and for screenshots. The title bar says "sample data".
 
+## Portable version (USB stick)
+
+`tools\portable.ps1` builds a TerraScope that runs from a USB stick on any Windows 10 or 11 PC,
+with nothing to install:
+
+```powershell
+.\tools\portable.ps1              # tests, then the portable build
+.\tools\portable.ps1 -SkipTests   # without running the tests first
+```
+
+It writes `target\portable\TerraScope\` (about 100 MB: `TerraScope.exe`, the app and a trimmed Java
+25 runtime made with `jlink`/`jpackage`) and the same folder as
+`target\TerraScope-<version>-portable-win64.zip`. Copy the `TerraScope` folder onto the stick (or
+unzip the .zip there) and double-click `TerraScope.exe`; Windows does not start programs from a
+stick by itself.
+
+Everything it keeps (accounts, history, devices, settings, exports, logs, temporary files and the
+libraries JavaFX unpacks) goes to a `data` folder next to `TerraScope.exe`, so your accounts travel
+with the stick and nothing is written to the PC. Live capture still needs Npcap installed on that PC,
+and the Nmap engine needs Nmap; everything else works anywhere. The build needs JDK 25 (with
+`jpackage`); the icon is drawn from the brand mark by `com.terrascope.dev.IconFile`. TerraScope is
+not code-signed, so Windows SmartScreen or Smart App Control may ask before the first start
+("More info" > "Run anyway"). The `README.txt` in the folder says the same for whoever uses the stick.
+
 ## Accounts and what an account records
 
 Accounts live only on this computer, in a SQLite database. Passwords are stored as Argon2id hashes
@@ -305,7 +329,8 @@ delete the folder.
 ```
 pom.xml                    Maven build (single module, Java 25, JavaFX 25.0.4)
 .run/                      IntelliJ run configurations
-tools/                     mvn.ps1 / mvn.sh (find JDK 25 and Maven), snap.ps1 / snap.sh (screenshots)
+tools/                     mvn.ps1 / mvn.sh (find JDK 25 and Maven), snap.ps1 / snap.sh (screenshots),
+                           portable.ps1 (the USB-stick build) and the README.txt it ships
 docs/ARCHITECTURE.md       modules, runtime and safety rules, technology decisions
 docs/DESIGN.md             visual design, screens, microcopy, accessibility
 docs/screenshots/          the pictures in this file
