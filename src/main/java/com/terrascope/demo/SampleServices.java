@@ -53,6 +53,7 @@ public final class SampleServices implements AutoCloseable {
     private final SampleTerminalService terminals;
     private final SampleWireless wireless;
     private final SampleWebReviewService webReviews;
+    private final SampleSystemInfo systemInfo;
 
     private SampleServices(SampleTime time, EventBus events) {
         this.time = Objects.requireNonNull(time);
@@ -73,6 +74,7 @@ public final class SampleServices implements AutoCloseable {
                 new TerminalScript(world.devices(), network.neighbors()));
         this.wireless = new SampleWireless(events, time);
         this.webReviews = new SampleWebReviewService(events, time);
+        this.systemInfo = new SampleSystemInfo(time);
     }
 
     /** Builds the sample services on {@code events}; nobody is signed in. */
@@ -109,6 +111,7 @@ public final class SampleServices implements AutoCloseable {
                 .terminals(terminals)
                 .wireless(wireless)
                 .webReviews(webReviews)
+                .systemInfo(systemInfo)
                 .closeOnExit(this)
                 .build();
     }

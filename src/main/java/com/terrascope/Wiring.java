@@ -8,6 +8,7 @@ import com.terrascope.data.DataModule;
 import com.terrascope.demo.SampleServices;
 import com.terrascope.demo.SampleTime;
 import com.terrascope.scan.ScanModule;
+import com.terrascope.system.SystemModule;
 import com.terrascope.terminal.TerminalModule;
 import com.terrascope.web.WebModule;
 import com.terrascope.wifi.WifiModule;
@@ -16,7 +17,7 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * Builds the {@link AppContext}: from the four module factories for the real app, or from the
+ * Builds the {@link AppContext}: from the module factories for the real app, or from the
  * sample services of package {@code demo}. Call off the JavaFX thread; building may take a moment.
  */
 public final class Wiring {
@@ -62,6 +63,8 @@ public final class Wiring {
             created.add(wifi);
             WebModule web = WebModule.create(paths, events, data.accounts());
             created.add(web);
+            SystemModule system = SystemModule.create(paths);
+            created.add(system);
             return AppContext.builder(paths, events)
                     .demo(false)
                     .accounts(data.accounts())
@@ -75,12 +78,14 @@ public final class Wiring {
                     .terminals(terminal.terminals())
                     .wireless(wifi.wireless())
                     .webReviews(web.webReviews())
+                    .systemInfo(system.systemInfo())
                     .closeOnExit(data)
                     .closeOnExit(scan)
                     .closeOnExit(capture)
                     .closeOnExit(terminal)
                     .closeOnExit(wifi)
                     .closeOnExit(web)
+                    .closeOnExit(system)
                     .build();
         } catch (RuntimeException | Error e) {
             for (int i = created.size() - 1; i >= 0; i--) {

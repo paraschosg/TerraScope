@@ -9,6 +9,7 @@ import com.terrascope.service.InventoryService;
 import com.terrascope.service.NetworkInfoService;
 import com.terrascope.service.ScanService;
 import com.terrascope.service.SettingsService;
+import com.terrascope.service.SystemInfoService;
 import com.terrascope.service.TerminalService;
 import com.terrascope.service.WebReviewService;
 import com.terrascope.service.WirelessService;
@@ -39,6 +40,7 @@ public final class AppContext implements AutoCloseable {
     private final TerminalService terminals;
     private final WirelessService wireless;
     private final WebReviewService webReviews;
+    private final SystemInfoService systemInfo;
     private final List<AutoCloseable> resources;
 
     private AppContext(Builder builder) {
@@ -56,6 +58,7 @@ public final class AppContext implements AutoCloseable {
         this.terminals = Objects.requireNonNull(builder.terminals, "terminals");
         this.wireless = builder.wireless == null ? WirelessService.absent() : builder.wireless;
         this.webReviews = builder.webReviews == null ? WebReviewService.absent() : builder.webReviews;
+        this.systemInfo = builder.systemInfo == null ? SystemInfoService.absent() : builder.systemInfo;
         this.resources = List.copyOf(builder.resources);
     }
 
@@ -122,6 +125,11 @@ public final class AppContext implements AutoCloseable {
         return webReviews;
     }
 
+    /** Facts about this computer; every report fails when the context was built without it. */
+    public SystemInfoService systemInfo() {
+        return systemInfo;
+    }
+
     /** The signed-in session, if any. */
     public Optional<Session> session() {
         return accounts.current();
@@ -155,6 +163,7 @@ public final class AppContext implements AutoCloseable {
         private TerminalService terminals;
         private WirelessService wireless;
         private WebReviewService webReviews;
+        private SystemInfoService systemInfo;
         private final List<AutoCloseable> resources = new ArrayList<>();
 
         private Builder(AppPaths paths, EventBus events) {
@@ -221,6 +230,12 @@ public final class AppContext implements AutoCloseable {
         /** Optional: without it {@link AppContext#webReviews()} is never available. */
         public Builder webReviews(WebReviewService value) {
             this.webReviews = value;
+            return this;
+        }
+
+        /** Optional: without it {@link AppContext#systemInfo()} reports nothing. */
+        public Builder systemInfo(SystemInfoService value) {
+            this.systemInfo = value;
             return this;
         }
 

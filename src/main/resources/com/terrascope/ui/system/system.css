@@ -1,0 +1,47 @@
+/* System. Tokens only. */
+.ts-system { -fx-background-color: -ts-bg; }
+
+.ts-system-note { -fx-background-radius: 0; -fx-border-width: 0 0 1 0; -fx-border-radius: 0; }
+.ts-banner.ts-system-note { -fx-padding: 6 16 6 16; }
+
+.ts-system-tiles { -fx-padding: 16 16 0 16; }
+.ts-system-live { -fx-padding: 16; -fx-min-height: 180; -fx-pref-height: 180; -fx-max-height: 180; }
+.ts-system-live-card .ts-stat { -fx-font-size: 22px; }
+
+.ts-system-meter { -fx-background-color: -ts-n100; -fx-background-radius: 2; }
+.ts-system-meter-fill { -fx-background-color: -ts-n700; -fx-background-radius: 2; }
+.ts-system-meter:high .ts-system-meter-fill { -fx-background-color: -ts-warning; }
+
+.ts-system-disks-scroll, .ts-system-disks-scroll > .viewport { -fx-background-color: -ts-surface; -fx-background-insets: 0; -fx-padding: 0; }
+
+/* Sections: 220 wide, navigation selection like Account & Settings */
+.list-view.ts-system-sections {
+  -fx-background-color: -ts-border, -ts-bg;
+  -fx-background-insets: 1 0 0 0, 1 1 0 0;
+  -fx-padding: 12 9 16 8;
+  -ts-focus-gap: -ts-bg;
+}
+.list-view.ts-system-sections:focused { -fx-background-color: -ts-border, -ts-bg; -fx-background-insets: 1 0 0 0, 1 1 0 0; }
+.list-view.ts-system-sections:focus-visible {
+  -fx-background-color: -ts-border, -ts-focus, -ts-bg;
+  -fx-background-insets: 1 0 0 0, 1 1 0 0, 3 3 2 2;
+}
+.list-view.ts-system-sections .list-cell {
+  -fx-background-color: -ts-bg; -fx-background-insets: 0; -fx-background-radius: 4;
+  -fx-cell-size: 34; -fx-padding: 0 12 0 12; -fx-text-fill: -ts-text;
+  -fx-font-family: "Segoe UI"; -fx-font-size: 13px;
+}
+.list-view.ts-system-sections .list-cell:empty { -fx-background-color: -ts-bg; }
+.list-view.ts-system-sections .list-cell:hover { -fx-background-color: -ts-hover; }
+.list-view.ts-system-sections .list-cell:empty:hover { -fx-background-color: -ts-bg; }
+.list-view.ts-system-sections .list-cell:selected {
+  -fx-background-color: -ts-accent-mark, -ts-accent-subtle;
+  -fx-background-insets: 0, 0 0 0 3;
+  -fx-background-radius: 4, 0 4 4 0;
+  -fx-text-fill: -ts-text; -fx-font-family: "Segoe UI Semibold";
+}
+
+.ts-system-detail-header { -fx-padding: 12 16 12 24; -fx-border-color: -ts-border; -fx-border-width: 1 0 0 0; }
+.ts-system-detail-scroll, .ts-system-detail-scroll > .viewport { -fx-background-color: -ts-bg; -fx-background-insets: 0; -fx-padding: 0; }
+.ts-system-detail { -fx-padding: 0 24 24 24; }
+.ts-system-hidden { -fx-text-fill: -ts-text-secondary; -fx-font-family: "Consolas"; -fx-font-size: 12px; }

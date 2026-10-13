@@ -40,6 +40,7 @@ public final class Shots {
             "com.terrascope.ui.topology",
             "com.terrascope.ui.nearby",
             "com.terrascope.ui.web",
+            "com.terrascope.ui.system",
             "com.terrascope.ui.terminal",
             "com.terrascope.ui.history",
             "com.terrascope.ui.account",

@@ -12,6 +12,9 @@ TerraScope is a Windows desktop app for looking at networks you are responsible 
   signal, band and channel, how crowded each channel is, and a 3D signal map. It only listens;
 - a **web check**: a passive, scope-locked review of web applications you own (an intercepting
   proxy and a spider, with findings and an HTML/JSON report). It sends no attack payloads;
+- a **system** view: everything about this computer (Windows, hardware, memory modules, disks and
+  volumes, graphics and displays, network adapters, security state, battery) with live processor,
+  memory and storage use, a search across every fact, and copy or export as text or JSON;
 - an **embedded PowerShell** terminal in tabs, with quick commands;
 - **local accounts** that remember what the tools found (history, device inventory, dashboard);
 - **3D views**: the network map, the scan radar, the traffic view, the signal map and the sign-in globe.
@@ -29,7 +32,7 @@ Rendered by the snapshot tool from the built-in sample data (no real network).
 | ![Dashboard](docs/screenshots/dashboard.png) Dashboard | ![Scanner](docs/screenshots/scanner.png) Scanner, finished scan |
 | ![Capture](docs/screenshots/capture.png) Capture, live | ![Topology](docs/screenshots/topology.png) Topology map |
 | ![Terminal](docs/screenshots/terminal.png) Terminal | ![Sign in](docs/screenshots/sign-in.png) Sign in |
-| ![Nearby networks](docs/screenshots/nearby.png) Nearby networks | |
+| ![Nearby networks](docs/screenshots/nearby.png) Nearby networks | ![System](docs/screenshots/system.png) System |
 
 ## Requirements
 
@@ -151,6 +154,42 @@ send through the proxy. Trust it only on a machine you control, and remove it wh
 spider makes to in-scope targets. Obvious secrets — Authorization and Cookie/Set-Cookie headers, and
 password-like form fields — are redacted in stored evidence and in reports by default.
 
+## System
+
+*System* (sidebar, after Web check) shows everything TerraScope can read about this computer:
+
+- **Operating system**: edition, version and build, install date, last start and uptime, language,
+  time zone;
+- **Computer**: name, maker and model, laptop or desktop, workgroup or domain, signed-in user,
+  firmware (UEFI or legacy), motherboard and BIOS;
+- **Processor**: model, cores and threads, base speed, caches, virtualization;
+- **Memory**: installed, usable, in use and committed, and every module with its size, type, speed
+  and part number;
+- **Storage**: each disk (SSD or HDD, NVMe/SATA/USB, size, health) and each volume (file system, used
+  and free);
+- **Graphics**: each graphics adapter (video memory, resolution and refresh rate, driver) and display;
+- **Network adapters**: status, link speed, MAC, IPv4 and IPv6 addresses, gateway, DNS, DHCP;
+- **Security**: antivirus and whether it is up to date, real-time protection, firewall profiles, User
+  Account Control, Secure Boot;
+- **Battery & power**: charge, status, time left, chemistry, power plan;
+- **TerraScope & Java**: versions, data folder, memory TerraScope uses.
+
+Live cards show processor load, memory in use and how full each drive is (refreshed every 2 seconds
+while the screen is open). A search box finds any fact across every section ("serial", "MAC",
+"driver", a model number). *Copy report* puts the whole report on the clipboard as text; *Export…*
+saves it as a `.txt` or `.json` file where you choose. Right-click a value to copy just that value.
+
+**Identifiers stay hidden until you ask.** Serial numbers, the system UUID, the Windows product ID
+and the registered owner single out this computer, so they show as `••••••••` and copies and
+exports write them as "(hidden)" until you switch on *Show serial numbers and IDs*.
+
+**How it reads.** TerraScope runs one read-only Windows PowerShell script made only of `Get-*`
+queries (Windows Management Instrumentation and a few registry values), plus what the Java runtime
+knows. It needs no administrator rights, sends nothing on the network and stores nothing. A report
+takes a few seconds; if Windows Management Instrumentation does not answer within 30 seconds the
+screen says so and shows what Java can tell instead (name, Windows version, processors, memory,
+drives, network interfaces).
+
 ## Sample-data mode
 
 With `-Dterrascope.demo=true` (or the "TerraScope (sample data)" run configuration) every screen
@@ -234,10 +273,11 @@ src/main/java/com/terrascope/
   wifi                     passive Wi-Fi survey (Native Wifi API, netsh fallback)
   capture                  Npcap capture, protocol dissectors, display filter, statistics, pcap files
   web                      passive web review (intercepting proxy, scope-locked spider, local CA)
+  system                   facts about this computer (read-only CIM through PowerShell, the JVM)
   terminal                 embedded PowerShell (JediTerm + ConPTY)
   fx3d                     3D scenes
   ui                       the screens (auth, dashboard, scan, capture, topology, nearby, web,
-                           terminal, history, account), the shell and the shared UI kit
+                           system, terminal, history, account), the shell and the shared UI kit
   demo, dev                sample-data services; snapshot tool
 src/main/resources/        theme, screen stylesheets, database migrations
 src/test/java/             tests, mirroring the packages; integration/ runs the real app without UI

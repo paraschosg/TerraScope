@@ -329,7 +329,7 @@ Window default 1440 x 900, minimum 1100 x 700, native title bar.
 | Top bar `ts-topbar` | h 48; bg | screen title `ts-title`; account button (menu: Account & Settings, Sign out) |
 | Status bar `ts-statusbar` | h 28; sunken | `ts-caption`. Left: activity as mark + words, engine, capture driver. Right: "Recording: scans, devices, summaries" |
 
-Shortcuts: `Ctrl+1..9` screens (in navigation order, Account & Settings last), `Ctrl+B` sidebar, `Ctrl+Enter` start scan, `Ctrl+E` start or stop capture,
+Shortcuts: `Ctrl+1..9` and `Ctrl+0` screens (in navigation order, Account & Settings last as `Ctrl+0`), `Ctrl+B` sidebar, `Ctrl+Enter` start scan, `Ctrl+E` start or stop capture,
 `Ctrl+/` display filter, `Esc` close.
 
 ```
@@ -550,6 +550,40 @@ spider starts.
 |---|---|---|
 | First run | No alerts yet | Alerts from the passive checks appear here as pages are observed. (Sites empty; "Nothing observed yet. Start the proxy and browse, or run the spider.") |
 
+**F11. System** — padding 0; the toolbar, a note, five tiles and three live cards (180 high; they step aside
+below 820 px of height) on top; the sections list 220 wide on the left and the selected section on the right.
+Read-only: it reads what Windows reports about this computer and sends and stores nothing.
+
+```
+| [Refresh]  Copy report  Export…  | Show serial numbers and IDs [ off ]                Read at 08:41 · 136 facts |
+| (i) Read from this computer only. TerraScope sends none of this anywhere and does not store it; …            |
+| COMPUTER         WINDOWS            PROCESSOR          MEMORY           UP FOR                              |
+| DESK-PC          Windows 11 Pro     Core i7-1165G7     32 GB            2 d 6 h                             |
+| Lenovo ThinkPad  24H2 (build …)     Intel · 4 cores …  12.8 GB in use   since 28 Sep 2026, 05:23            |
+| [Processor load 21 % ▬▬▭▭▭]  [Memory in use 40 % ▬▬▭▭]  [Storage  C: Windows ▬▬▬▭  384 GB free of 953 GB] |
++-------------------+------------------------------------------------------------------------------------------+
+| Operating system  | Network adapters                              [ Search every fact, e.g. serial, MAC… ]   |
+| Computer          | +- Wi-Fi --------------------------------------------------------------------------+   |
+| Processor         | | Device          Intel(R) Wi-Fi 6 AX201 160MHz                                    |   |
+| …                 | | IPv4 address    192.168.1.42/24                                                  |   |
+```
+
+Sections, in this order and only when they have facts: Operating system, Computer (with Motherboard and
+BIOS), Processor, Memory (overview, then one card per module), Storage (disks, then volumes), Graphics
+(adapters, then displays), Network adapters (connected first), Security (antivirus, firewall, UAC, Secure
+Boot), Battery & power, TerraScope & Java. Each group is a card of label/value rows; right-click a value
+to copy it. Search matches labels and shown values across every section and lists the matching rows
+grouped by section and card; Esc clears it. Serial numbers, the system UUID, the Windows product ID and
+the registered owner are masked `••••••••` (Consolas, secondary) until the switch is on, and Copy and
+Export write them as "(hidden)" while it is off. The meters are 8 high, `-ts-n700` on `-ts-n100`, and turn
+`-ts-warning` from 90 %. Processor and memory load refresh every 2 seconds while the screen is shown.
+
+| State | Headline | Body |
+|---|---|---|
+| Loading | Reading this computer's details (a few seconds) | — |
+| Partial | (warning note) | "Windows Management Instrumentation did not answer within 30 seconds, so hardware details are missing. What the Java runtime knows is shown instead." |
+| Search finds nothing | Nothing matches "…" | Try another word, such as the name of a device, a model number or an address. Hidden serial numbers and IDs are not searched. |
+
 ## G. 3D moments
 
 All scenes reuse geometry the spike rendered on the target machine.
@@ -622,7 +656,7 @@ An icon stands alone only in toolbars, with tooltip and `accessibleText`. Glyphs
 
 | Use | Icons (`fth-` prefix) |
 |---|---|
-| Navigation | grid (Dashboard), crosshair (Scanner), activity (Capture), share-2 (Topology), wifi (Nearby networks), globe (Web check), terminal, clock (History & Devices), settings (Account & Settings), chevrons-left, chevrons-right, user |
+| Navigation | grid (Dashboard), crosshair (Scanner), activity (Capture), share-2 (Topology), wifi (Nearby networks), globe (Web check), monitor (System), terminal, clock (History & Devices), settings (Account & Settings), chevrons-left, chevrons-right, user |
 | Actions | play, square (stop), refresh-cw, download, folder, save, filter, copy, edit-2, trash-2, plus, x, check, more-horizontal, sliders, corner-down-right (insert command), log-out, search |
 | Disclosure | chevron-right, chevron-down, arrow-right, arrow-up-right (sent), arrow-down-left (received), sidebar |
 | Status | check-circle, alert-triangle, alert-circle, info, lock, eye, eye-off, shield |

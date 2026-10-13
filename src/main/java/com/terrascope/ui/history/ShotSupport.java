@@ -49,7 +49,8 @@ public final class ShotSupport {
                 .insights(app.insights())
                 .terminals(app.terminals())
                 .wireless(app.wireless())
-                .webReviews(app.webReviews());
+                .webReviews(app.webReviews())
+                .systemInfo(app.systemInfo());
         MainShell shell = new MainShell(change.apply(builder).build(), c.clock(), Screen.ALL);
         last = shell;
         c.onClose(shell::dispose);
