@@ -5,7 +5,9 @@ import com.terrascope.core.Events.SettingsChanged;
 import com.terrascope.core.Fx;
 import com.terrascope.core.Subscription;
 import com.terrascope.fx3d.TopologyScene;
+import com.terrascope.model.ids.IdsAlert;
 import com.terrascope.model.insights.ActivityEntry;
+import com.terrascope.model.insights.ActivityKind;
 import com.terrascope.model.insights.InsightsSummary;
 import com.terrascope.model.insights.NamedCount;
 import com.terrascope.model.insights.Period;
@@ -20,6 +22,7 @@ import com.terrascope.ui.kit.EmptyState;
 import com.terrascope.ui.kit.Formats;
 import com.terrascope.ui.kit.Glyph;
 import com.terrascope.ui.kit.Icon;
+import com.terrascope.ui.kit.Icons;
 import com.terrascope.ui.kit.Problem;
 import com.terrascope.ui.kit.SegmentedControl;
 import com.terrascope.ui.kit.StatStrip;
@@ -47,6 +50,8 @@ import javafx.scene.layout.StackPane;
 import javafx.scene.layout.VBox;
 
 import java.time.Clock;
+import java.util.EnumSet;
+import java.util.Set;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
@@ -73,6 +78,31 @@ public final class DashboardView implements View {
     record Loaded(InsightsSummary summary, List<ActivityEntry> activity, boolean firstRun) {
     }
 
+    /** What one load of the weather and the heatmap brings back. */
+    record Extras(Weather.Forecast forecast, List<ActivityEntry> history) {
+    }
+
+    /** Which activity the heatmap shows. */
+    enum HeatKind {
+        ALL("All", EnumSet.of(ActivityKind.SCAN, ActivityKind.CAPTURE, ActivityKind.NEW_DEVICE, ActivityKind.WIFI,
+                ActivityKind.WEB_REVIEW, ActivityKind.TERMINAL)),
+        SCANS("Scans", EnumSet.of(ActivityKind.SCAN)),
+        CAPTURES("Captures", EnumSet.of(ActivityKind.CAPTURE)),
+        DEVICES("New devices", EnumSet.of(ActivityKind.NEW_DEVICE)),
+        OTHER("Wi-Fi, web, terminal", EnumSet.of(ActivityKind.WIFI, ActivityKind.WEB_REVIEW, ActivityKind.TERMINAL));
+
+        final String label;
+        final Set<ActivityKind> kinds;
+
+        HeatKind(String label, Set<ActivityKind> kinds) {
+            this.label = label;
+            this.kinds = kinds;
+        }
+    }
+
+    /** Activity entries the heatmap reads: enough for twelve busy weeks. */
+    static final int HISTORY_LIMIT = 20_000;
+
     /** What one load of the map card brings back. */
     record MapData(List<Device> devices, TopologyGraph graph) {
     }
@@ -95,6 +125,17 @@ public final class DashboardView implements View {
     private final Card talkers = new Card("Top talkers");
     private final Card newDevices = new Card("Newly seen devices");
     private final Card activity = new Card("Recent activity");
+    private final Card heat = new Card("Activity by hour · last 12 weeks");
+    private final ActivityHeatmap heatmap;
+    private final SegmentedControl<HeatKind> heatKind = new SegmentedControl<>(List.of(HeatKind.values()), k -> k.label,
+            HeatKind.ALL);
+    private final HBox weather = new HBox(14);
+    private final Label weatherSky = new Label();
+    private final Label weatherHeadline = new Label();
+    private final Label weatherReasons = new Label();
+    private final StackPane weatherIcon = new StackPane();
+    private Extras extras;
+    private UiWork.Handle extrasLoad;
     private final Label mapCaption = new Label();
     private String devicesCaption = "";
     private String wifiSuffix = "";
@@ -123,8 +164,20 @@ public final class DashboardView implements View {
         measure.getStyleClass().add("ts-compact");
         measure.valueProperty().addListener((obs, was, now) -> fillProtocols());
 
-        HBox header = new HBox(period);
-        header.setAlignment(Pos.CENTER_RIGHT);
+        buildWeather();
+        Region headerSpace = new Region();
+        HBox.setHgrow(headerSpace, Priority.ALWAYS);
+        HBox header = new HBox(16, weather, headerSpace, period);
+        header.setAlignment(Pos.CENTER_LEFT);
+        header.setFillHeight(false);
+        heatmap = new ActivityHeatmap(clock.getZone());
+        heatKind.setAccessibleText("Activity shown in the heatmap");
+        heatKind.getStyleClass().add("ts-compact");
+        heatKind.valueProperty().addListener((obs, was, now) -> showHeatmap());
+        heat.setActions(heatKind);
+        Label heatLegend = heatLegend();
+        heat.setContent(new VBox(8, heatmap, heatLegend));
+        heat.getStyleClass().add("ts-dash-heat");
 
         for (String label : List.of("Scans run", "Devices found", "Open ports", "Packets")) {
             tiles.add(new StatTile(label, "0", ""));
@@ -243,6 +296,103 @@ public final class DashboardView implements View {
         stale = false;
         reloadCards();
         reloadMap();
+        reloadExtras();
+    }
+
+    private void reloadExtras() {
+        if (disposed) {
+            return;
+        }
+        if (extrasLoad != null) {
+            extrasLoad.close();
+        }
+        var insights = ui.app().insights();
+        var ids = ui.app().ids();
+        java.time.Instant now = clock.instant();
+        extrasLoad = work.run(() -> {
+            InsightsSummary week = insights.summary(Period.LAST_7_DAYS);
+            List<IdsAlert> alerts = ids.current().map(s -> s.alerts()).orElse(List.of());
+            Weather.Forecast forecast = Weather.of(week.recentFindings(), week.newDevices(), alerts, now);
+            return new Extras(forecast, insights.recentActivity(HISTORY_LIMIT));
+        }, this::showExtras, problem -> {
+            weatherSky.setText("Unknown");
+            weatherHeadline.setText("The weather could not be worked out");
+            weatherReasons.setText(problem.message());
+        });
+    }
+
+    void showExtras(Extras data) {
+        if (disposed) {
+            return;
+        }
+        extras = data;
+        Weather.Forecast f = data.forecast();
+        weatherSky.setText(f.sky().label);
+        weatherHeadline.setText(f.headline());
+        weatherReasons.setText(String.join(" · ", f.reasons()));
+        Icon icon = switch (f.sky()) {
+            case CALM -> Icon.SUN;
+            case UNSETTLED -> Icon.CLOUD;
+            case STORMY -> Icon.CLOUD_LIGHTNING;
+        };
+        weatherIcon.getChildren().setAll(Icons.of(icon, 28));
+        weather.getStyleClass().removeAll("ts-dash-weather-calm", "ts-dash-weather-unsettled", "ts-dash-weather-stormy");
+        weather.getStyleClass().add("ts-dash-weather-" + f.sky().name().toLowerCase(java.util.Locale.ROOT));
+        weather.setAccessibleText("Network weather: " + f.sky().label + ". " + f.headline() + ". "
+                + String.join(", ", f.reasons()));
+        showHeatmap();
+    }
+
+    private void showHeatmap() {
+        if (extras == null) {
+            return;
+        }
+        Set<ActivityKind> kinds = heatKind.getValue().kinds;
+        heatmap.show(extras.history(), e -> kinds.contains(e.kind()), clock.instant());
+    }
+
+    private void buildWeather() {
+        weather.getStyleClass().add("ts-dash-weather");
+        weather.setAlignment(Pos.CENTER_LEFT);
+        weatherIcon.getStyleClass().add("ts-dash-weather-icon");
+        weatherIcon.getChildren().setAll(Icons.of(Icon.SUN, 28));
+        Label title = new Label("NETWORK WEATHER");
+        title.getStyleClass().add("ts-label");
+        weatherSky.getStyleClass().add("ts-dash-weather-sky");
+        weatherHeadline.getStyleClass().add("ts-body-strong");
+        weatherReasons.getStyleClass().add("ts-caption");
+        weatherReasons.setWrapText(true);
+        HBox line = new HBox(10, weatherSky, weatherHeadline);
+        line.setAlignment(Pos.BASELINE_LEFT);
+        VBox words = new VBox(2, title, line, weatherReasons);
+        words.setMinWidth(0);
+        weather.getChildren().setAll(weatherIcon, words);
+        weather.setMinWidth(0);
+        weather.setMaxWidth(760);
+        weather.setAccessibleRole(javafx.scene.AccessibleRole.TEXT);
+        weatherSky.setText("…");
+        weatherHeadline.setText("Working out the weather");
+    }
+
+    private static Label heatLegend() {
+        HBox swatches = new HBox(2);
+        for (int i = 0; i < ActivityHeatmap.RAMP.size(); i++) {
+            Region r = new Region();
+            r.setMinSize(12, 12);
+            r.setPrefSize(12, 12);
+            r.setBackground(new javafx.scene.layout.Background(new javafx.scene.layout.BackgroundFill(
+                    ActivityHeatmap.RAMP.get(i), new javafx.scene.layout.CornerRadii(2), javafx.geometry.Insets.EMPTY)));
+            swatches.getChildren().add(r);
+        }
+        Label less = new Label("Less");
+        less.getStyleClass().add("ts-caption");
+        Label more = new Label("More · hover a square for what happened in that hour");
+        more.getStyleClass().add("ts-caption");
+        HBox legend = new HBox(6, less, swatches, more);
+        legend.setAlignment(Pos.CENTER_LEFT);
+        Label holder = new Label(null, legend);
+        holder.setAccessibleText("Legend: lighter squares mean less activity, darker more");
+        return holder;
     }
 
     private void reloadCards() {
@@ -467,6 +617,12 @@ public final class DashboardView implements View {
             card.setMaxHeight(Double.MAX_VALUE);
             cards.add(card, i % 3, i / 3);
         }
+        RowConstraints third = new RowConstraints();
+        third.setVgrow(Priority.NEVER);
+        cards.getRowConstraints().add(third);
+        heat.setMinWidth(0);
+        heat.setMaxWidth(Double.MAX_VALUE);
+        cards.add(heat, 0, 2, 3, 1);
         // The third column is as wide as the map card wants; long activity lines must not widen it
         // (they are cut with an ellipsis), else the map card and the card below it stop lining up.
         activity.setMaxWidth(Double.MAX_VALUE);
@@ -615,6 +771,23 @@ public final class DashboardView implements View {
 
     Card mapCard() {
         return map;
+    }
+
+    /** Scrolls to the bottom (the heatmap); for snapshots. */
+    void scrollToBottom() {
+        root.setVvalue(1);
+    }
+
+    ActivityHeatmap heatmap() {
+        return heatmap;
+    }
+
+    String weatherText() {
+        return weatherSky.getText() + " · " + weatherHeadline.getText() + " · " + weatherReasons.getText();
+    }
+
+    void heatKind(HeatKind kind) {
+        heatKind.setValue(kind);
     }
 
     Card activityCard() {

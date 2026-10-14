@@ -36,6 +36,7 @@ import com.terrascope.ui.kit.Motion;
 import com.terrascope.ui.kit.StateMark;
 import com.terrascope.ui.kit.Tips;
 import com.terrascope.ui.kit.Toolbars;
+import com.terrascope.ui.kit.SegmentedControl;
 import com.terrascope.ui.kit.UiWork;
 import com.terrascope.ui.shell.Command;
 import com.terrascope.ui.shell.CommandTarget;
@@ -99,6 +100,21 @@ public final class CaptureView implements View, CommandTarget {
     private final Button open = Buttons.withIcon(Buttons.secondary("Open capture…"), Icon.FOLDER);
     private final Button save = Buttons.withIcon(Buttons.secondary("Save capture as…"), Icon.SAVE);
     private final ToggleButton statisticsToggle = new ToggleButton("Statistics");
+    /** Packets or flows in the main area. */
+    enum Mode {
+        PACKETS("Packets"), FLOWS("Flows");
+
+        final String label;
+
+        Mode(String label) {
+            this.label = label;
+        }
+    }
+
+    private final SegmentedControl<Mode> mode = new SegmentedControl<>(java.util.List.of(Mode.values()), m -> m.label,
+            Mode.PACKETS);
+    private final StackPane mainArea = new StackPane();
+    private FlowsPane flows;
 
     private final StackPane statusMark = new StackPane();
     private final Label statusText = new Label();
@@ -267,6 +283,9 @@ public final class CaptureView implements View, CommandTarget {
             streamDialog.close();
         }
         statistics.dispose();
+        if (flows != null) {
+            flows.dispose();
+        }
         closeCurrent();
     }
 
@@ -289,8 +308,11 @@ public final class CaptureView implements View, CommandTarget {
         statisticsToggle.setMnemonicParsing(false);
         statisticsToggle.setMinWidth(Region.USE_PREF_SIZE);
         statisticsToggle.setAccessibleText("Show statistics");
+        mode.setAccessibleText("Show packets or traffic flows");
+        Tips.install(mode, "Packets: every packet. Flows: which devices talk to what, sized by bytes.");
+        mode.valueProperty().addListener((obs, was, now) -> showMode(now));
         HBox toolbar = Toolbars.ruledBar(connection, toolbarFilter, startStop, Toolbars.separator(), open, save,
-                Toolbars.spacer(), statisticsToggle);
+                Toolbars.separator(), mode, Toolbars.spacer(), statisticsToggle);
         toolbar.getStyleClass().add("ts-capture-toolbar");
 
         statusMark.getStyleClass().add("ts-status-mark");
@@ -313,7 +335,10 @@ public final class CaptureView implements View, CommandTarget {
         split.setOrientation(javafx.geometry.Orientation.VERTICAL);
         split.setDividerPositions(0.55);
         split.getStyleClass().add("ts-capture-split");
-        BorderPane centre = new BorderPane(split);
+        mainArea.getChildren().setAll(split);
+        mainArea.setMinSize(0, 0);
+        mainArea.setUserData(split);
+        BorderPane centre = new BorderPane(mainArea);
         centre.setRight(drawer);
         centre.setMinSize(0, 0);
         VBox.setVgrow(centre, Priority.ALWAYS);
@@ -802,6 +827,8 @@ public final class CaptureView implements View, CommandTarget {
         pendingReselect = -1;
         statistics.setSession(live.session.analysis(), live.live && !live.stopped,
                 live.adapter == null ? List.of() : live.adapter.addresses());
+        flowsPane().setSession(live.session, live.live && !live.stopped,
+                live.adapter == null ? List.of() : live.adapter.addresses());
         statistics.setFilter(appliedFilter);
         if (live.live && drawer.isOpen()) {
             statistics.ensureScene();
@@ -852,6 +879,7 @@ public final class CaptureView implements View, CommandTarget {
         }
         live.stopHandled = true;
         statistics.setLive(false);
+        flowsPane().setLive(false);
         updateStatus();
         updateControls();
         updatePulse();
@@ -903,6 +931,7 @@ public final class CaptureView implements View, CommandTarget {
                 filterBar.setText(filter);
             }
             statistics.setFilter(filter);
+            flowsPane().setFilter(filter);
             if (drawer.isOpen()) {
                 statistics.refresh();
             }
@@ -1267,5 +1296,33 @@ public final class CaptureView implements View, CommandTarget {
 
     Button startStopButton() {
         return startStop;
+    }
+
+    // Flows ---------------------------------------------------------------------------------------
+
+    private FlowsPane flowsPane() {
+        if (flows == null) {
+            flows = new FlowsPane(work, ui.app().inventory(), ui.app().network());
+        }
+        return flows;
+    }
+
+    private void showMode(Mode now) {
+        if (now == Mode.FLOWS) {
+            mainArea.getChildren().setAll(flowsPane().node());
+            flowsPane().setShown(true);
+        } else {
+            mainArea.getChildren().setAll((Node) mainArea.getUserData());
+            flowsPane().setShown(false);
+        }
+    }
+
+    /** For tests and snapshots. */
+    void showFlows() {
+        mode.setValue(Mode.FLOWS);
+    }
+
+    FlowsPane flowsForTest() {
+        return flowsPane();
     }
 }

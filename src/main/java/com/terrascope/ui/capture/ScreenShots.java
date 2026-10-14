@@ -85,6 +85,18 @@ public final class ScreenShots {
                 c.waitUntil(view::statisticsLoaded, WAIT);
             }
         });
+        Shots.register("capture-flows", 1440, 900, new ViewShot() {
+            @Override
+            void prepare(ShotContext c, CaptureView view) {
+                capture(c, view, 12);
+                c.fx(() -> {
+                    view.showFlows();
+                    return null;
+                });
+                c.waitUntil(() -> c.fx(() -> view.flowsForTest().flows() != null), WAIT);
+                c.pause(Duration.ofMillis(800));
+            }
+        });
         Shots.register("capture-protocols", 1440, 900, new ViewShot() {
             @Override
             void prepare(ShotContext c, CaptureView view) {

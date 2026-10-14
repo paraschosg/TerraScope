@@ -95,3 +95,11 @@
 
 /* Four segments must fit the 328 px drawer body */
 .ts-statistics > .ts-segmented > .toggle-button { -fx-padding:0 9 0 9; }
+
+/* Traffic flows (Sankey) */
+.ts-capture-flows { -fx-padding: 12 16 16 16; -fx-background-color: -ts-surface; }
+.ts-capture-sankey-tip {
+  -fx-background-color: -ts-surface; -fx-border-color: -ts-border-strong; -fx-border-radius: 4; -fx-background-radius: 4;
+  -fx-padding: 6 8 6 8; -fx-font-family: "Segoe UI"; -fx-font-size: 12px; -fx-text-fill: -ts-text;
+  -fx-effect: dropshadow(gaussian, rgba(33,31,27,0.12), 8, 0, 0, 2);
+}

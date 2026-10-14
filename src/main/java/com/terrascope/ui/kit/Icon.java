@@ -84,7 +84,17 @@ public enum Icon {
     /** Reset view. */ ROTATE_CCW("fth-rotate-ccw"),
     /** Labels. */ TAG("fth-tag"),
     DATABASE("fth-database"),
-    FILE_TEXT("fth-file-text");
+    FILE_TEXT("fth-file-text"),
+
+    // Network weather and smart home
+    /** Calm. */ SUN("fth-sun"),
+    /** Unsettled. */ CLOUD("fth-cloud"),
+    /** Stormy. */ CLOUD_LIGHTNING("fth-cloud-lightning"),
+    /** Smart home. */ HOME("fth-home"),
+    /** Camera. */ VIDEO("fth-video"),
+    /** Speaker. */ SPEAKER("fth-speaker"),
+    /** Smart plug, light. */ ZAP("fth-zap"),
+    /** Streaming device. */ CAST("fth-cast");
 
     private final String literal;
 

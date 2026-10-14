@@ -40,3 +40,24 @@
 .ts-dash-bar.ts-family-secure  { -fx-background-color: -ts-viz-6; }
 .ts-dash-bar.ts-family-names   { -fx-background-color: -ts-viz-7; }
 .ts-dash-bar.ts-family-other   { -fx-background-color: -ts-viz-8; }
+
+/* Network weather */
+.ts-dash-weather {
+  -fx-background-color: -ts-surface; -fx-background-radius: 6; -fx-border-color: -ts-border; -fx-border-radius: 6;
+  -fx-padding: 10 16 10 12;
+}
+.ts-dash-weather-icon { -fx-min-width: 40; -fx-pref-width: 40; -fx-min-height: 40; -fx-pref-height: 40; -fx-background-radius: 20; -fx-background-color: -ts-sunken; }
+.ts-dash-weather-sky { -fx-font-family: "Segoe UI Semibold"; -fx-font-size: 16px; -fx-text-fill: -ts-text; }
+.ts-dash-weather-calm .ts-dash-weather-icon { -fx-background-color: -ts-success-bg; }
+.ts-dash-weather-calm .ts-dash-weather-icon .ikonli-font-icon { -fx-icon-color: -ts-success; }
+.ts-dash-weather-unsettled .ts-dash-weather-icon { -fx-background-color: -ts-warning-bg; }
+.ts-dash-weather-unsettled .ts-dash-weather-icon .ikonli-font-icon { -fx-icon-color: -ts-warning; }
+.ts-dash-weather-stormy .ts-dash-weather-icon { -fx-background-color: -ts-danger-bg; }
+.ts-dash-weather-stormy .ts-dash-weather-icon .ikonli-font-icon { -fx-icon-color: -ts-danger; }
+
+/* Activity heatmap */
+.ts-dash-heatmap-tip {
+  -fx-background-color: -ts-surface; -fx-border-color: -ts-border-strong; -fx-border-radius: 4; -fx-background-radius: 4;
+  -fx-padding: 6 8 6 8; -fx-font-family: "Segoe UI"; -fx-font-size: 12px; -fx-text-fill: -ts-text;
+  -fx-effect: dropshadow(gaussian, rgba(33,31,27,0.12), 8, 0, 0, 2);
+}

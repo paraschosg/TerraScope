@@ -22,7 +22,9 @@ TerraScope is a Windows desktop app for looking at networks you are responsible 
   network use, live performance charts, and an analysis that points out what stands out (load that
   lasts, memory that keeps growing, programs in temporary folders, programs open to the network);
 - an **embedded PowerShell** terminal in tabs, with quick commands;
-- **local accounts** that remember what the tools found (history, device inventory, dashboard);
+- **local accounts** that remember what the tools found (history, device inventory, dashboard with
+  a network weather report and an activity heatmap);
+- a **traffic flows** view of a capture: which devices used which services to reach where, as a Sankey diagram;
 - **3D views**: the network map, the scan radar, the traffic view, the signal map and the sign-in globe.
 
 The interface is light: white, warm greys and earthy colours. Java 25 and JavaFX 25, built with
@@ -40,7 +42,8 @@ Rendered by the snapshot tool from the built-in sample data (no real network).
 | ![Terminal](docs/screenshots/terminal.png) Terminal | ![Sign in](docs/screenshots/sign-in.png) Sign in |
 | ![Nearby networks](docs/screenshots/nearby.png) Nearby networks | ![System](docs/screenshots/system.png) System |
 | ![Processes](docs/screenshots/processes.png) Processes | ![Performance](docs/screenshots/performance.png) Processes, performance |
-| ![Intrusion detection](docs/screenshots/ids.png) Intrusion detection | |
+| ![Intrusion detection](docs/screenshots/ids.png) Intrusion detection | ![Traffic flows](docs/screenshots/flows.png) Capture, traffic flows |
+| ![Dashboard, weather and heatmap](docs/screenshots/heatmap.png) Dashboard, network weather and activity heatmap | |
 
 ## Requirements
 
@@ -314,6 +317,21 @@ when you leave the screen (it stops when you sign out); it captures only the fir
 and rolls over to a fresh capture every 500 000 packets, so it can run for days. Live watching needs
 Npcap; files can be analysed without it. Imported rules and the on/off switches are kept in
 `ids\` in the data folder (so they travel with the portable version).
+
+## Network weather, activity heatmap and traffic flows
+
+The **dashboard** opens with the *network weather*: **Calm**, **Unsettled** or **Stormy**, with the reasons.
+Stormy means a high-severity intrusion alert in the last day or a serious scan finding this week;
+unsettled means medium alerts or findings, or a device that first appeared in the last day.
+At the bottom, the *activity heatmap* shows the last 12 weeks hour by hour (darker is busier), so
+habits stand out, such as scans every Monday morning or a device that only appears at night. Filter it
+to scans, captures, new devices or Wi-Fi, web and terminal use; hover a cell for what happened.
+
+In **Capture**, *Flows* (toolbar, next to *Packets*) draws the capture as a Sankey diagram:
+devices on the left, services (HTTPS, DNS, QUIC…) in the middle and destinations on the right, each
+band as wide as the bytes that flowed. Destinations are named from the DNS answers in the capture
+itself and from your device list, so it reads "desk-pc → TLS → googlevideo.com" rather than addresses.
+It follows the display filter and keeps up with a live capture.
 
 ## Accounts and what an account records
 

@@ -381,6 +381,16 @@ lock note "Your account stays on this computer." Create account swaps the form i
 
 Bars: 12 thick, radius 2, family ink. First run: the strip shows 0 and one "Start here" card replaces the rest.
 
+Network weather (header, left of the period selector): a 36 circle with sun / cloud / cloud-lightning on
+`-ts-success-bg` / `-ts-warning-bg` / `-ts-danger-bg`, the word (Calm, Unsettled, Stormy) in `ts-heading`, a one-line
+headline and at most three reasons in `ts-caption`. Stormy: a high IDS alert in the last 24 h or a high finding this
+week. Unsettled: medium alerts or findings, or a device first seen in the last 24 h. Otherwise calm.
+
+Activity heatmap (third row, full width): 84 days x 24 hours, cells square, gap 2, radius 2. One accent hue,
+six steps from `-ts-n100` (nothing) to accent pressed, on a square-root scale so a single event is visible.
+Hours on the left every 6, month names along the bottom. Filter [All|Scans|Captures|New devices|Wi-Fi, web, terminal]. Hover: date,
+hour and a count per kind.
+
 **F3. Scanner** — padding 0; left column 336 (300-440).
 
 ```
@@ -417,6 +427,13 @@ selection. Compare adds `+` `-` `~` before addresses and fills the Changes tab.
 
 Packet list 55 % over detail tree and hex 45 %; drawer 360, toggled. "Follow latest" switches itself off when the
 user scrolls or selects. Nothing selected: "Select a packet to see its layers and bytes."
+
+[Packets|Flows] in the toolbar swaps the main area for a Sankey diagram: devices | services | destinations, bands
+as wide as the bytes. Services take the categorical colours in order (Other is `-ts-viz-8`), bands the service's
+colour at 38 % (62 % when hovered, 8 % for the rest); devices and destinations are `-ts-n700` boxes, 10 wide, gap 8,
+at least 14 high. Eight nodes a column, the rest folded into Other. Destinations are named from the capture's own
+DNS answers (grouped by registered domain) and the device list. Broadcasts and link-layer frames are left out.
+Follows the display filter; refreshes every 3 s while live.
 
 **F5. Topology** — padding 0; list 280 (toggled), map at least 480, detail 340 (on selection).
 
