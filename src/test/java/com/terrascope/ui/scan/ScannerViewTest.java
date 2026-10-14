@@ -7,6 +7,11 @@ import com.terrascope.demo.SampleServices;
 import com.terrascope.demo.SampleTime;
 import com.terrascope.dev.FxToolkit;
 import com.terrascope.model.Availability;
+import com.terrascope.model.net.Neighbor;
+import com.terrascope.model.net.NetworkContext;
+import com.terrascope.model.net.UpstreamNetwork;
+import com.terrascope.model.scan.TransportProtocol;
+import com.terrascope.service.NetworkInfoService;
 import com.terrascope.model.scan.ScanEngineKind;
 import com.terrascope.model.scan.ScanPlan;
 import com.terrascope.model.scan.ScanProfile;
@@ -37,7 +42,9 @@ import javafx.scene.layout.StackPane;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.TestInfo;
 import org.junit.jupiter.api.io.TempDir;
 
 import java.nio.file.Files;
@@ -79,13 +86,15 @@ class ScannerViewTest {
     }
 
     @BeforeEach
-    void setUp() {
+    void setUp(TestInfo info) {
+        List<UpstreamNetwork> above = info.getTags().contains("upstream")
+                ? List.of(new UpstreamNetwork("192.168.0.1", "192.168.0.0/24")) : List.of();
         services = SampleServices.create(SampleTime.manual(SampleTime.REFERENCE), new EventBus());
         services.signInSampleUser();
         scans = new FakeScans(services.scans());
         app = AppContext.builder(new AppPaths(home), services.events()).demo(true)
                 .accounts(services.accounts()).settings(services.settings()).scans(scans)
-                .network(services.network()).captures(services.captures()).history(services.history())
+                .network(withUpstream(services.network(), above)).captures(services.captures()).history(services.history())
                 .inventory(services.inventory()).insights(services.insights()).terminals(services.terminals())
                 .closeOnExit(services).build();
         shell = FxToolkit.call(() -> {
@@ -104,6 +113,49 @@ class ScannerViewTest {
     void tearDown() {
         FxToolkit.run(shell::dispose);
         app.close();
+    }
+
+    /** The sample network, behind another router when asked. */
+    private static NetworkInfoService withUpstream(NetworkInfoService network, List<UpstreamNetwork> above) {
+        return new NetworkInfoService() {
+            @Override
+            public NetworkContext context() {
+                return network.context();
+            }
+
+            @Override
+            public List<UpstreamNetwork> upstreamNetworks() {
+                return above;
+            }
+
+            @Override
+            public List<Neighbor> neighbors() {
+                return network.neighbors();
+            }
+
+            @Override
+            public Optional<String> vendorOf(String mac) {
+                return network.vendorOf(mac);
+            }
+
+            @Override
+            public Optional<String> serviceName(int port, TransportProtocol protocol) {
+                return network.serviceName(port, protocol);
+            }
+        };
+    }
+
+    @Test
+    @Tag("upstream")
+    void offersToScanTheNetworkAboveToo() {
+        waitUntil(() -> !banners(view.feedback()).isEmpty());
+        Banner banner = fx(() -> banners(view.feedback()).getFirst());
+        assertTrue(fx(banner::getAccessibleText).contains("192.168.0.0/24"));
+        FxToolkit.run(() -> button(banner, "Scan both").orElseThrow().fire());
+        waitUntil(() -> view.session() != null);
+        assertEquals("192.168.1.0/24, 192.168.0.0/24", fx(() -> view.session().request().targets()));
+        assertTrue(fx(() -> banners(view.feedback()).stream()
+                .noneMatch(b -> b.getAccessibleText().contains("behind another router"))), "gone while it scans");
     }
 
     private Screen stub(String id) {

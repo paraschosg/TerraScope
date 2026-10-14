@@ -2,6 +2,7 @@ package com.terrascope.ui.scan;
 
 import com.terrascope.model.net.LocalInterface;
 import com.terrascope.model.net.NetworkContext;
+import com.terrascope.model.net.UpstreamNetwork;
 import com.terrascope.scan.spec.IpRange;
 import com.terrascope.scan.spec.Ipv4;
 import com.terrascope.scan.spec.TargetSpec;
@@ -22,10 +23,11 @@ final class RemoteNetwork {
     /**
      * @param targets the scan's target text
      * @param context this computer's adapters; null when not known yet
+     * @param upstream networks above this one, which can be reached through the router
      * @return the explanation, or empty when the targets touch a local network, are public, or
      *         cannot be read
      */
-    static Optional<String> explain(String targets, NetworkContext context) {
+    static Optional<String> explain(String targets, NetworkContext context, List<UpstreamNetwork> upstream) {
         if (context == null || targets == null || targets.isBlank()) {
             return Optional.empty();
         }
@@ -53,6 +55,12 @@ final class RemoteNetwork {
                 if (r.start() <= end && r.end() >= start) {
                     return Optional.empty();
                 }
+            }
+        }
+        for (UpstreamNetwork above : upstream) {
+            TargetSpec reachable = TargetSpec.parse(above.network());
+            if (ranges.stream().anyMatch(r -> reachable.contains(r.start()) || reachable.contains(r.end()))) {
+                return Optional.empty();
             }
         }
         LocalInterface main = local.stream().filter(LocalInterface::carriesDefaultRoute).findFirst()

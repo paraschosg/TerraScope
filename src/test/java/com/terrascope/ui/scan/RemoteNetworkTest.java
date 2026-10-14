@@ -18,18 +18,21 @@ class RemoteNetworkTest {
 
     @Test
     void explainsAPrivateNetworkThisComputerIsNotOn() {
-        String text = RemoteNetwork.explain("192.168.68.0/24", HOME).orElseThrow();
+        String text = RemoteNetwork.explain("192.168.68.0/24", HOME, List.of()).orElseThrow();
         assertTrue(text.contains("192.168.1.201 on WiFi"), text);
         assertTrue(text.contains("192.168.1.1"), text);
     }
 
     @Test
     void saysNothingForLocalOrPublicTargetsOrWithoutContext() {
-        assertTrue(RemoteNetwork.explain("192.168.1.0/24", HOME).isEmpty());
-        assertTrue(RemoteNetwork.explain("192.168.1.50", HOME).isEmpty());
-        assertTrue(RemoteNetwork.explain("192.168.56.0/24", HOME).isEmpty(), "another adapter's network is local");
-        assertTrue(RemoteNetwork.explain("8.8.8.8", HOME).isEmpty());
-        assertTrue(RemoteNetwork.explain("192.168.68.0/24", null).isEmpty());
-        assertTrue(RemoteNetwork.explain("not a target!!", HOME).isEmpty());
+        assertTrue(RemoteNetwork.explain("192.168.1.0/24", HOME, List.of()).isEmpty());
+        assertTrue(RemoteNetwork.explain("192.168.1.50", HOME, List.of()).isEmpty());
+        assertTrue(RemoteNetwork.explain("192.168.56.0/24", HOME, List.of()).isEmpty(), "another adapter's network is local");
+        assertTrue(RemoteNetwork.explain("8.8.8.8", HOME, List.of()).isEmpty());
+        assertTrue(RemoteNetwork.explain("192.168.68.0/24", null, List.of()).isEmpty());
+        assertTrue(RemoteNetwork.explain("not a target!!", HOME, List.of()).isEmpty());
+        assertTrue(RemoteNetwork.explain("192.168.68.0/24", HOME,
+                List.of(new com.terrascope.model.net.UpstreamNetwork("192.168.68.1", "192.168.68.0/24"))).isEmpty(),
+                "an upstream network can be reached, so an empty scan has another cause");
     }
 }

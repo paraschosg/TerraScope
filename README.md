@@ -464,6 +464,11 @@ the mesh system to access point (bridge) mode in its app, or join its Wi-Fi and 
 gives you. Scanning its addresses (say `192.168.68.0/24`) from the main router's network finds
 nothing, and TerraScope says why.
 
+When this computer is joined to such a mesh system, the Scanner notices that its router sits behind
+another one (a short trace towards the internet, looking for private routers after the first) and
+offers **Scan both**: your own network and the one above it, in one scan. Devices on the network
+above answer through your router, so they show without MAC addresses and vendors.
+
 **"Nmap is not installed" / "Nmap was not found".** Install Nmap from nmap.org, or enter the path
 of `nmap.exe` in *Account & Settings > Engines*. TerraScope looks in the Program Files folders and
 on the `PATH`. The built-in engine works without Nmap.

@@ -13,6 +13,7 @@ import com.terrascope.fx3d.ScanProgressScene;
 import com.terrascope.model.Availability;
 import com.terrascope.model.inventory.Device;
 import com.terrascope.model.net.NetworkContext;
+import com.terrascope.model.net.UpstreamNetwork;
 import com.terrascope.model.scan.Host;
 import com.terrascope.model.scan.ScanDiff;
 import com.terrascope.model.scan.ScanEngineKind;
@@ -118,6 +119,8 @@ public final class ScannerView implements View, CommandTarget {
     private final PauseTransition textLater = new PauseTransition(javafx.util.Duration.seconds(1));
     private final Set<String> dismissed = new HashSet<>();
     private NetworkContext networkContext;
+    /** Networks above this one (behind a mesh system or second router), found in the background. */
+    private List<UpstreamNetwork> upstream = List.of();
     private List<String> planWarnings = List.of();
 
     private ScanSession session;
@@ -387,6 +390,10 @@ public final class ScannerView implements View, CommandTarget {
         work.run(() -> app.network().context(), context -> {
             networkContext = context;
             Optional.ofNullable(context.suggestedTarget()).ifPresent(form::suggestTarget);
+            work.run(() -> app.network().upstreamNetworks(), found -> {
+                upstream = found;
+                refreshFeedback();
+            }, problem -> { });
             if (session == null) {
                 showReady();
             }
@@ -1074,8 +1081,41 @@ public final class ScannerView implements View, CommandTarget {
                 banners.add(failure);
             }
         }
+        Banner above = upstreamBanner(current);
+        if (above != null) {
+            banners.add(above);
+        }
         feedback.getChildren().setAll(banners);
         ScanForm.show(feedback, !banners.isEmpty());
+    }
+
+    /**
+     * Offers to scan the networks above this one too, while the target does not name them yet.
+     * Devices there answer through the router, so they are found without MAC addresses.
+     */
+    private Banner upstreamBanner(ScanSession current) {
+        if (upstream.isEmpty() || dismissed.contains("upstream") || current != null && current.running()) {
+            return null;
+        }
+        String target = form.target().getText();
+        List<String> missing = upstream.stream().map(UpstreamNetwork::network)
+                .filter(network -> !target.contains(network)).toList();
+        if (missing.isEmpty()) {
+            return null;
+        }
+        UpstreamNetwork first = upstream.getFirst();
+        Banner banner = new Banner(Tone.INFO, "This network sits behind another router",
+                "Your router is connected to " + first.router() + ", which runs " + String.join(", ", missing)
+                        + ". Devices there can be scanned from here too; they show without MAC addresses or "
+                        + "vendors, because those are only visible on the network this computer is on.");
+        banner.setAction("Scan both", () -> {
+            String base = target.isBlank() && networkContext != null && networkContext.suggestedTarget() != null
+                    ? networkContext.suggestedTarget() : target.trim();
+            form.target().setText(base.isEmpty() ? String.join(", ", missing) : base + ", " + String.join(", ", missing));
+            startScan();
+        });
+        banner.setClosable(() -> dismiss("upstream"));
+        return banner;
     }
 
     private Banner failureBanner(ScanSession current) {
@@ -1169,7 +1209,7 @@ public final class ScannerView implements View, CommandTarget {
                 detail.showState(failed);
             } else {
                 detail.showState(new EmptyState(Icon.SEARCH, "No device answered",
-                        RemoteNetwork.explain(session.request().targets(), networkContext).orElse(
+                        RemoteNetwork.explain(session.request().targets(), networkContext, upstream).orElse(
                                 "Check the target. Devices that block every probe stay hidden; in Custom, turn Find "
                                         + "devices first off to probe every address.")));
             }

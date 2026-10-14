@@ -2,6 +2,7 @@ package com.terrascope.scan.net;
 
 import com.terrascope.model.net.Neighbor;
 import com.terrascope.model.net.NetworkContext;
+import com.terrascope.model.net.UpstreamNetwork;
 import com.terrascope.model.scan.TransportProtocol;
 import com.terrascope.scan.data.ReferenceData;
 import com.terrascope.scan.spec.Ipv4;
@@ -67,6 +68,12 @@ public final class SystemNetworkInfoService implements NetworkInfoService, Local
     @Override
     public LocalNetworkReader.Snapshot configuration() {
         return configurationReader.get();
+    }
+
+    @Override
+    public List<UpstreamNetwork> upstreamNetworks() {
+        NetworkContext context = context();
+        return UpstreamNetworks.read(context.defaultGateway(), context.interfaces());
     }
 
     @Override
