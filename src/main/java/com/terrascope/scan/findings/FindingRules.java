@@ -137,6 +137,7 @@ public final class FindingRules {
             }
         }
         checkPlainHttpOnGateway(host, port, findings);
+        checkHttpLoginInClear(host, port, findings);
         checkSsh(host, port, findings);
         checkTls(host, port, now, findings);
     }
@@ -217,6 +218,36 @@ public final class FindingRules {
                 port, detail,
                 "A password typed into it crosses the network unencrypted. Use the router's HTTPS address if it"
                         + " has one, and sign in only from a connection you trust."));
+    }
+
+    /**
+     * A device that challenges for a password on an unencrypted page: the credentials cross the
+     * network readable. HTTP Basic puts them in (only Base64-wrapped) clear; Digest hides the
+     * password but still travels without encryption. Only plain HTTP, never over TLS.
+     */
+    private static void checkHttpLoginInClear(Host host, PortResult port, List<Finding> findings) {
+        ServiceInfo service = port.service();
+        if (service == null || !"http".equals(service.name())) {
+            return;
+        }
+        String challenge = service.attributes().get(HttpParser.AUTH);
+        if (challenge == null || challenge.isBlank()) {
+            return;
+        }
+        String scheme = challenge.split("\s+", 2)[0].toLowerCase(Locale.ROOT);
+        boolean basic = scheme.equals("basic");
+        if (!basic && !scheme.equals("digest")) {
+            return;
+        }
+        String where = host.gateway() ? "your router" : "this device";
+        findings.add(onPort(basic ? Severity.HIGH : Severity.MEDIUM,
+                basic ? "http-basic-plain" : "http-digest-plain",
+                "A password is asked for over an unencrypted page", host, port,
+                port.label() + " on " + where + " asked for a sign-in (" + (basic ? "HTTP Basic" : "HTTP Digest")
+                        + ") on a plain HTTP connection"
+                        + (basic ? ". Basic sends the name and password in clear, only wrapped in Base64." : "."),
+                "Sign in only over HTTPS. Use the device's encrypted address if it has one, or reach it through a"
+                        + " VPN; anyone watching the network can read a password typed into a plain HTTP page."));
     }
 
     private static void checkSsh(Host host, PortResult port, List<Finding> findings) {

@@ -17,6 +17,8 @@ public final class HttpParser {
     public static final String SERVER = "http.server";
     public static final String TITLE = "http.title";
     public static final String LOCATION = "http.location";
+    /** The {@code WWW-Authenticate} challenge, e.g. "Basic realm=...". */
+    public static final String AUTH = "http.auth";
 
     private static final Pattern STATUS_LINE = Pattern.compile("^HTTP/(\\d(?:\\.\\d)?)\\s+(\\d{3})(?:\\s+(.*))?$");
     private static final Pattern TITLE_ELEMENT =
@@ -95,7 +97,7 @@ public final class HttpParser {
             switch (lines[i].substring(0, colon).trim().toLowerCase(Locale.ROOT)) {
                 case "server" -> attributes.put(SERVER, value);
                 case "x-powered-by" -> attributes.put("http.powered-by", value);
-                case "www-authenticate" -> attributes.put("http.auth", value);
+                case "www-authenticate" -> attributes.put(AUTH, value);
                 case "location" -> attributes.put(LOCATION, value);
                 case "content-type" -> attributes.put("http.content-type", value);
                 default -> {

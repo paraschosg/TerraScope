@@ -135,6 +135,29 @@ class FindingRulesTest {
     }
 
     @Test
+    void passwordAskedForOverPlainHttp() {
+        PortResult basic = open(8080, http(Map.of(HttpParser.STATUS, "401",
+                HttpParser.AUTH, "Basic realm=\"NETGEAR\"")));
+        List<Finding> found = FindingRules.evaluate(List.of(host(false, basic)), NOW);
+        assertEquals(List.of("http-basic-plain"), found.stream().map(Finding::code).toList());
+        assertEquals(Severity.HIGH, found.getFirst().severity());
+
+        PortResult digest = open(80, http(Map.of(HttpParser.STATUS, "401",
+                HttpParser.AUTH, "Digest realm=\"cam\", nonce=\"abc\"")));
+        List<Finding> digestFound = FindingRules.evaluate(List.of(host(false, digest)), NOW);
+        assertEquals(List.of("http-digest-plain"), digestFound.stream().map(Finding::code).toList());
+        assertEquals(Severity.MEDIUM, digestFound.getFirst().severity());
+
+        TlsInfo current = tls("TLSv1.3", NOW.plus(Duration.ofDays(300)), false);
+        assertEquals(List.of(), codes(host(false, open(443,
+                https(current, Map.of(HttpParser.STATUS, "401", HttpParser.AUTH, "Basic realm=\"x\""))))),
+                "over HTTPS the password is protected");
+        assertEquals(List.of(), codes(host(false, open(80,
+                http(Map.of(HttpParser.STATUS, "200", HttpParser.TITLE, "Welcome"))))),
+                "a page that asks for nothing is fine");
+    }
+
+    @Test
     void plainWebAdminOnTheGateway() {
         PortResult web = open(80, http(Map.of(HttpParser.STATUS, "200", HttpParser.TITLE, "Router login")));
         List<Finding> onGateway = FindingRules.evaluate(List.of(host(true, web)), NOW);
