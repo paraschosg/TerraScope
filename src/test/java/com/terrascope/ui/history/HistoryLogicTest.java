@@ -83,9 +83,9 @@ class HistoryLogicTest {
         String csv = Csv.devices(List.of(nas));
         String[] lines = csv.split("\r\n");
         assertEquals(2, lines.length);
-        assertTrue(lines[0].startsWith("name,address,mac"));
-        assertEquals("NAS,192.168.1.10,00:11:32:C4:8A:2F,\"Synology, Inc.\",diskstation.lan,NAS,Online,22 443,"
-                + "2026-09-30T08:00:00Z,2026-09-30T08:00:00Z,13,false,\"Backups, nightly\"", lines[1]);
+        assertTrue(lines[0].startsWith("name,type,address,mac"));
+        assertEquals("NAS,Network storage,192.168.1.10,00:11:32:C4:8A:2F,\"Synology, Inc.\",diskstation.lan,NAS,"
+                + "Online,22 443,2026-09-30T08:00:00Z,2026-09-30T08:00:00Z,13,false,\"Backups, nightly\"", lines[1]);
         ScanRecord scan = new ScanRecord(4, "job", T, Duration.ofSeconds(176), "192.168.1.0/24, 10.0.0.1", "Standard",
                 ScanEngineKind.BUILT_IN, ScanState.COMPLETED, 26, 66, 20);
         assertTrue(Csv.scans(List.of(scan)).contains("4,2026-09-30T08:00:00Z,176,\"192.168.1.0/24, 10.0.0.1\",Standard,Built-in,completed,26,66,20"));

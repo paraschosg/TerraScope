@@ -21,10 +21,11 @@ public final class Csv {
 
     public static String devices(List<Device> devices) {
         StringBuilder out = new StringBuilder();
-        line(out, List.of("name", "address", "mac", "vendor", "hostname", "label", "status", "open_ports",
+        line(out, List.of("name", "type", "address", "mac", "vendor", "hostname", "label", "status", "open_ports",
                 "first_seen", "last_seen", "times_seen", "gateway", "notes"));
         for (Device d : devices) {
-            line(out, List.of(d.displayName(), d.address(), text(d.mac()), text(d.vendor()), text(d.hostname()),
+            line(out, List.of(d.displayName(), d.type().known() ? d.type().label() : "", d.address(), text(d.mac()),
+                    text(d.vendor()), text(d.hostname()),
                     text(d.label()), DeviceStatus.word(d),
                     d.openPorts().stream().map(String::valueOf).collect(Collectors.joining(" ")),
                     time(d.firstSeen()), time(d.lastSeen()), String.valueOf(d.timesSeen()), String.valueOf(d.gateway()),

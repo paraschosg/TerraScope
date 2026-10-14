@@ -22,8 +22,9 @@ TerraScope is a Windows desktop app for looking at networks you are responsible 
   network use, live performance charts, and an analysis that points out what stands out (load that
   lasts, memory that keeps growing, programs in temporary folders, programs open to the network);
 - an **embedded PowerShell** terminal in tabs, with quick commands;
-- **local accounts** that remember what the tools found (history, device inventory, dashboard with
-  a network weather report and an activity heatmap);
+- **local accounts** that remember what the tools found (history, a device inventory that guesses each
+  device's kind — camera, printer, phone, smart speaker, NAS … — the dashboard with a network weather
+  report and an activity heatmap);
 - a **traffic flows** view of a capture: which devices used which services to reach where, as a Sankey diagram;
 - **3D views**: the network map, the scan radar, the traffic view, the signal map and the sign-in globe.
 
@@ -106,6 +107,11 @@ makers, the Wi-Fi generation and, when the access point announces it, how many d
 how busy its channel is. A chart shows how crowded each channel of a band is, where your own
 network sits and which channel is least crowded; a 3D signal map shows the networks around this
 computer by signal strength. Weak protection (open, WEP, WPA/TKIP) comes with plain advice.
+
+It also watches for the sign of an **evil twin**: when the radios heard under one network name do not
+agree on protection — one offering an open or weaker connection while another is properly protected.
+That is what a rogue access point set up to impersonate a trusted network looks like (and also a
+misconfigured extender), so the network is flagged with advice to trust only the protected radio.
 
 **What it does not do.** It is a passive survey. TerraScope reads the list of networks Windows
 already keeps from the beacons access points broadcast. It never connects to these networks, never

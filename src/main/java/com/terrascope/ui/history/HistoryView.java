@@ -439,6 +439,7 @@ public final class HistoryView implements View, CommandTarget {
         deviceTable.setAccessibleText("Devices");
         deviceTable.getColumns().setAll(List.of(
                 highlighted("Device", Device::displayName, 0, 220),
+                Tables.text("Type", d -> d.type().known() ? d.type().label() : "—", 150),
                 highlighted("Address", Device::address, 15, 0),
                 highlighted("MAC", d -> d.mac() == null ? "—" : Formats.mac(d.mac()), 17, 0),
                 highlighted("Vendor", d -> d.vendor() == null ? "—" : d.vendor(), 0, 180),

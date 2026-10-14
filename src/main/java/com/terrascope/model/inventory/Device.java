@@ -43,6 +43,11 @@ public record Device(
         notes = notes == null ? "" : notes;
     }
 
+    /** A guess at the kind of device, from what scans already saw. {@link DeviceType#UNKNOWN} when unclear. */
+    public DeviceType type() {
+        return DeviceClassifier.classify(this);
+    }
+
     /** The best human name: label, else hostname, else vendor and address, else the address. */
     public String displayName() {
         if (label != null && !label.isBlank()) {

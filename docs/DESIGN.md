@@ -471,13 +471,15 @@ recorded" (lock) or "Commands are recorded to your account" (eye). Quick command
 | [Scans|Captures|*Devices*] [ Search name, address, MAC ] |
 | 31 devices, 3 new, 4 offline                  [Export v] |
 +----------------------------------------+-----------------+
-| DEVICE   ADDRESS      SEEN   STATUS    | desk-pc.lan   x |
+| DEVICE   TYPE     ADDRESS   SEEN STATUS| desk-pc.lan   x |
 | | desk-pc 192.168.1.42 now   (*) Online| FIRST SEEN      |
 |   -       192.168.1.77 09:14 <> New    | TIMELINE        |
 |   printer 192.168.1.30 22 Sep ( ) Offline| [Rename] [Show on map]
 ```
 
-Search matches are set in Semibold, not coloured.
+Search matches are set in Semibold, not coloured. The Type column is a guess (`DeviceClassifier`) from
+vendor, name, open ports and OS guess — camera, printer, phone, smart speaker, NAS, router, …; a dash
+when unclear. Also in the CSV export.
 
 **F8. Account & Settings** — padding 0; categories 232 (navigation selection); form column max 640, padding 32.
 
