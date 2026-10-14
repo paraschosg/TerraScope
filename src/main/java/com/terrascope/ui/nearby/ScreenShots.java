@@ -56,6 +56,25 @@ public final class ScreenShots {
                 c.pause(Duration.ofMillis(500));
             }
         });
+        Shots.register("nearby-eviltwin", 1440, 900, new Shot() {
+            public Node build(ShotContext c) {
+                return ShotSupport.shell(c, ViewIds.NEARBY).node();
+            }
+
+            public void prepare(ShotContext c) {
+                waitLoaded(c);
+                c.fx(() -> {
+                    NearbyView view = view(c);
+                    String id = view.model().entries().stream()
+                            .filter(e -> e.network().ssid().equals("Vodafone-A1B2"))
+                            .findFirst().orElseThrow().id();
+                    view.toggleExpanded(id);
+                    view.select(id);
+                    return null;
+                });
+                c.pause(Duration.ofMillis(500));
+            }
+        });
         Shots.register("nearby-signal", 1440, 900, new Shot() {
             public Node build(ShotContext c) {
                 return ShotSupport.shell(c, ViewIds.NEARBY).node();

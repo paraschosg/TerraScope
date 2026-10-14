@@ -38,6 +38,9 @@ public final class SampleWireless implements WirelessService {
                     WifiSecurity.WPA2_WPA3, false, 3, 41, false),
             new Radio("Vodafone-A1B2", "d4:6e:0e:31:aa:10", "TP-Link", -63, WifiBand.GHZ_2_4, 1, 20, "802.11n",
                     WifiSecurity.WPA2, false, 4, 38, false),
+            // A rogue radio advertising the same name with no password: an "evil twin" lure.
+            new Radio("Vodafone-A1B2", "de:ad:be:ef:13:37", "Espressif", -58, WifiBand.GHZ_2_4, 1, 20, "802.11n",
+                    WifiSecurity.OPEN, false, 0, 71, false),
             new Radio("COSMOTE-58F1", "f8:d1:11:5e:21:7c", "ZTE", -67, WifiBand.GHZ_2_4, 11, 40, "802.11n",
                     WifiSecurity.WPA2, false, -1, -1, false),
             new Radio("COSMOTE-58F1", "f8:d1:11:5e:21:7d", "ZTE", -71, WifiBand.GHZ_5, 44, 80, "802.11ac",
