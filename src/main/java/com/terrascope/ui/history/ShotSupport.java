@@ -51,7 +51,8 @@ public final class ShotSupport {
                 .wireless(app.wireless())
                 .webReviews(app.webReviews())
                 .systemInfo(app.systemInfo())
-                .processes(app.processes());
+                .processes(app.processes())
+                .ids(app.ids());
         MainShell shell = new MainShell(change.apply(builder).build(), c.clock(), Screen.ALL);
         last = shell;
         c.onClose(shell::dispose);

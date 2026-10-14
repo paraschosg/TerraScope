@@ -1,0 +1,15 @@
+/* Intrusion detection. Tokens only. */
+.ts-ids { -fx-background-color: -ts-bg; }
+.ts-ids-note { -fx-background-radius: 0; -fx-border-width: 0 0 1 0; -fx-border-radius: 0; }
+.ts-banner.ts-ids-note { -fx-padding: 6 16 6 16; }
+.ts-ids-tiles { -fx-padding: 16 16 0 16; }
+.ts-ids-filters { -fx-padding: 12 16 12 16; }
+.ts-ids-table { -fx-border-color: -ts-border; -fx-border-width: 1 0 0 0; }
+.ts-ids-detail-scroll, .ts-ids-detail-scroll > .viewport { -fx-background-color: -ts-surface; -fx-background-insets: 0; -fx-padding: 0; }
+.ts-ids-detail { -fx-padding: 16; }
+.ts-ids-evidence {
+  -fx-background-color: -ts-sunken; -fx-background-radius: 4; -fx-border-color: -ts-border; -fx-border-radius: 4;
+  -fx-padding: 8 10 8 10; -fx-font-size: 12px;
+}
+.ts-ids-rules-scroll, .ts-ids-rules-scroll > .viewport { -fx-background-color: -ts-bg; -fx-background-insets: 0; -fx-padding: 0; }
+.ts-ids-rules { -fx-padding: 16 24 24 24; -fx-max-width: 980; }

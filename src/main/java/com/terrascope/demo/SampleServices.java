@@ -55,6 +55,7 @@ public final class SampleServices implements AutoCloseable {
     private final SampleWebReviewService webReviews;
     private final SampleSystemInfo systemInfo;
     private final SampleProcesses processes;
+    private final SampleIds ids;
 
     private SampleServices(SampleTime time, EventBus events) {
         this.time = Objects.requireNonNull(time);
@@ -77,6 +78,7 @@ public final class SampleServices implements AutoCloseable {
         this.webReviews = new SampleWebReviewService(events, time);
         this.systemInfo = new SampleSystemInfo(time);
         this.processes = new SampleProcesses(time);
+        this.ids = new SampleIds(time);
     }
 
     /** Builds the sample services on {@code events}; nobody is signed in. */
@@ -115,6 +117,7 @@ public final class SampleServices implements AutoCloseable {
                 .webReviews(webReviews)
                 .systemInfo(systemInfo)
                 .processes(processes)
+                .ids(ids)
                 .closeOnExit(this)
                 .build();
     }
@@ -186,6 +189,7 @@ public final class SampleServices implements AutoCloseable {
     /** Stops every simulation and releases the sample terminals. Idempotent. */
     @Override
     public void close() {
+        ids.close();
         terminals.close();
         captures.close();
         scans.close();

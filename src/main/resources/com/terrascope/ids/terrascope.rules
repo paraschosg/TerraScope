@@ -1,0 +1,41 @@
+# TerraScope's own detection rules (Suricata syntax), for home and small-office networks.
+# They look for weak spots and warning signs, not for specific malware: passwords crossing the network
+# in plain text, old protocols, services exposed to the internet, mining, and a harmless test file.
+# Signature ids 8000001 and up. Import more rules (e.g. Emerging Threats Open) on the Rules tab.
+
+# --- A safe way to test: download the EICAR test file over plain HTTP (it is not a virus) ---
+alert tcp any any -> any any (msg:"TerraScope test: the EICAR anti-virus test file crossed the network"; content:"X5O!P%@AP[4\\PZX54(P^)7CC)7}$EICAR-STANDARD-ANTIVIRUS-TEST-FILE!"; classtype:misc-activity; priority:3; sid:8000001; rev:1;)
+
+# --- Passwords in plain text ---
+alert tcp $HOME_NET any -> any 21 (msg:"Password sent in plain text (FTP)"; flow:to_server,established; content:"PASS "; depth:5; nocase; classtype:policy-violation; priority:2; sid:8000010; rev:1;)
+alert tcp $HOME_NET any -> any 110 (msg:"Password sent in plain text (POP3 mail)"; flow:to_server,established; content:"PASS "; depth:5; nocase; classtype:policy-violation; priority:2; sid:8000011; rev:1;)
+alert tcp $HOME_NET any -> any 143 (msg:"Password sent in plain text (IMAP mail)"; flow:to_server,established; content:" LOGIN "; nocase; depth:24; classtype:policy-violation; priority:2; sid:8000012; rev:1;)
+alert tcp $HOME_NET any -> any [25,587] (msg:"Password sent in plain text (SMTP mail)"; flow:to_server,established; content:"AUTH "; depth:5; nocase; pcre:"/^AUTH\s+(PLAIN|LOGIN)/i"; classtype:policy-violation; priority:2; sid:8000013; rev:1;)
+alert http $HOME_NET any -> any any (msg:"Password sent in plain text (HTTP Basic authentication)"; flow:to_server; http.header; content:"Authorization|3a| Basic "; nocase; classtype:policy-violation; priority:2; sid:8000014; rev:1;)
+alert http $HOME_NET any -> any any (msg:"Password sent in plain text (web form over HTTP)"; flow:to_server; http.method; content:"POST"; pkt_data; content:"password="; nocase; classtype:policy-violation; priority:2; sid:8000015; rev:1;)
+alert tcp $HOME_NET any -> any 23 (msg:"Telnet session: everything, passwords included, travels in plain text"; flow:to_server; flags:S; threshold:type limit, track by_src, count 1, seconds 3600; classtype:policy-violation; priority:2; sid:8000016; rev:1;)
+alert udp $HOME_NET any -> any 161 (msg:"SNMP with the default 'public' community"; content:"public"; depth:20; threshold:type limit, track by_dst, count 1, seconds 3600; classtype:policy-violation; priority:3; sid:8000017; rev:1;)
+
+# --- Old or weak protocols ---
+alert tcp any any -> any 445 (msg:"Old SMBv1 file sharing in use"; flow:to_server,established; content:"|FF|SMB|72|"; offset:4; depth:5; threshold:type limit, track by_dst, count 1, seconds 3600; classtype:policy-violation; priority:2; sid:8000020; rev:1;)
+alert tcp $HOME_NET any -> any any (msg:"Connection offered only TLS 1.0 (outdated encryption)"; flow:to_server; content:"|16 03|"; depth:2; content:"|01|"; offset:5; depth:1; content:"|03 01|"; offset:9; depth:2; threshold:type limit, track by_dst, count 1, seconds 3600; classtype:policy-violation; priority:3; sid:8000021; rev:1;)
+alert udp $HOME_NET any -> any 5355 (msg:"LLMNR name lookups (can be abused to capture Windows passwords on the network)"; threshold:type limit, track by_src, count 1, seconds 86400; classtype:protocol-command-decode; priority:3; sid:8000022; rev:1;)
+alert udp $HOME_NET any -> any 69 (msg:"TFTP file transfer (no authentication, no encryption)"; threshold:type limit, track by_src, count 1, seconds 3600; classtype:policy-violation; priority:3; sid:8000023; rev:1;)
+
+# --- Services reached from the internet ---
+alert tcp $EXTERNAL_NET any -> $HOME_NET 3389 (msg:"Remote Desktop connection from the internet"; flow:to_server; flags:S; classtype:attempted-admin; priority:1; sid:8000030; rev:1;)
+alert tcp $EXTERNAL_NET any -> $HOME_NET [139,445] (msg:"Windows file sharing reached from the internet"; flow:to_server; flags:S; classtype:attempted-admin; priority:1; sid:8000031; rev:1;)
+alert tcp $EXTERNAL_NET any -> $HOME_NET [22,23,2323] (msg:"SSH or Telnet login attempt from the internet"; flow:to_server; flags:S; threshold:type limit, track by_src, count 1, seconds 600; classtype:attempted-admin; priority:2; sid:8000032; rev:1;)
+alert tcp $EXTERNAL_NET any -> $HOME_NET [5900,5800] (msg:"VNC remote control reached from the internet"; flow:to_server; flags:S; classtype:attempted-admin; priority:1; sid:8000033; rev:1;)
+
+# --- Things worth knowing ---
+alert http $HOME_NET any -> $HOME_NET any (msg:"A program asked the router to open a port (UPnP)"; flow:to_server; content:"AddPortMapping"; nocase; classtype:policy-violation; priority:3; sid:8000040; rev:1;)
+alert http any any -> $HOME_NET any (msg:"Windows program downloaded over plain HTTP"; flow:to_client; file_data; content:"MZ"; depth:2; content:"This program cannot be run in DOS mode"; distance:0; within:200; classtype:policy-violation; priority:2; sid:8000041; rev:1;)
+alert http $HOME_NET any -> any any (msg:"PowerShell downloaded something over plain HTTP"; flow:to_server; http.user_agent; content:"WindowsPowerShell"; nocase; classtype:policy-violation; priority:2; sid:8000042; rev:1;)
+alert dns $HOME_NET any -> any any (msg:"Lookup of a dynamic-DNS name (often legitimate, also used by malware)"; dns.query; pcre:"/\.(duckdns\.org|no-ip\.(biz|info|org)|ddns\.net|hopto\.org|zapto\.org|sytes\.net|dynu\.net)$/"; threshold:type limit, track by_src, count 1, seconds 3600; classtype:bad-unknown; priority:3; sid:8000043; rev:1;)
+alert http $HOME_NET any -> any any (msg:"Device asked a 'what is my IP' service"; flow:to_server; http.host; pcre:"/^(api\.ipify\.org|ifconfig\.me|icanhazip\.com|checkip\.amazonaws\.com|ipinfo\.io)$/"; threshold:type limit, track by_src, count 1, seconds 3600; classtype:external-ip-check; priority:3; sid:8000044; rev:1;)
+
+# --- Mining and old botnets ---
+alert tcp $HOME_NET any -> any any (msg:"Cryptocurrency mining traffic (Stratum protocol)"; flow:to_server,established; content:"\"method\""; content:"mining.subscribe"; nocase; distance:0; within:40; classtype:coin-mining; priority:1; sid:8000050; rev:1;)
+alert tcp $HOME_NET any -> any any (msg:"Cryptocurrency mining login (Stratum protocol)"; flow:to_server,established; content:"\"method\""; content:"login"; distance:0; within:16; content:"\"agent\""; nocase; classtype:coin-mining; priority:1; sid:8000051; rev:1;)
+alert tcp $HOME_NET any -> any [6660:6669,7000] (msg:"IRC chat connection (also used to control old botnets)"; flow:to_server,established; content:"NICK "; depth:5; threshold:type limit, track by_src, count 1, seconds 3600; classtype:misc-activity; priority:2; sid:8000052; rev:1;)

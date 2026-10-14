@@ -4,6 +4,7 @@ import com.terrascope.model.account.Session;
 import com.terrascope.service.AccountService;
 import com.terrascope.service.CaptureService;
 import com.terrascope.service.HistoryService;
+import com.terrascope.service.IdsService;
 import com.terrascope.service.InsightsService;
 import com.terrascope.service.InventoryService;
 import com.terrascope.service.NetworkInfoService;
@@ -43,6 +44,7 @@ public final class AppContext implements AutoCloseable {
     private final WebReviewService webReviews;
     private final SystemInfoService systemInfo;
     private final ProcessService processes;
+    private final IdsService ids;
     private final List<AutoCloseable> resources;
 
     private AppContext(Builder builder) {
@@ -62,6 +64,7 @@ public final class AppContext implements AutoCloseable {
         this.webReviews = builder.webReviews == null ? WebReviewService.absent() : builder.webReviews;
         this.systemInfo = builder.systemInfo == null ? SystemInfoService.absent() : builder.systemInfo;
         this.processes = builder.processes == null ? ProcessService.absent() : builder.processes;
+        this.ids = builder.ids == null ? IdsService.absent() : builder.ids;
         this.resources = List.copyOf(builder.resources);
     }
 
@@ -138,6 +141,11 @@ public final class AppContext implements AutoCloseable {
         return processes;
     }
 
+    /** The home intrusion detection system; never available when the context was built without it. */
+    public IdsService ids() {
+        return ids;
+    }
+
     /** The signed-in session, if any. */
     public Optional<Session> session() {
         return accounts.current();
@@ -173,6 +181,7 @@ public final class AppContext implements AutoCloseable {
         private WebReviewService webReviews;
         private SystemInfoService systemInfo;
         private ProcessService processes;
+        private IdsService ids;
         private final List<AutoCloseable> resources = new ArrayList<>();
 
         private Builder(AppPaths paths, EventBus events) {
@@ -251,6 +260,12 @@ public final class AppContext implements AutoCloseable {
         /** Optional: without it {@link AppContext#processes()} is never available. */
         public Builder processes(ProcessService value) {
             this.processes = value;
+            return this;
+        }
+
+        /** Optional: without it {@link AppContext#ids()} is never available. */
+        public Builder ids(IdsService value) {
+            this.ids = value;
             return this;
         }
 

@@ -299,6 +299,7 @@ public final class Packets implements PacketStore, AutoCloseable {
         return chunks[index >>> CHUNK_BITS];
     }
 
+    @Override
     public long timestampNanos(int index) {
         return readable(index).time[index & CHUNK_MASK];
     }

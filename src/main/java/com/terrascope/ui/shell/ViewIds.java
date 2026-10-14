@@ -6,6 +6,7 @@ public final class ViewIds {
     public static final String DASHBOARD = "dashboard";
     public static final String SCANNER = "scanner";
     public static final String CAPTURE = "capture";
+    public static final String IDS = "ids";
     public static final String TOPOLOGY = "topology";
     public static final String NEARBY = "nearby";
     public static final String WEB = "web";

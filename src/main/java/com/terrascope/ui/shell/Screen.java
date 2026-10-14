@@ -4,6 +4,7 @@ import com.terrascope.ui.account.AccountView;
 import com.terrascope.ui.capture.CaptureView;
 import com.terrascope.ui.dashboard.DashboardView;
 import com.terrascope.ui.history.HistoryView;
+import com.terrascope.ui.ids.IdsView;
 import com.terrascope.ui.kit.Icon;
 import com.terrascope.ui.nearby.NearbyView;
 import com.terrascope.ui.scan.ScannerView;
@@ -36,6 +37,7 @@ public record Screen(String id, String label, Icon icon, Function<UiContext, Vie
             new Screen(ViewIds.DASHBOARD, "Dashboard", Icon.GRID, DashboardView::new),
             new Screen(ViewIds.SCANNER, "Scanner", Icon.CROSSHAIR, ScannerView::new),
             new Screen(ViewIds.CAPTURE, "Capture", Icon.ACTIVITY, CaptureView::new),
+            new Screen(ViewIds.IDS, "Intrusion detection", Icon.SHIELD, IdsView::new),
             new Screen(ViewIds.TOPOLOGY, "Topology", Icon.SHARE_2, TopologyView::new),
             new Screen(ViewIds.NEARBY, "Nearby networks", Icon.WIFI, NearbyView::new),
             new Screen(ViewIds.WEB, "Web check", Icon.GLOBE, WebCheckView::new),

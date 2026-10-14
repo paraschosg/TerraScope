@@ -2,6 +2,9 @@
 
 TerraScope is a Windows desktop app for looking at networks you are responsible for. It combines:
 
+- a **home intrusion detection system** (like Suricata): Suricata-compatible rules, including
+  imported Emerging Threats Open rules, plus detectors for ARP spoofing, rogue DHCP servers,
+  port scans, malware-style beaconing and DNS tunnelling, with passwords masked in the evidence;
 - a **network scanner** (like Nmap): which devices answer, which ports are open, what runs on
   them, with findings such as "Telnet is open" or "Certificate has expired". It has its own
   built-in engine and can also drive an installed Nmap;
@@ -37,6 +40,7 @@ Rendered by the snapshot tool from the built-in sample data (no real network).
 | ![Terminal](docs/screenshots/terminal.png) Terminal | ![Sign in](docs/screenshots/sign-in.png) Sign in |
 | ![Nearby networks](docs/screenshots/nearby.png) Nearby networks | ![System](docs/screenshots/system.png) System |
 | ![Processes](docs/screenshots/processes.png) Processes | ![Performance](docs/screenshots/performance.png) Processes, performance |
+| ![Intrusion detection](docs/screenshots/ids.png) Intrusion detection | |
 
 ## Requirements
 
@@ -266,6 +270,51 @@ and the Nmap engine needs Nmap; everything else works anywhere. The build needs 
 not code-signed, so Windows SmartScreen or Smart App Control may ask before the first start
 ("More info" > "Run anyway"). The `README.txt` in the folder says the same for whoever uses the stick.
 
+## Intrusion detection
+
+*Intrusion detection* (sidebar, after Capture) is a home IDS. It watches an adapter (or inspects a
+saved `.pcap`/`.pcapng` file) and raises alerts from two sources:
+
+- **Rules** in Suricata's format: TerraScope's own 25 (below) and any rule files you import, such as
+  the free [Emerging Threats Open](https://rules.emergingthreats.net) set (`emerging-all.rules` for
+  Suricata, in the "open" folder). TerraScope runs a real subset of the language: alert rules for
+  ip, tcp, udp, icmp, http, dns and tls; addresses and ports with `$HOME_NET`-style variables, lists,
+  ranges and negation; `content` with nocase, offset, depth, distance, within, startswith, endswith
+  and fast_pattern; `pcre`; `isdataat`; the HTTP request buffers (uri, host, method, user agent,
+  headers, cookie, request line), status code and response body; `dns.query`; `tls.sni`; `flow`,
+  `flags`, `dsize`, `urilen`, `itype`, `icode`, `ttl`, `ip_proto`, `flowbits`, `threshold` and
+  `detection_filter`. A rule that needs anything else is **skipped, never half-run**; the Rules page
+  lists each skipped rule with the reason. `$HOME_NET` is this computer's networks plus the private
+  ranges. Matching uses a multi-pattern (Aho–Corasick) prefilter, so tens of thousands of rules stay fast.
+- **Behavioural detectors**, each of which can be switched off: **ARP spoofing** (an address, above
+  all the router's, suddenly answering from another device), **rogue DHCP servers**, **port scans and
+  sweeps** (a scan from this computer, such as TerraScope's own Scanner, is only information),
+  **beaconing** (a device calling the same internet address at a very regular interval, as malware
+  checks in) and **DNS tunnelling and spoofing** (very long or random names, answers nobody asked for).
+
+TerraScope's own rules look for weak spots and warning signs rather than specific malware: passwords
+sent in plain text (FTP, POP3, IMAP, SMTP, HTTP Basic, web forms over HTTP, Telnet), SNMP's default
+"public" community, SMBv1, TLS 1.0, LLMNR, TFTP, Remote Desktop / file sharing / SSH / Telnet / VNC
+reached from the internet, a program asking the router to open a port (UPnP), Windows programs and
+PowerShell downloads over plain HTTP, dynamic-DNS and "what is my IP" lookups, crypto-mining (Stratum)
+and IRC. To check it works, download the EICAR test file over plain HTTP: it is not a virus, and
+TerraScope raises "TerraScope test: the EICAR anti-virus test file crossed the network".
+
+Each alert shows severity, the endpoints, how often it was seen, the evidence, the rule (or how the
+detector decided) and what to do; repeats between the same hosts are folded into one, counted.
+**Passwords, cookies and tokens are masked** in evidence: an alert says that a password crossed the
+network, never what it was. *Mute this alert* stops one signature until TerraScope restarts;
+*Export…* saves the alerts as JSON or CSV. Alerts last for the session and are not stored.
+
+**What it can see.** TerraScope only listens: it never blocks, changes or sends traffic. On Wi-Fi
+or a switched network a computer sees its own traffic plus what every device broadcasts (ARP, DHCP,
+name lookups), so the spoofing and rogue-DHCP detectors cover the whole network, while other devices'
+private traffic is only visible from a computer on a switch's mirror port. A live session keeps going
+when you leave the screen (it stops when you sign out); it captures only the first 1 KB of each packet
+and rolls over to a fresh capture every 500 000 packets, so it can run for days. Live watching needs
+Npcap; files can be analysed without it. Imported rules and the on/off switches are kept in
+`ids\` in the data folder (so they travel with the portable version).
+
 ## Accounts and what an account records
 
 Accounts live only on this computer, in a SQLite database. Passwords are stored as Argon2id hashes
@@ -319,6 +368,7 @@ account.
 | `terrascope.db` | accounts, settings and everything the accounts recorded |
 | `captures\` | working files of running captures; deleted when a capture is closed and at the next start |
 | `native\` | the terminal's native helpers, unpacked on first use |
+| `ids\` | imported intrusion-detection rules and which rule sets and detectors are on |
 | `web-ca\` | the local web-review certificate authority (`ca-cert.pem` and its private key); remove it to untrust it |
 
 Exports and saved capture files go where you choose. To start from scratch, close TerraScope and
@@ -344,10 +394,11 @@ src/main/java/com/terrascope/
   web                      passive web review (intercepting proxy, scope-locked spider, local CA)
   system                   facts about this computer (read-only CIM through PowerShell, the JVM)
   processes                processes and performance (native Windows calls), analysis
+  ids                      intrusion detection: packet decoder, Suricata-rule engine, detectors
   terminal                 embedded PowerShell (JediTerm + ConPTY)
   fx3d                     3D scenes
   ui                       the screens (auth, dashboard, scan, capture, topology, nearby, web,
-                           system, processes, terminal, history, account), the shell and the shared UI kit
+                           ids, system, processes, terminal, history, account), the shell and the shared UI kit
   demo, dev                sample-data services; snapshot tool
 src/main/resources/        theme, screen stylesheets, database migrations
 src/test/java/             tests, mirroring the packages; integration/ runs the real app without UI

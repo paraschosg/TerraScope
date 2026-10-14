@@ -14,6 +14,14 @@ public interface PacketStore {
 
     PacketSummary summary(int index);
 
+    /**
+     * The packet's capture time in nanoseconds since the epoch, without building a summary
+     * (which decodes the packet for its info text). Cheap enough for per-packet readers.
+     */
+    default long timestampNanos(int index) {
+        return summary(index).timestampNanos();
+    }
+
     /** The captured bytes. The caller owns the returned array. */
     byte[] bytes(int index);
 

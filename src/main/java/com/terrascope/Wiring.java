@@ -5,6 +5,7 @@ import com.terrascope.core.AppContext;
 import com.terrascope.core.AppPaths;
 import com.terrascope.core.EventBus;
 import com.terrascope.data.DataModule;
+import com.terrascope.ids.IdsModule;
 import com.terrascope.demo.SampleServices;
 import com.terrascope.demo.SampleTime;
 import com.terrascope.processes.ProcessModule;
@@ -68,6 +69,8 @@ public final class Wiring {
             created.add(system);
             ProcessModule processes = ProcessModule.create();
             created.add(processes);
+            IdsModule ids = IdsModule.create(paths, capture.captures(), scan.network());
+            created.add(ids);
             return AppContext.builder(paths, events)
                     .demo(false)
                     .accounts(data.accounts())
@@ -83,6 +86,7 @@ public final class Wiring {
                     .webReviews(web.webReviews())
                     .systemInfo(system.systemInfo())
                     .processes(processes.processes())
+                    .ids(ids.ids())
                     .closeOnExit(data)
                     .closeOnExit(scan)
                     .closeOnExit(capture)
@@ -91,6 +95,7 @@ public final class Wiring {
                     .closeOnExit(web)
                     .closeOnExit(system)
                     .closeOnExit(processes)
+                    .closeOnExit(ids)
                     .build();
         } catch (RuntimeException | Error e) {
             for (int i = created.size() - 1; i >= 0; i--) {

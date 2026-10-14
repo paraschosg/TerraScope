@@ -617,6 +617,33 @@ palette checks) and out (write, sent) `-ts-viz-1`.
 | Nothing stands out | (Analysis card) | Nothing stands out right now. TerraScope keeps watching processor, memory, disk and network use while this screen is open. |
 | End | End Google Chrome? | It stops at once. Anything unsaved in it is lost, and it does not get a chance to tidy up. Close it normally if you can. [Cancel] [End process] |
 
+**F13. Intrusion detection** — padding 0; a toolbar with [Alerts | Rules], the adapter, Start watching
+(primary; Stop while watching), Analyse file…, the state and Export…; on Alerts a note on what it
+can see, five tiles (packets inspected, packets per second, alerts, high, rules in use), the severity
+filter and search, and the alert table with a 380-wide drawer.
+
+```
+| [*Alerts*|Rules] [Wi-Fi v] [> Start watching] Analyse file…                 o Watching Wi-Fi since 11:41  Export… |
+| (i) TerraScope only listens: it never blocks or changes traffic. It sees this computer's own traffic and …      |
+| SEVERITY     LAST SEEN  ALERT                                   SOURCE              DESTINATION     COUNT CATEGORY  |
+| [▲ High]     11:41:06   A second DHCP server is handing out …   192.168.1.70:67     F2:6D:…:3E          1 Network … |
+| [◐ Medium]   11:41:03   Password sent in plain text (FTP)       192.168.1.42:52011  192.168.1.10:21     1 Potential |
+```
+
+Severity chips as in the Web check: triangle High danger, half-disc Medium warning, disc Low info, ring
+Information neutral; sorted by severity, then last seen. The drawer: chips (severity, category); the
+endpoints in mono; protocol, how often and when, rule or detector id; WHAT WAS SEEN (mono, sunken,
+masked, with a note when something was masked); WHAT TO DO; THE RULE (mono) or HOW IT WAS FOUND; Mute
+this alert / Unmute; Copy rule. Rules page (max 980 wide): a Rule sets card (import help, one row per
+set with its counts, Remove for imported sets, a switch, "Show skipped rules" listing line, sid and
+reason) and a Behavioural detectors card (name, description, switch).
+
+| State | Headline | Body |
+|---|---|---|
+| Not watching, no alerts | Watch your network for intrusions | Start watching to inspect traffic as it passes, with TerraScope's rules, any Suricata rules you import and five behavioural detectors. Or analyse a saved capture file. [Start watching] [Analyse a capture file] |
+| Watching, no alerts | No alerts yet | TerraScope is inspecting every packet. Alerts appear here the moment a rule or a detector matches. |
+| Filter hides all | No alert matches | Choose another severity or clear the search. |
+
 ## G. 3D moments
 
 All scenes reuse geometry the spike rendered on the target machine.
@@ -689,7 +716,7 @@ An icon stands alone only in toolbars, with tooltip and `accessibleText`. Glyphs
 
 | Use | Icons (`fth-` prefix) |
 |---|---|
-| Navigation | grid (Dashboard), crosshair (Scanner), activity (Capture), share-2 (Topology), wifi (Nearby networks), globe (Web check), monitor (System), cpu (Processes), terminal, clock (History & Devices), settings (Account & Settings), chevrons-left, chevrons-right, user |
+| Navigation | grid (Dashboard), crosshair (Scanner), activity (Capture), shield (Intrusion detection), share-2 (Topology), wifi (Nearby networks), globe (Web check), monitor (System), cpu (Processes), terminal, clock (History & Devices), settings (Account & Settings), chevrons-left, chevrons-right, user |
 | Actions | play, square (stop), refresh-cw, download, folder, save, filter, copy, edit-2, trash-2, plus, x, check, more-horizontal, sliders, corner-down-right (insert command), log-out, search |
 | Disclosure | chevron-right, chevron-down, arrow-right, arrow-up-right (sent), arrow-down-left (received), sidebar |
 | Status | check-circle, alert-triangle, alert-circle, info, lock, eye, eye-off, shield |
