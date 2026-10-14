@@ -50,6 +50,10 @@ final class SignalActivityPane extends VBox {
         HBox head = new HBox(12, stateLabel, spacer(), watch);
         head.setAlignment(Pos.CENTER_LEFT);
         meta.getStyleClass().add("ts-caption");
+        meta.setWrapText(true);
+        meta.setMinHeight(Region.USE_PREF_SIZE);
+        setFillWidth(true);
+        setMinWidth(0);
         canvas.widthProperty().bind(widthProperty().subtract(24));
         canvas.widthProperty().addListener((o, was, now) -> draw());
         canvas.setManaged(true);

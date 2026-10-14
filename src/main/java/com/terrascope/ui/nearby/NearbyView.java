@@ -769,6 +769,7 @@ public final class NearbyView implements View, CommandTarget {
         content.getChildren().add(note);
         ScrollPane scroll = new ScrollPane(content);
         scroll.setFitToWidth(true);
+        scroll.setHbarPolicy(ScrollPane.ScrollBarPolicy.NEVER);
         scroll.getStyleClass().add("ts-nearby-detail-scroll");
         drawer.setContent(scroll);
     }
