@@ -12,6 +12,7 @@ import com.terrascope.core.Threads;
 import com.terrascope.fx3d.ScanProgressScene;
 import com.terrascope.model.Availability;
 import com.terrascope.model.inventory.Device;
+import com.terrascope.model.net.NetworkContext;
 import com.terrascope.model.scan.Host;
 import com.terrascope.model.scan.ScanDiff;
 import com.terrascope.model.scan.ScanEngineKind;
@@ -116,6 +117,7 @@ public final class ScannerView implements View, CommandTarget {
     private final SplitPane split = new SplitPane();
     private final PauseTransition textLater = new PauseTransition(javafx.util.Duration.seconds(1));
     private final Set<String> dismissed = new HashSet<>();
+    private NetworkContext networkContext;
     private List<String> planWarnings = List.of();
 
     private ScanSession session;
@@ -382,8 +384,9 @@ public final class ScannerView implements View, CommandTarget {
             form.setProfiles(profiles);
             replan();
         }, problem -> { });
-        work.run(() -> Optional.ofNullable(app.network().context().suggestedTarget()), target -> {
-            target.ifPresent(form::suggestTarget);
+        work.run(() -> app.network().context(), context -> {
+            networkContext = context;
+            Optional.ofNullable(context.suggestedTarget()).ifPresent(form::suggestTarget);
             if (session == null) {
                 showReady();
             }
@@ -1166,8 +1169,9 @@ public final class ScannerView implements View, CommandTarget {
                 detail.showState(failed);
             } else {
                 detail.showState(new EmptyState(Icon.SEARCH, "No device answered",
-                        "Check the target. Devices that block every probe stay hidden; in Custom, turn Find devices "
-                                + "first off to probe every address."));
+                        RemoteNetwork.explain(session.request().targets(), networkContext).orElse(
+                                "Check the target. Devices that block every probe stay hidden; in Custom, turn Find "
+                                        + "devices first off to probe every address.")));
             }
             return;
         }

@@ -456,6 +456,14 @@ Shots are registered in each screen package's `ScreenShots` class.
 restart TerraScope. If Npcap was installed with "Restrict Npcap driver's access to Administrators
 only", either run TerraScope as administrator or reinstall Npcap without that option.
 
+**The scan finds only a few of my devices.** If a mesh Wi-Fi system (TP-Link Deco, Netgear Orbi,
+eero, …) or a second router runs in *router* mode, it builds a separate network behind your main
+router, and the devices joined to it cannot be reached from a computer on the main router, not by
+TerraScope or anything else. The scan marks such a device "May be running its own network". Switch
+the mesh system to access point (bridge) mode in its app, or join its Wi-Fi and scan the network it
+gives you. Scanning its addresses (say `192.168.68.0/24`) from the main router's network finds
+nothing, and TerraScope says why.
+
 **"Nmap is not installed" / "Nmap was not found".** Install Nmap from nmap.org, or enter the path
 of `nmap.exe` in *Account & Settings > Engines*. TerraScope looks in the Program Files folders and
 on the `PATH`. The built-in engine works without Nmap.

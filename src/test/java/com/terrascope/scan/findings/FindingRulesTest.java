@@ -217,4 +217,20 @@ class FindingRulesTest {
     void noHostsNoFindings() {
         assertEquals(List.of(), FindingRules.evaluate(List.of(), NOW));
     }
+
+    @Test
+    void meshRouterThatIsNotTheGatewayIsReported() {
+        Host deco = new Host("192.168.1.110", "ipv4", null, null, List.of("decoMeshX50-Outdoor.home"), Host.Status.UP,
+                "neighbor-table", -1, List.of(), List.of(), List.of(), false, "java", NOW);
+        List<Finding> findings = FindingRules.evaluate(List.of(deco), NOW);
+        assertEquals(1, findings.size());
+        assertEquals("router-behind-router", findings.getFirst().code());
+        assertEquals(Severity.INFO, findings.getFirst().severity());
+
+        Host gateway = new Host("192.168.1.1", "ipv4", null, null, List.of("fritz.box"), Host.Status.UP,
+                "echo-reply", -1, List.of(), List.of(), List.of(), true, "java", NOW);
+        Host laptop = new Host("192.168.1.201", "ipv4", null, null, List.of("jlaptop.home"), Host.Status.UP,
+                "echo-reply", -1, List.of(), List.of(), List.of(), false, "java", NOW);
+        assertTrue(FindingRules.evaluate(List.of(gateway, laptop), NOW).isEmpty(), "the gateway itself is expected");
+    }
 }

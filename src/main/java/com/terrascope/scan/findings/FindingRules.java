@@ -62,6 +62,15 @@ public final class FindingRules {
             new Wanted("MongoDB", Set.of("mongodb", "mongod"), Set.of(27017)),
             new Wanted("Redis", Set.of("redis"), Set.of(6379)));
 
+    /**
+     * Words in a host name that mark a router or mesh Wi-Fi system: TP-Link Deco and Archer,
+     * Netgear Orbi and Nighthawk, eero, Linksys Velop, AVM Fritz!Box, ASUS, Google and Nest Wifi,
+     * AmpliFi, Apple AirPort.
+     */
+    private static final List<String> ROUTER_NAMES = List.of("deco", "orbi", "eero", "velop", "fritz", "archer",
+            "nighthawk", "zenwifi", "rt-ax", "rt-ac", "gt-ax", "googlewifi", "google-wifi", "nestwifi", "nest-wifi",
+            "amplifi", "airport", "mesh", "router");
+
     private FindingRules() {
     }
 
@@ -80,6 +89,7 @@ public final class FindingRules {
                 checkUpnp(host, port, findings);
             }
             checkFileSharing(host, open, findings);
+            checkRouterBehindRouter(host, findings);
             if (open.size() >= MANY_OPEN_PORTS) {
                 findings.add(new Finding(Severity.LOW, "many-open-ports", "Many ports are open",
                         open.size() + " ports accepted a connection on this device.", host.address(), null,
@@ -164,6 +174,29 @@ public final class FindingRules {
                     "UPnP lets programs open ports on a router without asking. Turn it off in the device's"
                             + " settings unless something you use depends on it."));
         }
+    }
+
+    /**
+     * A router or mesh system that is not this network's gateway usually runs a network of its
+     * own behind it (router mode, with NAT): the devices joined to it cannot be seen from here.
+     */
+    private static void checkRouterBehindRouter(Host host, List<Finding> findings) {
+        if (host.gateway()) {
+            return;
+        }
+        String name = host.hostnames().stream()
+                .filter(n -> ROUTER_NAMES.stream().anyMatch(n.toLowerCase(Locale.ROOT)::contains))
+                .findFirst().orElse(null);
+        if (name == null) {
+            return;
+        }
+        findings.add(new Finding(Severity.INFO, "router-behind-router", "May be running its own network",
+                "\"" + name + "\" looks like a router or mesh Wi-Fi system, but it is not this network's gateway."
+                        + " In router mode it hands out addresses of its own (often 192.168.68.x or 192.168.0.x),"
+                        + " and the devices joined to it are hidden from this scan.",
+                host.address(), null,
+                "To see every device in one place, switch it to access point (bridge) mode in its app. Or join"
+                        + " its Wi-Fi with this computer and scan the network it gives you."));
     }
 
     private static void checkPlainHttpOnGateway(Host host, PortResult port, List<Finding> findings) {
