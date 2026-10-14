@@ -87,6 +87,17 @@ public final class SampleWireless implements WirelessService {
         return surveyAt(time.now());
     }
 
+    @Override
+    public java.util.OptionalInt connectedSignalDbm() {
+        // A believable, lively series around -50 dBm: slow drift plus a repeating burst of
+        // "movement", so the experimental readout has something to show in sample mode.
+        long t = time.now().toEpochMilli() / 1000;
+        double drift = 2 * Math.sin(t / 19.0);
+        boolean moving = (t % 30) < 10;
+        double jitter = moving ? 5 * Math.sin(t * 2.3) + 3 * Math.sin(t * 5.1) : 0.6 * Math.sin(t * 1.7);
+        return java.util.OptionalInt.of((int) Math.round(-50 + drift + jitter));
+    }
+
     /** The neighbourhood as heard at {@code at}. */
     static WifiSurvey surveyAt(java.time.Instant at) {
         long tick = at.getEpochSecond() / 10;

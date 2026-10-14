@@ -5,6 +5,7 @@ import com.terrascope.model.wifi.WifiAdapter;
 import com.terrascope.model.wifi.WifiSurvey;
 
 import java.util.List;
+import java.util.OptionalInt;
 
 /**
  * A passive survey of the Wi-Fi networks this computer can hear. The adapter listens for the
@@ -36,6 +37,15 @@ public interface WirelessService {
      * @throws InterruptedException when the waiting thread is interrupted
      */
     WifiSurvey survey() throws WirelessException, InterruptedException;
+
+    /**
+     * The signal strength in dBm of the access point this computer is connected to, read without a
+     * scan so it can be sampled often. Empty when not connected, when a survey is in progress, or
+     * when it cannot be read. For the experimental signal-activity reading only.
+     */
+    default OptionalInt connectedSignalDbm() {
+        return OptionalInt.empty();
+    }
 
     /** A service for a context without a Wi-Fi engine: never available, never surveys. */
     static WirelessService absent() {

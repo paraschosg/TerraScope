@@ -37,3 +37,13 @@
 .ts-nearby-detail-scroll > .viewport { -fx-background-color: -ts-surface; }
 .ts-nearby-detail { -fx-padding: 16; }
 .ts-nearby-radio { -fx-padding: 8 0 8 0; -fx-border-color: -ts-border; -fx-border-width: 1 0 0 0; }
+
+/* Experimental signal-activity readout in the connected network's drawer. */
+.ts-nearby-signal {
+    -fx-padding: 12;
+    -fx-background-color: -ts-n25;
+    -fx-background-radius: 8;
+    -fx-border-color: -ts-border;
+    -fx-border-radius: 8;
+    -fx-border-width: 1;
+}

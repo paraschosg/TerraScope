@@ -12,7 +12,8 @@ TerraScope is a Windows desktop app for looking at networks you are responsible 
   filters, a protocol tree and hex view, statistics and "follow stream"; it opens and saves
   `.pcap` files;
 - a **nearby networks** survey: the Wi-Fi networks this computer can hear, with their security,
-  signal, band and channel, how crowded each channel is, and a 3D signal map. It only listens;
+  signal, band and channel, how crowded each channel is, a 3D signal map, an evil-twin check and an
+  experimental signal-activity (motion) readout for your own link. It only listens;
 - a **web check**: a passive, scope-locked review of web applications you own (an intercepting
   proxy and a spider, with findings and an HTML/JSON report). It sends no attack payloads;
 - a **system** view: everything about this computer (Windows, hardware, memory modules, disks and
@@ -112,6 +113,16 @@ It also watches for the sign of an **evil twin**: when the radios heard under on
 agree on protection — one offering an open or weaker connection while another is properly protected.
 That is what a rogue access point set up to impersonate a trusted network looks like (and also a
 misconfigured extender), so the network is flagged with advice to trust only the protected radio.
+
+**Signal activity (experimental).** In the detail of the network this computer is connected to,
+*Watch signal* turns on a coarse motion readout: TerraScope samples the strength of its own link a
+few times a second and, from how much that strength jitters, shows **Quiet** or **Movement near the
+Wi-Fi** with a small live chart. A person moving through the radio path disturbs the signal, so this
+is a rough presence hint on the hardware you already have. It only reads the signal strength Windows
+already has for this link — nothing is sent — and it is the only radio sensing an ordinary Wi-Fi card
+allows: it cannot tell who or how many, cannot sense a body, and is not for safety or medical use.
+(Richer Wi-Fi sensing — breathing, falls, pose — needs the per-subcarrier channel data that only
+special ESP32 or research hardware exposes, not a normal laptop adapter.)
 
 **What it does not do.** It is a passive survey. TerraScope reads the list of networks Windows
 already keeps from the beacons access points broadcast. It never connects to these networks, never

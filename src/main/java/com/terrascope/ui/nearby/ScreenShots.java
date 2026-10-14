@@ -56,6 +56,31 @@ public final class ScreenShots {
                 c.pause(Duration.ofMillis(500));
             }
         });
+        Shots.register("nearby-signal", 1440, 900, new Shot() {
+            public Node build(ShotContext c) {
+                return ShotSupport.shell(c, ViewIds.NEARBY).node();
+            }
+
+            public void prepare(ShotContext c) {
+                waitLoaded(c);
+                c.fx(() -> {
+                    NearbyView view = view(c);
+                    String home = view.model().entries().stream().filter(e -> e.network().connected())
+                            .findFirst().orElseThrow().id();
+                    view.select(home);
+                    SignalActivityPane pane = view.signalPane();
+                    pane.start();
+                    java.time.Instant at = java.time.Instant.parse("2026-09-30T08:41:00Z");
+                    int[] dbms = {-51, -52, -50, -55, -49, -58, -48, -56, -52, -60, -47, -57, -51, -54, -50, -53,
+                            -49, -55, -52, -51};
+                    for (int i = 0; i < dbms.length; i++) {
+                        pane.sample(at.plusSeconds(i), dbms[i]);
+                    }
+                    return null;
+                });
+                c.pause(Duration.ofMillis(500));
+            }
+        });
         Shots.register("nearby-5ghz", 1440, 900, new Shot() {
             public Node build(ShotContext c) {
                 return ShotSupport.shell(c, ViewIds.NEARBY).node();

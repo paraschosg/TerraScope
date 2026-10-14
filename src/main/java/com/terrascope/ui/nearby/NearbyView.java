@@ -80,6 +80,8 @@ public final class NearbyView implements View, CommandTarget {
 
     static final double DRAWER_WIDTH = 340;
     static final Duration AUTO_REFRESH = Duration.seconds(10);
+    /** How often the experimental signal-activity readout samples the connected link. */
+    static final Duration SIGNAL_SAMPLE = Duration.seconds(1);
     static final double BOTTOM_HEIGHT = 300;
     static final double BOTTOM_MAX = 384;
     /** Below this table width the Vendor and Last seen columns step aside. */
@@ -102,6 +104,8 @@ public final class NearbyView implements View, CommandTarget {
     private final Map<NearbyModel.SortKey, TableColumn<NearbyModel.Row, ?>> columns =
             new EnumMap<>(NearbyModel.SortKey.class);
     private final Drawer drawer = new Drawer(Side.RIGHT, DRAWER_WIDTH, "", null);
+    private final SignalActivityPane signalPane = new SignalActivityPane();
+    private final Timeline signalSampler;
     private final Card channelsCard = new Card("Channels");
     private final Card mapCard = new Card("Signal map");
     private final SegmentedControl<WifiBand> bandControl;
@@ -212,6 +216,15 @@ public final class NearbyView implements View, CommandTarget {
         scene.setReducedMotion(ui.app().settings().current().reducedMotion());
         refresher = new Timeline(new KeyFrame(AUTO_REFRESH, e -> survey(true)));
         refresher.setCycleCount(Animation.INDEFINITE);
+        signalSampler = new Timeline(new KeyFrame(SIGNAL_SAMPLE, e -> sampleSignal()));
+        signalSampler.setCycleCount(Animation.INDEFINITE);
+        signalPane.setOnWatch(on -> {
+            if (on) {
+                signalSampler.playFromStart();
+            } else {
+                signalSampler.stop();
+            }
+        });
         showRecording(ui.app().settings().current().recordWifi());
         subscriptions.add(ui.app().events().subscribe(SettingsChanged.class, Fx.on(changed -> {
             scene.setReducedMotion(changed.settings().reducedMotion());
@@ -250,6 +263,7 @@ public final class NearbyView implements View, CommandTarget {
         shown = false;
         scene.pause();
         refresher.stop();
+        stopSignal();
     }
 
     @Override
@@ -269,6 +283,7 @@ public final class NearbyView implements View, CommandTarget {
         disposed = true;
         shown = false;
         refresher.stop();
+        stopSignal();
         work.close();
         subscriptions.forEach(Subscription::close);
         subscriptions.clear();
@@ -661,6 +676,11 @@ public final class NearbyView implements View, CommandTarget {
     // Selection and detail ----------------------------------------------------------------------
 
     /** Selects a network by id in table, map and drawer; null clears. */
+    /** For snapshots: the connected network's signal-activity pane. */
+    SignalActivityPane signalPane() {
+        return signalPane;
+    }
+
     void select(String networkId) {
         if (disposed) {
             return;
@@ -672,6 +692,7 @@ public final class NearbyView implements View, CommandTarget {
             selectRow(id);
             scene.select(id);
             if (id == null) {
+                stopSignal();
                 drawer.setOpen(false);
             } else {
                 showDetail(id);
@@ -680,6 +701,25 @@ public final class NearbyView implements View, CommandTarget {
         } finally {
             syncing = false;
         }
+    }
+
+    private void sampleSignal() {
+        if (!signalPane.watching()) {
+            return;
+        }
+        var wireless = ui.app().wireless();
+        work.run(wireless::connectedSignalDbm, dbm -> {
+            if (signalPane.watching()) {
+                dbm.ifPresent(value -> signalPane.sample(ui.clock().instant(), value));
+            }
+        }, problem -> { });
+    }
+
+    private void stopSignal() {
+        if (signalPane.watching()) {
+            signalPane.stop();
+        }
+        signalSampler.stop();
     }
 
     private void showDetail(String id) {
@@ -710,6 +750,11 @@ public final class NearbyView implements View, CommandTarget {
                         + NearbyWords.dbm(best.signalDbm())),
                 field("Band", NearbyWords.bands(network)),
                 field("Channel", NearbyWords.channels(network)));
+        if (network.connected()) {
+            content.getChildren().add(signalPane);
+        } else {
+            stopSignal();
+        }
         Label radiosTitle = new Label("ACCESS POINTS · " + network.accessPoints().size());
         radiosTitle.getStyleClass().add("ts-label");
         content.getChildren().add(radiosTitle);

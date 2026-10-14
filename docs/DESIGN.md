@@ -517,6 +517,11 @@ N packets (default 1 000 000). Appearance: Reduce motion `[ Off | On ]`.
 | with 3 other networks. Channel 1 ...    | key: bands, shapes|                           |                 |
 ```
 
+The connected network's drawer carries an experimental **Signal activity** pane (`SignalActivityPane`,
+logic in `SignalActivity`): *Watch signal* samples the link's dBm every second and shows Quiet / Movement
+near the Wi-Fi from the mean absolute change over a 30 s window, with a sparkline (success when quiet,
+accent when moving) and a plain disclaimer. Coarse motion only; never identity, never a body.
+
 The table is dense (26 px), sortable on every column, default strongest first; networks with several radios
 unfold with the chevron, Right/Left or a double-click. A network not heard any more stays for ten minutes in
 secondary text with its "Last seen". Below 820 px of table, Vendor and Last seen step aside. Security is a chip:

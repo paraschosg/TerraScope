@@ -14,6 +14,7 @@ import java.time.Clock;
 import java.util.List;
 import java.util.Objects;
 import java.util.Optional;
+import java.util.OptionalInt;
 import java.util.concurrent.locks.ReentrantLock;
 import java.util.function.Function;
 
@@ -123,7 +124,7 @@ public final class WifiModule implements AutoCloseable {
         public WifiSurvey survey() throws WirelessException, InterruptedException {
             surveying.lockInterruptibly();
             try {
-                WifiEngine.Reading reading = read();
+                WifiEngine.Reading reading = read(true);
                 WifiSurvey survey = SurveyAssembler.assemble(clock.instant(), reading.adapter().name(),
                         reading.heard(), reading.connectedBssid(), reading.connectedSsid(), vendors);
                 events.publish(new WifiSurveyed(survey));
@@ -133,10 +134,35 @@ public final class WifiModule implements AutoCloseable {
             }
         }
 
-        private WifiEngine.Reading read() throws WirelessException, InterruptedException {
+        @Override
+        public OptionalInt connectedSignalDbm() {
+            if (!surveying.tryLock()) {
+                return OptionalInt.empty();
+            }
+            try {
+                WifiEngine.Reading reading = read(false);
+                String bssid = reading.connectedBssid();
+                if (bssid.isBlank()) {
+                    return OptionalInt.empty();
+                }
+                return reading.heard().stream()
+                        .filter(h -> h.accessPoint().bssid().equalsIgnoreCase(bssid))
+                        .mapToInt(h -> h.accessPoint().signalDbm())
+                        .findFirst();
+            } catch (InterruptedException e) {
+                Thread.currentThread().interrupt();
+                return OptionalInt.empty();
+            } catch (WirelessException | RuntimeException e) {
+                return OptionalInt.empty();
+            } finally {
+                surveying.unlock();
+            }
+        }
+
+        private WifiEngine.Reading read(boolean refresh) throws WirelessException, InterruptedException {
             if (primary != null) {
                 try {
-                    return primary.read(true);
+                    return primary.read(refresh);
                 } catch (WirelessException e) {
                     if (e.kind() != WirelessException.Kind.FAILED) {
                         throw e;
@@ -146,7 +172,7 @@ public final class WifiModule implements AutoCloseable {
                     LOG.log(Level.WARNING, "Native Wifi API failed, trying netsh", e);
                 }
             }
-            return fallback.read(true);
+            return fallback.read(refresh);
         }
 
         private static Availability missing(WirelessException e) {
